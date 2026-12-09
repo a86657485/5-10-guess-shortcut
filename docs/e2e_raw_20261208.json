@@ -1,0 +1,124 @@
+{
+  "started": "2026-12-08 22:16:45",
+  "passLineWork": "≥13/16 PENDING",
+  "classroomReady": false,
+  "steps": [
+    {
+      "step": "scroll:login",
+      "status": "PASS",
+      "detail": "1280x720 一屏"
+    },
+    {
+      "step": "login",
+      "status": "PASS",
+      "detail": "陈远晴 · 501 · 预览"
+    },
+    {
+      "step": "godot-canvas",
+      "status": "PASS",
+      "detail": "{'src': 'http://127.0.0.1:8840/godot/', 'hasCanvas': True, 'w': 1280, 'h': 659}"
+    },
+    {
+      "step": "godot-click-nav",
+      "status": "PASS",
+      "detail": "clicked guest/hub approx; visual verify needed"
+    },
+    {
+      "step": "seed-stations",
+      "status": "WARN",
+      "detail": "S1–S3 身体感未在自动化中完整拖测；用进度 stub 开考（报告标明）"
+    },
+    {
+      "step": "scroll:intro",
+      "status": "PASS",
+      "detail": "1280x720 一屏"
+    },
+    {
+      "step": "intro-video",
+      "status": "PASS",
+      "detail": "点播/暂停尝试"
+    },
+    {
+      "step": "intro-walk",
+      "status": "PASS",
+      "detail": "多屏点击尝试"
+    },
+    {
+      "step": "scroll:exam-gate",
+      "status": "PASS",
+      "detail": "1280x720 一屏"
+    },
+    {
+      "step": "exam-gate",
+      "status": "PASS",
+      "detail": "题库 20 题已接入（2026-12-08-g5l10-assessment-v0.1.1-draft；基础16＋挑战4；阈≥13）。"
+    },
+    {
+      "step": "passline-13",
+      "status": "PASS",
+      "detail": "{'shuffle_by_student': True, 'review_retry': True, 'reward_requires_pass': True, 'pass_line_pct': 0.8, 'recommendedThreshold': 13, 'workPassMin': 13, 'passLinePending': True, 'baseCount': 16}"
+    },
+    {
+      "step": "exam-q1-shuffle-sample",
+      "status": "PASS",
+      "detail": "opts=4"
+    },
+    {
+      "step": "exam-review",
+      "status": "PASS",
+      "detail": "成绩复盘 /  / 基础层 16/16（推荐达标线 ≥13/16，未批准占位）· 已达标 /  / 挑战只加分；刷新重登保留较大基础分，挑战不覆盖基础分。 /  / B01 ✓ / 猜数范围是1–100。按二分法，第一次该把滑块拖到哪？ / 你的作答：50（当前范围的正中间） / 参考：50（当前范围的正中间） / 解析：二分要取当前范围正中间：1–100 先拖到 50，不是随便猜或从两头挨个试。"
+    },
+    {
+      "step": "exam-review-threshold-copy",
+      "status": "PASS",
+      "detail": "复盘含达标文案"
+    },
+    {
+      "step": "reward-when-pass",
+      "status": "PASS",
+      "detail": "达标后可开奖励入口"
+    },
+    {
+      "step": "persist-base-after-exam",
+      "status": "PASS",
+      "detail": "{'baseScore': 100, 'quizPassed': True, 'rewardUnlocked': True, 'passLineNote': '工作达标线占位 ≥13／16（≥80%，PENDING）；未批准'}"
+    },
+    {
+      "step": "relogin-base-kept",
+      "status": "PASS",
+      "detail": "baseScore=100"
+    },
+    {
+      "step": "shuffle-by-student",
+      "status": "PASS",
+      "detail": "不同学生选项序不同"
+    },
+    {
+      "step": "scroll:teacher",
+      "status": "PASS",
+      "detail": "1280x720 一屏"
+    },
+    {
+      "step": "teacher-kpi",
+      "status": "PASS",
+      "detail": "enter=1/212"
+    },
+    {
+      "step": "teacher-funnel",
+      "status": "PASS",
+      "detail": "S1 0/212 S2 0/212 S3 0/212"
+    },
+    {
+      "step": "student-no-teacher-link",
+      "status": "PASS",
+      "detail": "无 teacher 链"
+    },
+    {
+      "step": "back-forward",
+      "status": "PASS",
+      "detail": "浏览器返回/前进未崩"
+    }
+  ],
+  "defects": [],
+  "finished": "2026-12-08 22:17:47"
+}

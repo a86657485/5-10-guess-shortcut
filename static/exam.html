@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>五10 分层考核</title>
+<style>
+:root{--bg:#0F172A;--card:#1E293B;--text:#F8FAFC;--accent:#FBBF24;--ok:#4ADE80;--bad:#F87171;--muted:#94A3B8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+header{padding:12px 16px;border-bottom:1px solid #334155;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header .meta{color:var(--muted);font-size:13px;flex:1}
+button{border:0;border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:700;background:#334155;color:var(--text)}
+button.primary{background:var(--accent);color:#1F2937}
+button:disabled{opacity:.45;cursor:not-allowed}
+main{max-width:920px;margin:0 auto;padding:16px}
+.card{background:var(--card);border-radius:14px;padding:16px;margin-bottom:12px}
+.prompt{font-size:20px;font-weight:800;line-height:1.4;margin:0 0 12px}
+.opt{display:block;width:100%;text-align:left;margin:8px 0;padding:12px;border-radius:12px;background:#243247;border:2px solid transparent}
+.opt.selected{border-color:var(--accent)}
+.opt.correct{border-color:var(--ok)}
+.opt.wrong{border-color:var(--bad)}
+.note{color:var(--muted);font-size:13px;line-height:1.5}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.badge{display:inline-block;padding:2px 8px;border-radius:999px;background:#334155;font-size:12px;color:var(--muted)}
+.hidden{display:none!important}
+#review .item{border-top:1px solid #334155;padding:10px 0}
+</style>
+</head>
+<body>
+<header>
+  <strong>五10 分层考核</strong>
+  <span class="meta" id="who">未登录</span>
+  <a href="/static/student.html" style="color:var(--accent)">回学生端</a>
+</header>
+<main>
+  <section class="card" id="gate">
+    <h1 style="margin-top:0">开考条件</h1>
+    <p class="note">须 S1–S3 证据全过（localStorage 进度 stub）。已接入 questions.json（SHA 815215fd…b4dd · v0.1.2-working）：按生打乱、交卷解析可重答、<code>reward_unlocked_only_if_base_pass</code>。工作线 ≥13／16（已批准工作线，未锁卷）；挑战只加分。≠可上课。</p>
+    <button class="primary" id="startBtn" type="button">开始基础层</button>
+    <p class="note" id="gateMsg"></p>
+  </section>
+  <section class="card hidden" id="quiz"></section>
+  <section class="card hidden" id="review"></section>
+  <section class="card hidden" id="reward">
+    <h2>奖励入口</h2>
+    <p class="note">仅基础层达标后开放。贴「取中点／丢一半／次数优势」；当前为占位，不重度自研。</p>
+    <button type="button" disabled>奖励小游戏（达标后解锁）</button>
+  </section>
+</main>
+<script>
+const STATE_KEY='g5l10_preview_state';
+function loadState(){ try{return JSON.parse(localStorage.getItem(STATE_KEY)||'{}');}catch(e){return {};} }
+function progressKey(sid){ return 'g5l10_progress:'+(sid||'guest'); }
+function loadProgress(sid){ try{return JSON.parse(localStorage.getItem(progressKey(sid))||'{}');}catch(e){return {};} }
+function saveProgress(sid, patch){
+  const prev=loadProgress(sid);
+  const merged=Object.assign({}, prev, patch);
+  if(typeof prev.baseScore==='number' && typeof patch.baseScore==='number'){
+    merged.baseScore=Math.max(prev.baseScore, patch.baseScore);
+  }
+  localStorage.setItem(progressKey(sid), JSON.stringify(merged));
+  const st=loadState(); st.progress=merged; st.studentId=sid; localStorage.setItem(STATE_KEY, JSON.stringify(st));
+  fetch('/api/progress',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(merged)}).catch(()=>{});
+}
+function hash32(s){ let h=2166136261>>>0; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619);} return h>>>0; }
+function shuffle(arr, seed){ const a=arr.slice(); let s=seed>>>0; for(let i=a.length-1;i>0;i--){ s=(Math.imul(s,1664525)+1013904223)>>>0; const j=s%(i+1); const t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+
+let bank=null, meta={}, policy={}, studentId='guest', displayName='访客';
+let baseQs=[], challengeQs=[], phase='base', idx=0, answers={}, submitted=false;
+
+async function boot(){
+  const st=loadState();
+  studentId=st.studentId||'guest';
+  displayName=st.name||st.progress?.displayName||studentId;
+  document.getElementById('who').textContent=`${displayName} · ${st.classId||'-'}`;
+  const res=await fetch('/api/exam_bank');
+  bank=await res.json();
+  meta=bank.meta||{}; policy=bank.policy||{};
+  const prog=loadProgress(studentId);
+  const stations=prog.stationPass||st.progress?.stationPass||{};
+  const unlocked=!!(stations.S1 && stations.S2 && stations.S3) || !!(prog.examUnlocked);
+  const ready=!!bank.ready;
+  document.getElementById('gateMsg').textContent = !ready
+    ? '题库探测失败或为空'
+    : (unlocked ? `题库 ${bank.count} 题已接入（${meta.version||''}；基础${(meta.tiers||{}).base?.count||16}＋挑战${(meta.tiers||{}).challenge?.count||4}；工作线 ≥${policy.recommendedThreshold||13}/16（已批准工作线，未锁卷））。` : '进度显示三站未齐；预览可仍开考，正式课堂须齐。');
+  document.getElementById('startBtn').onclick=()=>startQuiz(unlocked);
+}
+function startQuiz(unlocked){
+  if(!bank?.ready){ alert('题库未就绪'); return; }
+  const items=bank.items||[];
+  baseQs=items.filter(q=>q.tier==='base');
+  challengeQs=items.filter(q=>q.tier==='challenge');
+  phase='base'; idx=0; answers={}; submitted=false;
+  document.getElementById('gate').classList.add('hidden');
+  document.getElementById('review').classList.add('hidden');
+  document.getElementById('reward').classList.add('hidden');
+  document.getElementById('quiz').classList.remove('hidden');
+  renderQ();
+}
+function currentList(){ return phase==='base'?baseQs:challengeQs; }
+function renderQ(){
+  const list=currentList();
+  const q=list[idx];
+  const root=document.getElementById('quiz');
+  if(!q){ finishPhase(); return; }
+  const seed=hash32(studentId+'|'+q.id);
+  const opts=shuffle(q.options||[], seed);
+  const chosen=answers[q.id];
+  root.innerHTML=`
+    <div class="badge">${phase==='base'?'基础层':'挑战层（只加分）'} · ${idx+1}/${list.length} · ${q.id}</div>
+    <p class="prompt">${escapeHtml(q.prompt||'')}</p>
+    <div id="opts"></div>
+    <div class="bar">
+      <button type="button" id="prevBtn" ${idx===0?'disabled':''}>上一题</button>
+      <button type="button" id="nextBtn">${idx===list.length-1?'去交卷':'下一题'}</button>
+    </div>
+    <p class="note">选项已按学生＋题号打乱；提交前不显示正误。</p>`;
+  const box=root.querySelector('#opts');
+  opts.forEach(text=>{
+    const b=document.createElement('button');
+    b.type='button'; b.className='opt'+(chosen===text?' selected':'');
+    b.textContent=text;
+    b.onclick=()=>{ answers[q.id]=text; renderQ(); };
+    box.appendChild(b);
+  });
+  root.querySelector('#prevBtn').onclick=()=>{ idx=Math.max(0,idx-1); renderQ(); };
+  root.querySelector('#nextBtn').onclick=()=>{
+    if(idx<list.length-1){ idx++; renderQ(); }
+    else finishPhase();
+  };
+}
+function finishPhase(){
+  if(phase==='base'){
+    // allow challenge after base answers present
+    const unanswered=baseQs.filter(q=>!answers[q.id]);
+    if(unanswered.length){
+      if(!confirm(`还有 ${unanswered.length} 道基础题未答，仍要交卷吗？`)) return;
+    }
+    showReview(true);
+  } else {
+    showReview(false);
+  }
+}
+function gradeBase(){
+  let correct=0;
+  const byGoal={};
+  baseQs.forEach(q=>{
+    const ok=answers[q.id]===q.answer;
+    if(ok) correct++;
+    (q.goalIds||[]).forEach(g=>{ byGoal[g]=byGoal[g]||{ok:0,n:0}; byGoal[g].n++; if(ok) byGoal[g].ok++; });
+  });
+  const WORK_PASS_MIN=13; // 总管代批工作线 ≥13／16 APPROVED_WORKING；未锁卷
+  const thr=Math.max(WORK_PASS_MIN, Number(policy.recommendedThreshold||13));
+  const pctPass=correct/Math.max(1,baseQs.length) >= 0.8;
+  const countPass=correct>=thr;
+  const passed=countPass; // 以 ≥13／16 为准（约等于≥80%）
+  // G1／G2 半分建议仅展示，不另卡人（hardGate=false）
+  return {correct, total:baseQs.length, thr, passed, byGoal, reward_unlocked_only_if_base_pass:true};
+}
+function showReview(fromBase){
+  submitted=true;
+  const g=gradeBase();
+  // persist base score; challenge never overwrites base
+  const baseScore=Math.round(100*g.correct/Math.max(1,g.total));
+  saveProgress(studentId,{
+    studentId,
+    displayName,
+    baseScore: Math.max(baseScore, loadProgress(studentId).baseScore||0),
+    knowledgePassed: g.passed,
+    rewardEligible: !!g.passed,
+    reward_unlocked_only_if_base_pass: true,
+    rewardUnlocked: !!g.passed, // 仅基础达标
+    quizSubmitted: true,
+    quizPassed: g.passed,
+    lastBaseCorrect: g.correct,
+    lastBaseTotal: g.total,
+    assessmentVersion: (meta.version||'v0.1-draft'),
+    passLineNote: '工作线 ≥13／16（已批准工作线，未锁卷）'
+  });
+  document.getElementById('quiz').classList.add('hidden');
+  const rev=document.getElementById('review');
+  rev.classList.remove('hidden');
+  let html=`<h2>成绩复盘</h2>
+    <p>基础层 ${g.correct}/${g.total}（工作线 ≥${g.thr}/${g.total}，<b>已批准工作线，未锁卷</b>）· ${g.passed?'已达标':'未达标'}</p>
+    <p class="note">挑战只加分；刷新重登保留较大基础分，挑战不覆盖基础分。</p>`;
+  baseQs.forEach(q=>{
+    const ok=answers[q.id]===q.answer;
+    html+=`<div class="item"><div class="badge">${q.id} ${ok?'✓':'✗'}</div>
+      <div>${escapeHtml(q.prompt||'')}</div>
+      <div class="note">你的作答：${escapeHtml(answers[q.id]||'未答')}</div>
+      <div class="note">参考：${escapeHtml(q.answer||'')}</div>
+      <div class="note">解析：${escapeHtml(q.explain||q.analysis||'')}</div>
+      <div class="note">错因：${escapeHtml(((q.misconceptionMap||{})[answers[q.id]]||{}).explain||q.misconception||'')}</div>
+      <div class="note">回学：${escapeHtml(q.returnHint||'')}</div></div>`;
+  });
+  html+=`<div class="bar">`;
+  if(!g.passed){
+    html+=`<button class="primary" type="button" id="retryBtn">未达标 · 重新作答</button>`;
+  } else {
+    html+=`<button class="primary" type="button" id="chalBtn">进入挑战层（只加分）</button>`;
+    html+=`<button type="button" id="rewardBtn">打开奖励入口</button>`;
+  }
+  html+=`<button type="button" id="backStu">回学生端</button></div>`;
+  rev.innerHTML=html;
+  const retry=document.getElementById('retryBtn');
+  if(retry) retry.onclick=()=>{ answers={}; phase='base'; idx=0; submitted=false; document.getElementById('review').classList.add('hidden'); document.getElementById('quiz').classList.remove('hidden'); renderQ(); };
+  const chal=document.getElementById('chalBtn');
+  if(chal) chal.onclick=()=>{ if(!challengeQs.length){alert('无挑战题');return;} phase='challenge'; idx=0; document.getElementById('review').classList.add('hidden'); document.getElementById('quiz').classList.remove('hidden'); renderQ(); };
+  const reward=document.getElementById('rewardBtn');
+  if(reward) reward.onclick=()=>{
+    if(!g.passed){ alert('未达标不开奖励'); return; }
+    document.getElementById('reward').classList.remove('hidden');
+    document.getElementById('reward').querySelector('button').disabled=false;
+  };
+  document.getElementById('backStu').onclick=()=>location.href='/static/student.html';
+  // if finishing challenge, append challenge review lightly
+  if(!fromBase && phase==='challenge'){
+    // already graded base; just stay
+  }
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g,c=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c])); }
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,84 @@
+{
+  "lessonId": "g5l10",
+  "title": "猜数游戏有捷径",
+  "theme": "快递柜监控要折半查",
+  "classroomReady": false,
+  "passLine": {
+    "percent": 80,
+    "baseCount": 16,
+    "recommend": "13/16",
+    "minCorrect": 13,
+    "status": "APPROVED_WORKING",
+    "approved": true,
+    "locked": false,
+    "objectiveHalfHardGate": false,
+    "text": "工作线（总管代批 2026-12-08）：基础层 ≥13／16 判达标。每个学习目标至少一半（G1＝5、G2＝3）为额外建议，不作卡人硬线；K1／D1 只覆盖、不另设卡人线。挑战只加分，不计淘汰。本条为工作线批准，≠题库锁卷≠可上课。"
+  },
+  "hintQuota": 3,
+  "reward": {
+    "unlock": "base_pass",
+    "concept": "取中点/丢一半/次数优势"
+  },
+  "media": {
+    "video": "Google Flow",
+    "image": "ChatGPT",
+    "no_gemini_default": true,
+    "no_on_demand": true
+  },
+  "evidenceFields": [
+    "triad_ok",
+    "guess100_half_ok",
+    "half_observe_ok",
+    "half_rule_ok",
+    "scale_advantage_ok",
+    "algo3_ok",
+    "timeline_half_ok"
+  ],
+  "stations": [
+    "S1",
+    "S2",
+    "S3"
+  ],
+  "ports_forbidden": [
+    8797,
+    8809,
+    8766
+  ],
+  "previewPort": 8840,
+  "assessment": {
+    "version": "2026-12-08-g5l10-assessment-v0.1.2-working",
+    "status": "working_line_approved",
+    "sha256_questions": "815215fd65a94b4da59580e04876e481f59856fd955ccacea87da511281ab4dd",
+    "sha256_md": "2e172d35a4a2544f1ab8f7020ea82347ad9c2370343602d2f8e870b7179a88ec",
+    "base": 16,
+    "challenge": 4,
+    "workPassLine": {
+      "mode": "base_count",
+      "pct": 0.8,
+      "minCorrect": 13,
+      "baseCount": 16,
+      "status": "APPROVED_WORKING",
+      "approved": true,
+      "locked": false
+    },
+    "reward_unlocked_only_if_base_pass": true,
+    "passLineApproved": true,
+    "minCorrect": 13,
+    "passLinePending": false,
+    "passLineApprovedWorking": true
+  },
+  "hintRules": {
+    "quota": 3,
+    "persistAcrossRefresh": true,
+    "noRestoreOnStationChange": true,
+    "guideOnlyNoSolve": true,
+    "reportToTeacher": true,
+    "approvedBy": "备课团队总管代批",
+    "approvedAt": "2026-12-08"
+  },
+  "hashes": {
+    "sha256_questions": "815215fd65a94b4da59580e04876e481f59856fd955ccacea87da511281ab4dd",
+    "sha256_md": "2e172d35a4a2544f1ab8f7020ea82347ad9c2370343602d2f8e870b7179a88ec",
+    "note": "现行唯一权威；历史旧哈希见协作记录"
+  }
+}

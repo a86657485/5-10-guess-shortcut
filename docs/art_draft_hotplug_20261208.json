@@ -1,0 +1,77 @@
+[
+  {
+    "path": "app/godot/assets/art_draft/BG-HUB.png",
+    "sha256": "edec27ddb1cdc9417bb93ee0311973ef55591026b88c2c929b2610573c44a2d1",
+    "bytes": 2044480
+  },
+  {
+    "path": "app/godot/assets/art_draft/CHAR-axing.png",
+    "sha256": "afe623eecb11fe7b599cea1c09e56782d0a1a406f01e6f425f2c0089ce0680ed",
+    "bytes": 1235936
+  },
+  {
+    "path": "app/godot/assets/art_draft/CHAR-xiaonan.png",
+    "sha256": "bef682af67882c03419358131e7245f2dd6d1333b068a014bb0e342082b48aa5",
+    "bytes": 1230883
+  },
+  {
+    "path": "app/godot/assets/art_draft/MB-01.png",
+    "sha256": "fbf01f46586169358d2165f5e4182aa06413d180f1f532f5ed20ce850b2260db",
+    "bytes": 1711050
+  },
+  {
+    "path": "app/godot/assets/art_draft/PROP-LOCKER.png",
+    "sha256": "1f6e8160bee6509500fbcf055ffbefa0cbca697e1c7af9371ff1f683089cc776",
+    "bytes": 1407330
+  },
+  {
+    "path": "app/godot/assets/art_draft/UI-NUMBER-AXIS.png",
+    "sha256": "34e9231100ae81202c8ac891802d881c2bf201977e33d2e402c49b71605c543e",
+    "bytes": 1627903
+  },
+  {
+    "path": "app/godot/assets/art_draft/UI-TIMELINE.png",
+    "sha256": "028d92dcf26969a746016147da1ad2ec2fbfeb338d0c320fa110af3d35d29bd0",
+    "bytes": 1789454
+  },
+  {
+    "path": "导入/art/poster_locker.jpg",
+    "sha256": "c0379fcb2f4ff82b7398bc9f3706498c6b5a08e34b8571559f99aabae4647f66",
+    "bytes": 89569
+  },
+  {
+    "path": "导入/art/scene_empty_shelf.jpg",
+    "sha256": "c0379fcb2f4ff82b7398bc9f3706498c6b5a08e34b8571559f99aabae4647f66",
+    "bytes": 89569
+  },
+  {
+    "path": "导入/art/scene_monitor_scrub.jpg",
+    "sha256": "56745a818cf941a17dc8d0957e751c154d638c096bfb8ef86d2b6e2ece9e5f8c",
+    "bytes": 157272
+  },
+  {
+    "path": "导入/art/scene_midpoint.jpg",
+    "sha256": "56745a818cf941a17dc8d0957e751c154d638c096bfb8ef86d2b6e2ece9e5f8c",
+    "bytes": 157272
+  },
+  {
+    "path": "导入/art/preview_guess.jpg",
+    "sha256": "354916f0d2722e8a67bdf95dbd904ea7d024ee52d5a1764a18648c9218751638",
+    "bytes": 126420
+  },
+  {
+    "path": "导入/art/preview_scale.jpg",
+    "sha256": "48836fa75b43cf8fc13954f8e563eaeaaf096560feda0d65cda1d3488e716567",
+    "bytes": 187780
+  },
+  {
+    "path": "导入/art/preview_timeline.jpg",
+    "sha256": "56745a818cf941a17dc8d0957e751c154d638c096bfb8ef86d2b6e2ece9e5f8c",
+    "bytes": 157272
+  },
+  {
+    "path": "导入/art/reveal_title.jpg",
+    "sha256": "8cf5500f8c99b513ee4e8dd2d04406f8015fb5a45ca4f708cf0bbb574a517fd5",
+    "bytes": 170292
+  }
+]

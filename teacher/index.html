@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>五10 教师驾驶舱 · 免密</title>
+<style>
+:root{--bg:#0F172A;--card:#1E293B;--text:#F8FAFC;--accent:#38BDF8;--warn:#FBBF24;--ok:#4ADE80;--bad:#F87171}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:"PingFang SC","Microsoft YaHei",sans-serif}
+header{padding:14px 18px;border-bottom:1px solid #334155;display:flex;gap:12px;align-items:center}
+header h1{font-size:20px;margin:0;flex:1}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:16px}
+.card{background:var(--card);border-radius:14px;padding:14px;min-height:110px}
+.card h2{margin:0 0 8px;font-size:14px;color:#94A3B8;font-weight:600}
+.kpi{font-size:32px;font-weight:800}
+.muted{color:#94A3B8;font-size:12px}
+table{width:calc(100% - 32px);margin:0 16px 24px;border-collapse:collapse}
+th,td{border-bottom:1px solid #334155;padding:8px;text-align:left;font-size:13px}
+.funnel{display:flex;gap:8px;padding:0 16px 16px;flex-wrap:wrap}
+.pill{background:#334155;border-radius:999px;padding:8px 12px}
+button{background:#334155;color:var(--text);border:0;border-radius:10px;padding:8px 12px;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <h1>五10《猜数游戏有捷径》驾驶舱（最低集骨架）</h1>
+  <span class="muted">免密 /teacher · 固定分母 · 学生端永不露此入口</span>
+  <button id="examOff" type="button">关考</button>
+  <button id="refresh" type="button">刷新</button>
+</header>
+<section class="grid">
+  <div class="card"><h2>KPI 进入／分母</h2><div class="kpi" id="kpiEnter">0/—</div><div class="muted">分母=名单总人数（固定）</div></div>
+  <div class="card"><h2>目标掌握（证据均值）</h2><div class="kpi" id="kpiMaster">—</div><div class="muted">G1/K1/G2/D1 代理字段</div></div>
+  <div class="card"><h2>法宝使用</h2><div class="kpi" id="kpiHint">0</div><div class="muted">整课 3 次／生（刷新／换站不恢复；指路不代做）</div></div>
+  <div class="card"><h2>开考／达标</h2><div class="kpi" id="kpiExam">0／0</div><div class="muted">工作线 ≥13／16（已批准工作线，未锁卷）</div></div>
+</section>
+<div class="funnel" id="funnel"></div>
+<section style="padding:0 16px 8px"><h2 style="font-size:16px;margin:0">高频错因（M1–M4 占位）</h2><p class="muted" id="misreads">待学生数据汇入后显示</p></section>
+<table>
+  <thead><tr><th>班级</th><th>姓名</th><th>站漏斗</th><th>证据</th><th>法宝</th><th>考核</th></tr></thead>
+  <tbody id="rows"></tbody>
+</table>
+<script>
+async function load(){
+  const data=await (await fetch('/api/teacher')).json();
+  const den=data.denominator||0;
+  document.getElementById('kpiEnter').textContent=`${data.entered||0}/${den}`;
+  document.getElementById('kpiMaster').textContent=data.masteryPct!=null?`${data.masteryPct}%`:'—';
+  document.getElementById('kpiHint').textContent=String(data.hintTotal||0);
+  document.getElementById('kpiExam').textContent=`${data.examStarted||0}／${data.passed||0}`;
+  document.getElementById('funnel').innerHTML=(data.funnel||[]).map(f=>`<div class="pill">${f.id} ${f.count}/${den}</div>`).join('');
+  document.getElementById('misreads').textContent=(data.misreads||[]).map(m=>`${m.id}:${m.count}`).join(' · ')||'尚无课堂数据';
+  document.getElementById('rows').innerHTML=(data.students||[]).map(s=>`<tr>
+    <td>${s.classId}</td><td>${s.name}</td><td>${s.funnel||'-'}</td>
+    <td>${s.evidenceCount||0}/7</td><td>${s.hintUsed||0}</td><td>${s.exam||'未开'}</td>
+  </tr>`).join('');
+}
+document.getElementById('refresh').onclick=load;
+document.getElementById('examOff').onclick=async()=>{
+  await fetch('/api/exam_control',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({open:false})});
+  alert('已请求关考（预览内存态）');
+  load();
+};
+load(); setInterval(load, 5000);
+</script>
+</body>
+</html>

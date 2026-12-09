@@ -1,0 +1,1542 @@
+{
+  "version": "2026-12-08-g5l10-assessment-v0.1.2-working",
+  "status": "working_line_approved",
+  "lesson": "五年级第10课《猜数游戏有捷径》",
+  "shell": "快递柜监控要折半查",
+  "confirmedShell": "情境外壳已定：Godot 4 Web「快递柜监控要折半查」（数轴拖中点＋时间轴拨中间时刻；S1–S3＝活动1–3）。",
+  "source": "design/01_教学设计_目标证据与蓝栏动作句.md（SHA 5d0f3963315774dfd621ac5ace34740c249104ceefb1756fceadcfa7cd01aeb5）；教材摘录/01_教材与蓝栏核对.md（SHA 9b5312f7edaf2cf712dc8def77b710a4a4914a4eafc05db76d40cf155c408b56）；classroom-ready-product-bar",
+  "blueprint": "基础 B01–B16 覆盖 G1／G2／K1／D1；挑战 C01–C04 为页码／楼层／词典／错序诊断迁移，只加分。",
+  "paperRule": "固定卷：基础16题全体必做，只按基础层判达标；挑战4题在基础完成后解锁、只加分、不影响达标；不抽题；首答／最近／历史分开保存。",
+  "quizOpenRule": "建议：S1–S3 必做证据（triad_ok／guess100_half_ok／half_observe_ok／half_rule_ok／scale_advantage_ok／algo3_ok／timeline_half_ok）全过后再开考（待审，未锁定）。拓展不作开考门禁。",
+  "passLine": {
+    "status": "APPROVED_WORKING",
+    "text": "工作线（总管代批 2026-12-08）：基础层 ≥13／16 判达标。每个学习目标至少一半（G1＝5、G2＝3）为额外建议，不作卡人硬线；K1／D1 只覆盖、不另设卡人线。挑战只加分，不计淘汰。本条为工作线批准，≠题库锁卷≠可上课。",
+    "baseCount": 16,
+    "recommendedThreshold": 13,
+    "threshold": 13,
+    "objectiveHalfSuggestion": {
+      "G1": 5,
+      "G2": 3,
+      "hardGate": false
+    },
+    "kdNote": "K1、D1 已在基础层覆盖；只覆盖、不另设卡人线。",
+    "locked": false,
+    "approved": true,
+    "approvedBy": "备课团队总管代批",
+    "approvedAt": "2026-12-08T22:52:00+08:00",
+    "note": "正式 locked／课堂锁美术仍否；classroomReady 仍 false"
+  },
+  "clientFieldsBeforeSubmit": [
+    "id",
+    "code",
+    "tier",
+    "type",
+    "goal",
+    "prompt",
+    "options",
+    "cards",
+    "slots",
+    "stateAxis",
+    "timeline",
+    "table",
+    "guides",
+    "interaction"
+  ],
+  "serverOnlyFields": [
+    "answer",
+    "accept",
+    "analysis",
+    "explain",
+    "misconception",
+    "misconceptionMap",
+    "literacy",
+    "ctTags",
+    "soloLevel",
+    "goalIds",
+    "goalTags",
+    "examPoint",
+    "teacherNote",
+    "returnHint",
+    "deletionCheck",
+    "reverseDebug",
+    "blueprintId",
+    "stemCharCount",
+    "microSystem",
+    "questionMode",
+    "pureText"
+  ],
+  "studentRule": "提交前仅检查已答／未答，不显示正误；学生端只下发 id、tier、type、goal、prompt、options 及必要的表／轴／时间轴／槽位；不下发答案、解析、误解标注和回学提示。交卷后展示解析并可重答。未达标不开奖励。题干与选项不得出现内部编号。选项按学生＋题号打乱。",
+  "forbiddenStudentTerms": [
+    "G1",
+    "G2",
+    "K1",
+    "D1",
+    "M1",
+    "M2",
+    "M3",
+    "M4",
+    "M5",
+    "M6",
+    "S1",
+    "S2",
+    "S3",
+    "BQ",
+    "CQ",
+    "triad_ok",
+    "classroomReady"
+  ],
+  "dod": {
+    "shuffle": "应用按学生＋题号打乱选项；题干／解析不依赖「答案在第几项」；源库正确项位置 A／B／C／D 各5题，正确项非唯一最长。",
+    "retryWithAnalysis": "交卷后须展示解析；未达标可重答；未达标不开奖励。",
+    "fxFieldsReserved": {
+      "passFx": "pass_fx_half_success（折半成功／找到目标震撼反馈）—字段预留，本题库不实现动效",
+      "errorGuide": "error_guide_back_to_midpoint（出错引导回中点／说明为何丢掉这半）—字段预留",
+      "rewardGate": "reward_unlocked_only_if_base_pass（基础达标才开奖励）—字段预留"
+    }
+  },
+  "tiers": {
+    "base": {
+      "count": 16,
+      "ids": [
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B11",
+        "B12",
+        "B13",
+        "B14",
+        "B15",
+        "B16"
+      ],
+      "passAffecting": true
+    },
+    "challenge": {
+      "count": 4,
+      "ids": [
+        "C01",
+        "C02",
+        "C03",
+        "C04"
+      ],
+      "passAffecting": false,
+      "bonusOnly": true
+    }
+  },
+  "coverage": {
+    "G1": {
+      "ids": [
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B11",
+        "B15",
+        "B16"
+      ],
+      "count": 10,
+      "halfSuggestion": 5
+    },
+    "G2": {
+      "ids": [
+        "B07",
+        "B08",
+        "B09",
+        "B10",
+        "B13",
+        "B15"
+      ],
+      "count": 6,
+      "halfSuggestion": 3
+    },
+    "K1": {
+      "ids": [
+        "B01",
+        "B02",
+        "B03",
+        "B04",
+        "B05",
+        "B06",
+        "B07",
+        "B10",
+        "B11",
+        "B12",
+        "B14",
+        "B16"
+      ],
+      "count": 12
+    },
+    "D1": {
+      "ids": [
+        "B10",
+        "B11",
+        "B12",
+        "B13",
+        "B14",
+        "B16"
+      ],
+      "count": 6
+    }
+  },
+  "optionStats": {
+    "correctPositionSource": {
+      "B": 5,
+      "A": 5,
+      "C": 5,
+      "D": 5
+    },
+    "uniqueLongestCorrect": 0,
+    "reverseOrDiagnose": {
+      "count": 6,
+      "ids": [
+        "B05",
+        "B12",
+        "B13",
+        "B15",
+        "C02",
+        "C04"
+      ],
+      "ratio": 0.3
+    },
+    "pureTextCount": 9,
+    "pureTextRatio": 0.45
+  },
+  "misconceptions": {
+    "M1": "随便猜一个数也叫二分",
+    "M2": "说不清对象／范围／条件",
+    "M3": "乱缩不是折半",
+    "M4": "从头滑视频＝会用二分",
+    "M5": "把条件判断当主目标",
+    "M6": "照搬五7（命题禁正面模板；本卷不设考五7的题）"
+  },
+  "pendingConfirmations": [
+    "达标线工作线已由总管代批 ≥13／16（approved；locked=false；≠锁卷≠可上课）",
+    "开考门禁证据字段终表",
+    "是否另设 K1／D1 卡人线",
+    "通关法宝整课 3 次（总管代批）：刷新／换站不恢复；指路不代做；上报 teacher"
+  ],
+  "verification": {
+    "sourceDesignSha": "5d0f3963315774dfd621ac5ace34740c249104ceefb1756fceadcfa7cd01aeb5",
+    "sourceExcerptSha": "9b5312f7edaf2cf712dc8def77b710a4a4914a4eafc05db76d40cf155c408b56",
+    "bodyFeelChecks": [
+      "中点",
+      "折半",
+      "对象／范围／条件",
+      "时间轴中点",
+      "范围约减半",
+      "相对顺序猜次数优势"
+    ],
+    "noPureMemoryCards": true,
+    "notClassroomReadyClaim": true
+  },
+  "questions": [
+    {
+      "id": "B01",
+      "code": "B01",
+      "blueprintId": "BQ1",
+      "tier": "base",
+      "type": "midpoint_select",
+      "goal": "二分法第一次取当前范围中点",
+      "goalIds": [
+        "G1",
+        "K1"
+      ],
+      "ctTags": [
+        "抽象建模"
+      ],
+      "soloLevel": "M",
+      "prompt": "猜数范围是1–100。按二分法，第一次该把滑块拖到哪？",
+      "stateAxis": {
+        "label": "当前范围",
+        "low": 1,
+        "high": 100,
+        "note": "数轴示意（文字态）"
+      },
+      "options": [
+        "随便挑一个自己喜欢的数字",
+        "50（当前范围的正中间）",
+        "1（从最小开始挨个去试）",
+        "100（先试最大再往回找）"
+      ],
+      "answer": "50（当前范围的正中间）",
+      "misconceptionMap": {
+        "随便挑一个自己喜欢的数字": {
+          "misconceptionId": "M1",
+          "explain": "把随便猜当成二分"
+        },
+        "1（从最小开始挨个去试）": {
+          "misconceptionId": "M1",
+          "explain": "顺序挨个试，不是取中点"
+        },
+        "100（先试最大再往回找）": {
+          "misconceptionId": "M1",
+          "explain": "从端点试，不是当前范围中点"
+        }
+      },
+      "analysis": "正确推导：二分法要求每次取当前范围的中点。1–100 的中点是 50，应把滑块拖到 50。干扰项错因：喜欢哪个就猜哪个、从最小或最大挨个试，都不是「取中点」。回学：S1 数轴拖中点。",
+      "explain": "二分要取当前范围正中间：1–100 先拖到 50，不是随便猜或从两头挨个试。",
+      "misconception": "M1",
+      "returnHint": "S1 训练台（1–100 拖中点）",
+      "deletionCheck": "遮住「按二分法」，则「喜欢的数」无法排除。",
+      "examPoint": "第一次猜测落在当前范围中点。",
+      "questionMode": "identify",
+      "reverseDebug": false,
+      "pureText": false,
+      "microSystem": "数轴猜数",
+      "goalTags": [
+        "G1",
+        "K1"
+      ],
+      "literacy": [
+        "计算思维"
+      ],
+      "stemCharCount": 27,
+      "guides": "点选一项后提交。",
+      "interaction": "midpoint_select",
+      "teacherNote": "身体感对齐；解析不依赖选项位置；正确项非系统性最长。"
+    },
+    {
+      "id": "B02",
+      "code": "B02",
+      "blueprintId": "BQ2",
+      "tier": "base",
+      "type": "situation_select",
+      "goal": "确定猜数的对象、范围、判断条件",
+      "goalIds": [
+        "G1",
+        "K1"
+      ],
+      "ctTags": [
+        "问题分解"
+      ],
+      "soloLevel": "M",
+      "prompt": "课上猜一个秘密数。哪一组才是这次查找的对象、范围和判断条件？",
+      "options": [
+        "对象＝秘密数；范围＝1–100；条件＝大了／小了／对了",
+        "对象＝猜的次数；范围＝教室里面；条件＝谁举手更快些",
+        "对象＝提示语本身；范围＝只剩中点；条件＝对了就可以停了",
+        "对象＝中点滑块；范围＝可以任意选；条件＝喜欢哪个都行"
+      ],
+      "answer": "对象＝秘密数；范围＝1–100；条件＝大了／小了／对了",
+      "misconceptionMap": {
+        "对象＝猜的次数；范围＝教室里面；条件＝谁举手更快些": {
+          "misconceptionId": "M2",
+          "explain": "三要素张冠李戴"
+        },
+        "对象＝提示语本身；范围＝只剩中点；条件＝对了就可以停了": {
+          "misconceptionId": "M2",
+          "explain": "把提示或单个中点误当对象／范围"
+        },
+        "对象＝中点滑块；范围＝可以任意选；条件＝喜欢哪个都行": {
+          "misconceptionId": "M1",
+          "explain": "范围任意、条件随意"
+        }
+      },
+      "analysis": "正确推导：猜数时对象是要找的秘密数，范围是 1–100，判断条件是大了／小了／对了。干扰项错因：把次数、教室、举手快慢等无关信息当成三要素；或范围／条件说不清。回学：S1 三要素牌。",
+      "explain": "对象是秘密数，范围是1–100，条件是大了／小了／对了；不是次数或教室。",
+      "misconception": "M2",
+      "returnHint": "S1 三要素确认",
+      "deletionCheck": "遮住三要素中的「秘密数／1–100／大了小了对了」，则无法唯一选定。",
+      "examPoint": "从猜数情境确定对象、范围、判断条件。",
+      "questionMode": "identify",
+      "reverseDebug": false,
+      "pureText": true,
+      "microSystem": "三要素",
+      "goalTags": [
+        "G1",
+        "K1"
+      ],
+      "literacy": [
+        "计算思维"
+      ],
+      "stemCharCount": 30,
+      "guides": "点选一项后提交。",
+      "interaction": "situation_select",
+      "teacherNote": "身体感对齐；解析不依赖选项位置；正确项非系统性最长。"
+    },
+    {
+      "id": "B03",
+      "code": "B03",
+      "blueprintId": "BQ3",
+      "tier": "base",
+      "type": "range_halve_select",
+      "goal": "根据提示丢掉不可能的一半",
+      "goalIds": [
+        "G1",
+        "K1"
+      ],
+      "ctTags": [
+        "算法思维"
+      ],
+      "soloLevel": "M",
+      "prompt": "范围1–100，先猜50，提示「小了」。色带接下来应留下哪一段？",
+      "stateAxis": {
+        "low": 1,
+        "high": 100,
+        "lastGuess": 50,
+        "hint": "小了",
+        "note": "小了＝目标比50大"
+      },
+      "options": [
+        "留下1–49这一段范围",
+        "只留下已经猜过的50",
+        "留下51–100这一段范围",
+        "1–100全部都还要留下了"
+      ],
+      "answer": "留下51–100这一段范围",
+      "misconceptionMap": {
+        "留下1–49这一段范围": {
+          "misconceptionId": "M3",
+          "explain": "提示小了却丢掉了更大的一半"
+        },
+        "只留下已经猜过的50": {
+          "misconceptionId": "M3",
+          "explain": "未按提示折半，只钉在已猜点"
+        },
+        "1–100全部都还要留下了": {
+          "misconceptionId": "M3",
+          "explain": "没有丢掉不可能的一半"
+        }
+      },
+      "analysis": "正确推导：提示「小了」表示目标大于 50，应丢掉 1–50，留下 51–100。干扰项错因：方向丢反、只留中点、或完全不缩范围。回学：S1 色带约减半。",
+      "explain": "「小了」说明目标比50大，留下51–100，丢掉前半段。",
+      "misconception": "M3",
+      "returnHint": "S1 色带折半",
+      "deletionCheck": "遮住提示「小了」，则无法判断留下哪一段。",
+      "examPoint": "按比较结果丢掉不可能的一半。",
+      "questionMode": "apply",
+      "reverseDebug": false,
+      "pureText": false,
+      "microSystem": "色带折半",
+      "goalTags": [
+        "G1",
+        "K1"
+      ],
+      "literacy": [
+        "计算思维"
+      ],
+      "stemCharCount": 32,
+      "guides": "点选一项后提交。",
+      "interaction": "range_halve_select",
+      "teacherNote": "身体感对齐；解析不依赖选项位置；正确项非系统性最长。"
+    },
+    {
+      "id": "B04",
+      "code": "B04",
+      "blueprintId": "BQ4",
+      "tier": "base",
+      "type": "midpoint_select",
+      "goal": "在缩小后的范围再取中点",
+      "goalIds": [
+        "G1",
+        "K1"
+      ],
+      "ctTags": [
+        "算法思维"
+      ],
+      "soloLevel": "M",
+      "prompt": "当前范围已缩到51–100。按二分法，下一次中点大约是？",
+      "stateAxis": {
+        "low": 51,
+        "high": 100,
+        "note": "上一轮已丢掉1–50"
+      },
+      "options": [
+        "约51（贴在范围左端）",
+        "约100（贴在范围右端）",
+        "约60（随便靠近一点）",
+        "约75（落在正中间）"
+      ],
+      "answer": "约75（落在正中间）",
+      "misconceptionMap": {
+        "约51（贴在范围左端）": {
+          "misconceptionId": "M1",
+          "explain": "贴在端点，不是中点"
+        },
+        "约100（贴在范围右端）": {
+          "misconceptionId": "M1",
+          "explain": "贴在另一端点"
+        },
+        "约60（随便靠近一点）": {
+          "misconceptionId": "M1",
+          "explain": "随意靠近，不是取中点"
+        }
+      },
+      "analysis": "正确推导：51–100 的中点约为 75。应拖到当前范围正中间，不是端点或随便靠近。回学：S1 连续拖中点。",
+      "explain": "51–100 的正中间大约是75，不是端点或随便靠近。",
+      "misconception": "M1",
+      "returnHint": "S1 连续折半",
+      "deletionCheck": "遮住「当前范围51–100」，则中点无法唯一确定。",
+      "examPoint": "缩小后再取新范围中点。",
+      "questionMode": "apply",
+      "reverseDebug": false,
+      "pureText": false,
+      "microSystem": "数轴猜数",
+      "goalTags": [
+        "G1",
+        "K1"
+      ],
+      "literacy": [
+        "计算思维"
+      ],
+      "stemCharCount": 28,
+      "guides": "点选一项后提交。",
+      "interaction": "midpoint_select",
+      "teacherNote": "身体感对齐；解析不依赖选项位置；正确项非系统性最长。"
+    },
+    {
+      "id": "B05",
+      "code": "B05",
+      "blueprintId": "BQ5",
+      "tier": "base",
+      "type": "judgment_select",
+      "goal": "区分乱缩范围与折半",
+      "goalIds": [
+        "G1",
+        "K1"
+      ],
+      "ctTags": [
+        "验证优化"
+      ],
+      "soloLevel": "R",
+      "prompt": "小明把范围从1–100直接改成1–10，没有取中点。这算二分折半吗？",
+      "options": [
+        "算，因为范围已经明显变小了呀",
+        "算，改得越小通常会越好猜一些",
+        "不算，没有取中点丢掉约一半",
+        "算，只要最后能够猜中就可以了"
+      ],
+      "answer": "不算，没有取中点丢掉约一半",
+      "misconceptionMap": {
+        "算，因为范围已经明显变小了呀": {
+          "misconceptionId": "M3",
+          "explain": "以为变小就是折半"
+        },
+        "算，改得越小通常会越好猜一些": {
+          "misconceptionId": "M3",
+          "explain": "乱缩当折半"
+        },
+        "算，只要最后能够猜中就可以了": {
+          "misconceptionId": "M1",
+          "explain": "用结果代替方法"
+        }
+      },
+      "analysis": "正确推导：二分的关键是每次取中点并丢掉约一半。直接改成 1–10 是乱缩，即使变小也不叫折半。回学：色带必须显示约一半。",
+      "explain": "范围变小不等于折半；必须取中点并丢掉大约一半。",
+      "misconception": "M3",
+      "returnHint": "S1 色带约减半规则",
+      "deletionCheck": "遮住「没有取中点」，则「变小即折半」难以排除。",
+      "examPoint": "折半≠任意缩小。",
+      "questionMode": "diagnose",
+      "reverseDebug": true,
+      "pureText": true,
+      "microSystem": "折半判别",
+      "goalTags": [
+        "G1",
+        "K1"
+      ],
+      "literacy": [
+        "计算思维"
+      ],
+      "stemCharCount": 34,
+      "guides": "点选一项后提交。",
+      "interaction": "judgment_select",
+      "teacherNote": "身体感对齐；解析不依赖选项位置；正确项非系统性最长。"
+    },
+    {
+      "id": "B06",
+      "code": "B06",
+      "blueprintId": "BQ6",
+      "tier": "base",
+      "type": "state_axis_select",
+      "goal": "识别每次约减半的规律",
+      "goalIds": [
+        "G1",
+        "K1"
+      ],
+      "ctTags": [
+        "模式识别"
+      ],
+      "soloLevel": "M",
+      "prompt": "数轴上蓝段是当前范围，橙段是已排除。每次合法折半后，蓝段大约变成原来的？",
+      "stateAxis": {
+        "note": "示意：蓝＝当前，橙＝已排除；每次合法折半"
+      },
+      "options": [
+        "大约一半",
+        "只少两三个数而已",
+        "全部清空然后重来",
+        "几乎看不出什么变化"
+      ],
+      "answer": "大约一半",
+      "misconceptionMap": {
+        "只少两三个数而已": {
+          "misconceptionId": "M3",
+          "explain": "未认识约减半"
+        },
+        "全部清空然后重来": {
+          "misconceptionId": "M3",
+          "explain": "误解折半为清空"
+        },
+        "几乎看不出什么变化": {
+          "misconceptionId": "M3",
+          "explain": "未观察色带变化"
+        }
+      },
+      "analysis": "正确推导：合法折半后当前范围大约变为原来的一半。这是二分法缩小范围的关键特征。回学：S1 色带观察三问。",
+      "explain": "每次合法折半，当前范围大约变成原来的一半。",
+      "misconception": "M3",
+      "returnHint": "S1 色带观察",
+      "deletionCheck": "遮住「合法折半」，则「只少几个」无法排除。",
+      "examPoint": "每次将范围缩小到约一半。",
+      "questionMode": "identify",
+      "reverseDebug": false,
+      "pureText": false,
+      "microSystem": "色带规律",
+      "goalTags": [
+        "G1",
+        "K1"
+      ],
+      "literacy": [
+        "计算思维"
+      ],
+      "stemCharCount": 36,
+      "guides": "点选一项后提交。",
+      "interaction": "state_axis_select",
+      "teacherNote": "身体感对齐；解析不依赖选项位置；正确项非系统性最长。"
+    },
+    {
+      "id": "B07",
+      "code": "B07",
+      "blueprintId": "BQ7",
+      "tier": "base",
+      "type": "order_sort",
+      "goal": "排出二分查找三步顺序",
+      "goalIds": [
+        "G1",
+        "G2",
+        "K1"
+      ],
+      "ctTags": [
+        "算法思维"
+      ],
+      "soloLevel": "M",
+      "prompt": "把二分查找的三步拖进槽里，顺序要正确。",
+      "guides": "把三张步骤卡拖到1→2→3槽位后提交。",
+      "cards": [
+        {
+          "id": "s1",
+          "text": "取中点，与目标比较"
+        },
+        {
+          "id": "s2",
+          "text": "按大小留下一半、丢掉一半"
+        },
+        {
+          "id": "s3",
+          "text": "重复以上步骤，直到找到"
+        }
+      ],
+      "slots": [
+        "第1步",
+        "第2步",
+        "第3步"
+      ],
+      "options": [
+        "按大小取半→取中点比较→重复直到找到",
+        "取中点比较→按大小取半→重复直到找到",
+        "重复直到找到→取中点比较→按大小取半",
+        "取中点比较→重复直到找到→按大小取半"
+      ],
+      "answer": "取中点比较→按大小取半→重复直到找到",
+      "accept": [
+        [
+          "s1",
+          "s2",
+          "s3"
+        ]
+      ],
+      "misconceptionMap": {
+        "按大小取半→取中点比较→重复直到找到": {
+          "misconceptionId": "M2",
+          "explain": "未先取中比较就取半"
+        },
+        "重复直到找到→取中点比较→按大小取半": {
+          "misconceptionId": "M2",
+          "explain": "把循环放到步骤之前"
+        },
+        "取中点比较→重复直到找到→按大小取半": {
+          "misconceptionId": "M2",
+          "explain": "缺少「按结果取半」就循环"
+        }
+      },
+      "analysis": "正确推导：教材活动2三步为：取中比较→按大小取半→重复直到找到。顺序颠倒会无法执行。回学：S2 算法拖排序。",
+      "explain": "顺序是：取中比较→按大小取半→重复直到找到。",
+      "misconception": "M2",
+      "returnHint": "S2 三步拖排序",
+      "deletionCheck": "打乱三张卡后，若不强调「先比较再取半再重复」，则多序都看似合理。",
+      "examPoint": "二分算法三步顺序。",
+      "questionMode": "construct",
+      "reverseDebug": false,
+      "pureText": false,
+      "microSystem": "算法三步",
+      "goalTags": [
+        "G1",
+        "G2",
+        "K1"
+      ],
+      "literacy": [
+        "计算思维"
+      ],
+      "stemCharCount": 19,
+      "interaction": "order_sort",
+      "teacherNote": "身体感对齐；解析不依赖选项位置；正确项非系统性最长。"
+    },
+    {
+      "id": "B08",
+      "code": "B08",
+      "blueprintId": "BQ8",
+      "tier": "base",
+      "type": "advantage_select",
+      "goal": "体会大范围下二分相对顺序猜的优势",
+      "goalIds": [
+        "G2"
+      ],
+      "ctTags": [
+        "抽象建模"
+      ],
+      "soloLevel": "M",
+      "prompt": "范围扩到1–1000。用二分相对挨个猜，主要优势是什么？",
+      "options": [
+        "可以不用再判断大了或者小了",
+        "第一次就能够保证一次猜中目标",
+        "范围越大时需要的次数反而会更多",
+        "每次大约丢掉一半，次数少很多"
+      ],
+      "answer": "每次大约丢掉一半，次数少很多",
+      "misconceptionMap": {
+        "可以不用再判断大了或者小了": {
+          "misconceptionId": "M5",
+          "explain": "误以为二分不需要比较"
+        },
+        "第一次就能够保证一次猜中目标": {
+          "misconceptionId": "M1",
+          "explain": "把折半理解成一次命中"
+        },
+        "范围越大时需要的次数反而会更多": {
+          "misconceptionId": "M3",
+          "explain": "未体会相对顺序猜的次数优势"
+        }
+      },
+      "analysis": "正确推导：二分每次约减半，次数远小于挨个猜；范围越大，这种优势越明显。回学：S2 次数对照条。",
+      "explain": "二分每次丢掉约一半，比挨个猜次数少很多；不是一次必中。",
+      "misconception": "M1",
+      "returnHint": "S2 范围放大与次数对照",
+      "deletionCheck": "遮住「相对挨个猜」，则优势对象消失。",
+      "examPoint": "体会算法在数据规模变大时的次数优势。",
+      "questionMode": "identify",
+      "reverseDebug": false,
+      "pureText": true,
+      "microSystem": "次数优势",
+      "goalTags": [
+        "G2"
+      ],
+      "literacy": [
+        "计算思维"
+      ],
+      "stemCharCount": 28,
+      "guides": "点选一项后提交。",
+      "interaction": "advantage_select",
+      "teacherNote": "身体感对齐；解析不依赖选项位置；正确项非系统性最长。"
+    },
+    {
+      "id": "B09",
+      "code": "B09",
+      "blueprintId": "BQ9",
+      "tier": "base",
+      "type": "state_axis_select",
+      "goal": "从对照卡读出算法优势",
+      "goalIds": [
+        "G2"
+      ],
+      "ctTags": [
+        "数据分析"
+      ],
+      "soloLevel": "M",
+      "prompt": "对照卡：1–100二分大约几步量级，挨个最坏要100次。这说明什么？",
+      "table": {
+        "caption": "次数对照（教学示意，非要求手算）",
+        "headers": [
+          "方法",
+          "约略次数感"
+        ],
+        "rows": [
+          [
+            "二分查找",
+            "大约几步到十几步量级"
+          ],
+          [
+            "挨个顺序猜",
+            "最坏可到100次"
+          ]
+        ]
+      },
+      "options": [
+        "二分法每次都必须一次猜中才行",
+        "数据变多时，选好算法更省事",
+        "挨个顺序猜一定比二分法更快",
+        "猜的次数和用什么方法都无关"
+      ],
+      "answer": "数据变多时，选好算法更省事",
+      "misconceptionMap": {
+        "二分法每次都必须一次猜中才行": {
+          "misconceptionId": "M1",
+          "explain": "误解二分为一击必中"
+        },
+        "挨个顺序猜一定比二分法更快": {
+          "misconceptionId": "M3",
+          "explain": "无视对照卡"
+        },
+        "猜的次数和用什么方法都无关": {
+          "misconceptionId": "M3",
+          "explain": "否定算法影响效率"
+        }
+      },
+      "analysis": "正确推导：对照卡显示二分次数远小于顺序猜，说明算法选择影响效率，数据规模大时更明显。不要求推导公式。回学：S2 优势条。",
+      "explain": "对照说明：方法不同次数差很多；数据越多，好算法越省事。",
+      "misconception": "M3",
+      "returnHint": "S2 次数对照",
+      "deletionCheck": "遮住对照卡两组次数，则无法得出「更省事」。",
+      "examPoint": "从次数对照体会算法优势。",
+      "questionMode": "identify",
+      "reverseDebug": false,
+      "pureText": false,
+      "microSystem": "对照卡",
+      "goalTags": [
+        "G2"
+      ],
+      "literacy": [
+        "计算思维"
+      ],
+      "stemCharCount": 34,
+      "guides": "点选一项后提交。",
+      "interaction": "state_axis_select",
+      "teacherNote": "身体感对齐；解析不依赖选项位置；正确项非系统性最长。"
+    },
+    {
+      "id": "B10",
+      "code": "B10",
+      "blueprintId": "BQ10",
+      "tier": "base",
+      "type": "timeline_select",
+      "goal": "监控时段第一次拨到中间时刻",
+      "goalIds": [
+        "G2",
+        "D1",
+        "K1"
+      ],
+      "ctTags": [
+        "迁移应用"
+      ],
+      "soloLevel": "M",
+      "prompt": "监控找错拿快递的人，录像是8:00–20:00。按二分，第一次应拨到哪个时刻附近？",
+      "timeline": {
+        "start": "8:00",
+        "end": "20:00",
+        "note": "时间轴示意（文字态）"
+      },
+      "options": [
+        "8:00，从开头慢慢往后面播",
+        "20:00，从结尾倒着往前查看",
+        "14:00，当前时段的正中间",
+        "任意挑一个自己喜欢的时刻"
+      ],
+      "answer": "14:00，当前时段的正中间",
+      "misconceptionMap": {
+        "8:00，从开头慢慢往后面播": {
+          "misconceptionId": "M4",
+          "explain": "从头播当作会用二分"
+        },
+        "20:00，从结尾倒着往前查看": {
+          "misconceptionId": "M1",
+          "explain": "从端点看，不是中点"
+        },
+        "任意挑一个自己喜欢的时刻": {
+          "misconceptionId": "M1",
+          "explain": "随便拨时刻"
+        }
+      },
+      "analysis": "正确推导：8:00–20:00 共 12 小时，中间约 14:00。应拨到中间时刻查看「货还在／不在」，再折半。从头播不是二分。回学：S3 时间轴。",
+      "explain": "8:00–20:00 的中间大约是14:00；从头播或随便拨都不算二分。",
+      "misconception": "M4",
+      "returnHint": "S3 监控时间轴拨中点",
+      "deletionCheck": "遮住「按二分」，则「从头播」无法排除。",
+      "examPoint": "时间轴第一次拨中间时刻。",
+      "questionMode": "apply",
+      "reverseDebug": false,
+      "pureText": false,
+      "microSystem": "监控时间轴",
+      "goalTags": [
+        "G2",
+        "D1",
+        "K1"
+      ],
+      "literacy": [
+        "计算思维"
+      ],
+      "stemCharCount": 41,
+      "guides": "点选一项后提交。",
+      "interaction": "timeline_select",
+      "teacherNote": "身体感对齐；解析不依赖选项位置；正确项非系统性最长。"
+    },
+    {
+      "id": "B11",
+      "code": "B11",
+      "blueprintId": "BQ11",
+      "tier": "base",
+      "type": "situation_select",
+      "goal": "监控情境中的对象、范围、条件",
+      "goalIds": [
+        "G1",
+        "K1",
+        "D1"
+      ],
+      "ctTags": [
+        "问题分解"
+      ],
+      "soloLevel": "M",
+      "prompt": "快递柜监控折半查。这次查找的对象、范围、判断条件应是哪组？",
+      "options": [
+        "对象＝摄像头装置；范围＝整栋教学楼；条件＝画面清不清楚",
+        "对象＝快递柜密码；范围＝数字1–100；条件＝偏大了／偏小了",
+        "对象＝值班的老师；范围＝放学后时段；条件＝今天累不累啊",
+        "对象＝错拿人／事发时刻；范围＝当前时段；条件＝货还在／不在"
+      ],
+      "answer": "对象＝错拿人／事发时刻；范围＝当前时段；条件＝货还在／不在",
+      "misconceptionMap": {
+        "对象＝摄像头装置；范围＝整栋教学楼；条件＝画面清不清楚": {
+          "misconceptionId": "M2",
+          "explain": "三要素错位"
+        },
+        "对象＝快递柜密码；范围＝数字1–100；条件＝偏大了／偏小了": {
+          "misconceptionId": "M2",
+          "explain": "照搬猜数三要素到监控"
+        },
+        "对象＝值班的老师；范围＝放学后时段；条件＝今天累不累啊": {
+          "misconceptionId": "M2",
+          "explain": "与查找任务无关"
+        }
+      },
+      "analysis": "正确推导：活动3对象是错拿人／事发时刻，范围是当前监控时段，条件是货还在或不在。不能把猜数的大了小了硬套过来，也不能换成无关信息。回学：S3 三要素。",
+      "explain": "监控折半：对象是错拿人／事发时刻，范围是当前时段，条件是货在／不在。",
+      "misconception": "M2",
+      "returnHint": "S3 监控三要素",
+      "deletionCheck": "遮住「货还在／不在」与「当前时段」，则与猜数题混淆。",
+      "examPoint": "实际问题中重新确定三要素。",
+      "questionMode": "identify",
+      "reverseDebug": false,
+      "pureText": true,
+      "microSystem": "监控三要素",
+      "goalTags": [
+        "G1",
+        "K1",
+        "D1"
+      ],
+      "literacy": [
+        "计算思维"
+      ],
+      "stemCharCount": 29,
+      "guides": "点选一项后提交。",
+      "interaction": "situation_select",
+      "teacherNote": "身体感对齐；解析不依赖选项位置；正确项非系统性最长。"
+    },
+    {
+      "id": "B12",
+      "code": "B12",
+      "blueprintId": "BQ12",
+      "tier": "base",
+      "type": "timeline_select",
+      "goal": "根据货是否还在丢掉半段时段",
+      "goalIds": [
+        "D1",
+        "K1"
+      ],
+      "ctTags": [
+        "算法思维"
+      ],
+      "soloLevel": "R",
+      "prompt": "拨到14:00查看，货还在柜里。接下来应丢掉哪一段？",
+      "timeline": {
+        "start": "8:00",
+        "end": "20:00",
+        "pointer": "14:00",
+        "hint": "货还在"
+      },
+      "options": [
+        "丢掉8:00–14:00，留下14:00–20:00",
+        "丢掉14:00–20:00，留下8:00–14:00",
+        "两段全都丢掉，再从8:00重新来过",
+        "什么都不用丢，直接从8:00播放"
+      ],
+      "answer": "丢掉8:00–14:00，留下14:00–20:00",
+      "misconceptionMap": {
+        "丢掉14:00–20:00，留下8:00–14:00": {
+          "misconceptionId": "M3",
+          "explain": "方向丢反：货还在说明事发在14:00之后"
+        },
+        "两段全都丢掉，再从8:00重新来过": {
+          "misconceptionId": "M4",
+          "explain": "放弃折半"
+        },
+        "什么都不用丢，直接从8:00播放": {
+          "misconceptionId": "M4",
+          "explain": "退回从头播"
+        }
+      },
+      "analysis": "正确推导：14:00 货还在，说明被拿走发生在 14:00 之后，应丢掉 8:00–14:00，留下 14:00–20:00。方向丢反或从头播都不是折半。回学：S3 在／不在折半。",
+      "explain": "货还在⇒事发在14:00之后，丢掉前半段8:00–14:00。",
+      "misconception": "M3",
+      "returnHint": "S3 按在／不在折半",
+      "deletionCheck": "遮住「货还在」，则无法判断丢掉前半还是后半。",
+      "examPoint": "按条件丢掉不可能的半段时段。",
+      "questionMode": "apply",
+      "reverseDebug": true,
+      "pureText": false,
+      "microSystem": "监控折半",
+      "goalTags": [
+        "D1",
+        "K1"
+      ],
+      "literacy": [
+        "计算思维"
+      ],
+      "stemCharCount": 26,
+      "guides": "点选一项后提交。",
+      "interaction": "timeline_select",
+      "teacherNote": "身体感对齐；解析不依赖选项位置；正确项非系统性最长。"
+    },
+    {
+      "id": "B13",
+      "code": "B13",
+      "blueprintId": "BQ13",
+      "tier": "base",
+      "type": "judgment_select",
+      "goal": "识别从头滑视频不是二分",
+      "goalIds": [
+        "G2",
+        "D1"
+      ],
+      "ctTags": [
+        "验证优化"
+      ],
+      "soloLevel": "R",
+      "prompt": "同学把进度条从8:00一直拖到20:00才找到人。这算会用二分法吗？",
+      "options": [
+        "算，因为已经看完了全部录像内容",
+        "算，监控视频本身就等于在用二分",
+        "不算，没有拨中间时刻再折半",
+        "算，只要最后找到人就可以算会"
+      ],
+      "answer": "不算，没有拨中间时刻再折半",
+      "misconceptionMap": {
+        "算，因为已经看完了全部录像内容": {
+          "misconceptionId": "M4",
+          "explain": "把从头滑完当成二分"
+        },
+        "算，监控视频本身就等于在用二分": {
+          "misconceptionId": "M4",
+          "explain": "设备场景≠方法"
+        },
+        "算，只要最后找到人就可以算会": {
+          "misconceptionId": "M1",
+          "explain": "用结果代替方法"
+        }
+      },
+      "analysis": "正确推导：二分要在当前区间拨中间时刻并按结果折半。从头拖到尾是顺序查看，即使找到人也不算会用二分。回学：S3 禁止纯拖进度条过关。",
+      "explain": "从头拖到尾不是二分；要拨中间时刻并折半。",
+      "misconception": "M4",
+      "returnHint": "S3 时间轴中点门禁",
+      "deletionCheck": "遮住「从8:00一直拖到20:00」，则无法判断其方法。",
+      "examPoint": "顺序滑视频≠二分折半。",
+      "questionMode": "diagnose",
+      "reverseDebug": true,
+      "pureText": true,
+      "microSystem": "方法判别",
+      "goalTags": [
+        "G2",
+        "D1"
+      ],
+      "literacy": [
+        "计算思维"
+      ],
+      "stemCharCount": 34,
+      "guides": "点选一项后提交。",
+      "interaction": "judgment_select",
+      "teacherNote": "身体感对齐；解析不依赖选项位置；正确项非系统性最长。"
+    },
+    {
+      "id": "B14",
+      "code": "B14",
+      "blueprintId": "BQ14",
+      "tier": "base",
+      "type": "timeline_select",
+      "goal": "缩小时段后再取中间时刻",
+      "goalIds": [
+        "D1",
+        "K1"
+      ],
+      "ctTags": [
+        "算法思维"
+      ],
+      "soloLevel": "M",
+      "prompt": "当前时段已变为14:00–20:00。按二分，下一次中间时刻约是？",
+      "timeline": {
+        "start": "14:00",
+        "end": "20:00",
+        "note": "上一轮已丢掉8:00–14:00"
+      },
+      "options": [
+        "约17:00（时段正中间）",
+        "约14:00（贴着左端点）",
+        "约20:00（贴着右端点）",
+        "约8:00（回到已排除段）"
+      ],
+      "answer": "约17:00（时段正中间）",
+      "misconceptionMap": {
+        "约14:00（贴着左端点）": {
+          "misconceptionId": "M1",
+          "explain": "停在端点"
+        },
+        "约20:00（贴着右端点）": {
+          "misconceptionId": "M1",
+          "explain": "停在另一端点"
+        },
+        "约8:00（回到已排除段）": {
+          "misconceptionId": "M3",
+          "explain": "回到已丢掉的时段"
+        }
+      },
+      "analysis": "正确推导：14:00–20:00 的中点约为 17:00。不应停在端点或回到已排除时段。回学：S3 第二次合法折半。",
+      "explain": "14:00–20:00 的中间大约是17:00。",
+      "misconception": "M1",
+      "returnHint": "S3 连续拨中点",
+      "deletionCheck": "遮住「当前时段14:00–20:00」，中点无法确定。",
+      "examPoint": "新时段再取中点。",
+      "questionMode": "apply",
+      "reverseDebug": false,
+      "pureText": false,
+      "microSystem": "监控时间轴",
+      "goalTags": [
+        "D1",
+        "K1"
+      ],
+      "literacy": [
+        "计算思维"
+      ],
+      "stemCharCount": 33,
+      "guides": "点选一项后提交。",
+      "interaction": "timeline_select",
+      "teacherNote": "身体感对齐；解析不依赖选项位置；正确项非系统性最长。"
+    },
+    {
+      "id": "B15",
+      "code": "B15",
+      "blueprintId": "BQ15",
+      "tier": "base",
+      "type": "judgment_select",
+      "goal": "分清本课重点是折半效率而非条件判断写法",
+      "goalIds": [
+        "G1",
+        "G2"
+      ],
+      "ctTags": [
+        "抽象建模"
+      ],
+      "soloLevel": "R",
+      "prompt": "学完本课，更应该能做到哪一件？",
+      "options": [
+        "写出很长的「如果…那么…」条件判断",
+        "每次取中点并丢掉大约一半来逼近",
+        "把视频进度条从开头一直拖到结尾",
+        "背出教材里二分法定义的每一个字"
+      ],
+      "answer": "每次取中点并丢掉大约一半来逼近",
+      "misconceptionMap": {
+        "写出很长的「如果…那么…」条件判断": {
+          "misconceptionId": "M5",
+          "explain": "把条件判断当主目标"
+        },
+        "把视频进度条从开头一直拖到结尾": {
+          "misconceptionId": "M4",
+          "explain": "顺序滑视频"
+        },
+        "背出教材里二分法定义的每一个字": {
+          "misconceptionId": "M2",
+          "explain": "纯记忆，未落实操作"
+        }
+      },
+      "analysis": "正确推导：蓝栏指出条件判断不是本课重点；重点是理解折半与效率。应会取中点并丢掉约一半。回学：成功标准中的拖中点／拨中点。",
+      "explain": "本课重点是取中点并折半逼近，不是写长条件或背定义。",
+      "misconception": "M5",
+      "returnHint": "课末收口：折半更快",
+      "deletionCheck": "若选项不含「取中点折半」，则易被「写条件」带走。",
+      "examPoint": "本课主目标是折半效率，而非条件判断写法。",
+      "questionMode": "diagnose",
+      "reverseDebug": true,
+      "pureText": true,
+      "microSystem": "目标定位",
+      "goalTags": [
+        "G1",
+        "G2"
+      ],
+      "literacy": [
+        "计算思维"
+      ],
+      "stemCharCount": 15,
+      "guides": "点选一项后提交。",
+      "interaction": "judgment_select",
+      "teacherNote": "身体感对齐；解析不依赖选项位置；正确项非系统性最长。"
+    },
+    {
+      "id": "B16",
+      "code": "B16",
+      "blueprintId": "BQ16",
+      "tier": "base",
+      "type": "midpoint_select",
+      "goal": "在残局数轴上选出合法中点",
+      "goalIds": [
+        "G1",
+        "K1",
+        "D1"
+      ],
+      "ctTags": [
+        "算法思维"
+      ],
+      "soloLevel": "M",
+      "prompt": "数轴残局：当前蓝段是26–50。下一次合法中点应落在哪？",
+      "stateAxis": {
+        "low": 26,
+        "high": 50,
+        "excluded": "1–25已排除",
+        "note": "残局示意"
+      },
+      "options": [
+        "约26（贴着蓝段的左端点）",
+        "约1（回到最初的起点位置）",
+        "约75（落到当前蓝段的外面）",
+        "约38（落在当前蓝段的正中）"
+      ],
+      "answer": "约38（落在当前蓝段的正中）",
+      "misconceptionMap": {
+        "约26（贴着蓝段的左端点）": {
+          "misconceptionId": "M1",
+          "explain": "端点不是中点"
+        },
+        "约1（回到最初的起点位置）": {
+          "misconceptionId": "M3",
+          "explain": "落在已排除范围"
+        },
+        "约75（落到当前蓝段的外面）": {
+          "misconceptionId": "M3",
+          "explain": "中点必须在当前范围内"
+        }
+      },
+      "analysis": "正确推导：26–50 中点约为 38。中点必须落在当前蓝段内，不能是端点或已排除／段外位置。回学：S1／S2 拖中点。",
+      "explain": "26–50 的中点大约在38，且必须在当前蓝段内。",
+      "misconception": "M1",
+      "returnHint": "S1／S2 数轴中点",
+      "deletionCheck": "遮住「蓝段26–50」，则无法判断38。",
+      "examPoint": "残局中点落在当前范围内。",
+      "questionMode": "apply",
+      "reverseDebug": false,
+      "pureText": false,
+      "microSystem": "数轴残局",
+      "goalTags": [
+        "G1",
+        "K1",
+        "D1"
+      ],
+      "literacy": [
+        "计算思维"
+      ],
+      "stemCharCount": 28,
+      "guides": "点选一项后提交。",
+      "interaction": "midpoint_select",
+      "teacherNote": "身体感对齐；解析不依赖选项位置；正确项非系统性最长。"
+    },
+    {
+      "id": "C01",
+      "code": "C01",
+      "blueprintId": "CQ1",
+      "tier": "challenge",
+      "type": "situation_select",
+      "goal": "迁移到有序页码查找",
+      "goalIds": [
+        "G1",
+        "K1",
+        "D1"
+      ],
+      "ctTags": [
+        "迁移应用"
+      ],
+      "soloLevel": "R",
+      "prompt": "图书馆按页码找一幅插图，书共1–200页。哪组做法最符合二分？",
+      "options": [
+        "对象＝插图所在页；范围＝1–200；先翻中间",
+        "对象＝整本书；范围＝从首页起；一页页翻完",
+        "对象＝任意一页；范围＝想翻就翻；喜欢哪页算哪",
+        "对象＝二分法三字；范围＝不用翻书；背出来就行"
+      ],
+      "answer": "对象＝插图所在页；范围＝1–200；先翻中间",
+      "misconceptionMap": {
+        "对象＝整本书；范围＝从首页起；一页页翻完": {
+          "misconceptionId": "M4",
+          "explain": "顺序查找"
+        },
+        "对象＝任意一页；范围＝想翻就翻；喜欢哪页算哪": {
+          "misconceptionId": "M1",
+          "explain": "随便猜"
+        },
+        "对象＝二分法三字；范围＝不用翻书；背出来就行": {
+          "misconceptionId": "M2",
+          "explain": "纯记忆无操作"
+        }
+      },
+      "analysis": "正确推导：新有序查找先明确对象／范围／条件，再取中点（中间页）比较后折半。顺序翻、随便翻、只背定义都不符合。回学：迁移＝页码场景。",
+      "explain": "页码有序：先定三要素，再翻到中间页附近比较后折半。",
+      "misconception": "M1",
+      "returnHint": "挑战：页码迁移",
+      "deletionCheck": "遮住「先翻到约100页」，则与顺序翻难分。",
+      "examPoint": "新有序页码中的三要素＋中点。",
+      "questionMode": "transfer",
+      "reverseDebug": false,
+      "pureText": true,
+      "microSystem": "页码查找",
+      "goalTags": [
+        "G1",
+        "K1",
+        "D1"
+      ],
+      "literacy": [
+        "计算思维"
+      ],
+      "stemCharCount": 31,
+      "guides": "点选一项后提交。",
+      "interaction": "situation_select",
+      "teacherNote": "身体感对齐；解析不依赖选项位置；正确项非系统性最长。"
+    },
+    {
+      "id": "C02",
+      "code": "C02",
+      "blueprintId": "CQ2",
+      "tier": "challenge",
+      "type": "advantage_select",
+      "goal": "楼层有序查找中比较二分与顺序",
+      "goalIds": [
+        "G2",
+        "D1"
+      ],
+      "ctTags": [
+        "迁移应用"
+      ],
+      "soloLevel": "R",
+      "prompt": "大楼1–30层门牌有序，要找活动室。同学准备1、2、3…逐层爬。相对每次先去中间层，主要差别是？",
+      "options": [
+        "逐层爬也能叫二分，因为楼层一直在变小",
+        "先去中间层，能更快丢掉一半楼层",
+        "二分可以保证第一次就直接走进活动室",
+        "楼层有序时，两种走法的次数一定都相同"
+      ],
+      "answer": "先去中间层，能更快丢掉一半楼层",
+      "misconceptionMap": {
+        "逐层爬也能叫二分，因为楼层一直在变小": {
+          "misconceptionId": "M3",
+          "explain": "顺序缩小冒充折半"
+        },
+        "二分可以保证第一次就直接走进活动室": {
+          "misconceptionId": "M1",
+          "explain": "一次必中误解"
+        },
+        "楼层有序时，两种走法的次数一定都相同": {
+          "misconceptionId": "M3",
+          "explain": "否定算法优势"
+        }
+      },
+      "analysis": "正确推导：有序楼层上，先到中间层可根据「过高／过低」丢掉一半，通常比 1、2、3…逐层更省。逐层变小不是折半。回学：挑战楼层迁移。",
+      "explain": "先去中间层可丢掉一半楼层；逐层爬不是二分。",
+      "misconception": "M3",
+      "returnHint": "挑战：楼层迁移",
+      "deletionCheck": "遮住「1、2、3…逐层」与「中间层」对照，则优势说不清。",
+      "examPoint": "楼层场景体会次数优势。",
+      "questionMode": "transfer",
+      "reverseDebug": true,
+      "pureText": true,
+      "microSystem": "楼层查找",
+      "goalTags": [
+        "G2",
+        "D1"
+      ],
+      "literacy": [
+        "计算思维"
+      ],
+      "stemCharCount": 48,
+      "guides": "点选一项后提交。",
+      "interaction": "advantage_select",
+      "teacherNote": "身体感对齐；解析不依赖选项位置；正确项非系统性最长。"
+    },
+    {
+      "id": "C03",
+      "code": "C03",
+      "blueprintId": "CQ3",
+      "tier": "challenge",
+      "type": "situation_select",
+      "goal": "词典有序查找写对三要素并取中",
+      "goalIds": [
+        "G1",
+        "K1",
+        "D1"
+      ],
+      "ctTags": [
+        "迁移应用"
+      ],
+      "soloLevel": "EA",
+      "prompt": "纸质词典按拼音排序找一个词。哪组又写对了三要素，又选对了第一次动作？",
+      "options": [
+        "对象＝封面颜色；范围＝书包里面；条件＝好不好看；从第一页逐页找",
+        "对象＝目标词条；范围＝任意翻页；条件＝喜欢就行；随便翻开其中一页",
+        "对象＝目标词；范围＝当前可查页段；条件＝词在前／在后；先翻到中间一带",
+        "对象＝页码数字；范围＝1–100猜数；条件＝大了或小了；回到课上猜数游戏"
+      ],
+      "answer": "对象＝目标词；范围＝当前可查页段；条件＝词在前／在后；先翻到中间一带",
+      "misconceptionMap": {
+        "对象＝封面颜色；范围＝书包里面；条件＝好不好看；从第一页逐页找": {
+          "misconceptionId": "M2",
+          "explain": "三要素无关且顺序找"
+        },
+        "对象＝目标词条；范围＝任意翻页；条件＝喜欢就行；随便翻开其中一页": {
+          "misconceptionId": "M1",
+          "explain": "范围条件随意"
+        },
+        "对象＝页码数字；范围＝1–100猜数；条件＝大了或小了；回到课上猜数游戏": {
+          "misconceptionId": "M2",
+          "explain": "不会迁移，退回原情境"
+        }
+      },
+      "analysis": "正确推导：词典迁移仍要对象／范围／条件，并先到中间一带比较前后。不能退回纯猜数，也不能随便翻。回学：挑战词典。",
+      "explain": "词典：对象是目标词，范围是当前页段，条件是在前／在后，先翻中间一带。",
+      "misconception": "M2",
+      "returnHint": "挑战：词典迁移",
+      "deletionCheck": "遮住「先翻到中间一带」，则与逐页找难分。",
+      "examPoint": "词典场景三要素＋中点动作。",
+      "questionMode": "transfer",
+      "reverseDebug": false,
+      "pureText": true,
+      "microSystem": "词典查找",
+      "goalTags": [
+        "G1",
+        "K1",
+        "D1"
+      ],
+      "literacy": [
+        "计算思维"
+      ],
+      "stemCharCount": 34,
+      "guides": "点选一项后提交。",
+      "interaction": "situation_select",
+      "teacherNote": "身体感对齐；解析不依赖选项位置；正确项非系统性最长。"
+    },
+    {
+      "id": "C04",
+      "code": "C04",
+      "blueprintId": "CQ4",
+      "tier": "challenge",
+      "type": "judgment_select",
+      "goal": "诊断非折半猜法并指出下一步中点",
+      "goalIds": [
+        "G1",
+        "D1"
+      ],
+      "ctTags": [
+        "验证优化"
+      ],
+      "soloLevel": "R",
+      "prompt": "范围1–200。记录：先猜180，再猜190，再猜195，都提示「大了」。为何不是二分？下一步中点应靠近哪？",
+      "stateAxis": {
+        "low": 1,
+        "high": 200,
+        "guesses": [
+          180,
+          190,
+          195
+        ],
+        "hints": [
+          "大了",
+          "大了",
+          "大了"
+        ]
+      },
+      "options": [
+        "是二分；下一步继续往198那边挤着猜",
+        "不是：遇「大了」就该立刻停止；下一步不用猜了",
+        "是二分：只要范围变小即可；下一步改去猜2",
+        "不是：贴大端挤；下一步应靠近约100"
+      ],
+      "answer": "不是：贴大端挤；下一步应靠近约100",
+      "misconceptionMap": {
+        "是二分；下一步继续往198那边挤着猜": {
+          "misconceptionId": "M1",
+          "explain": "把端点挤压当成二分"
+        },
+        "不是：遇「大了」就该立刻停止；下一步不用猜了": {
+          "misconceptionId": "M5",
+          "explain": "遇提示就停，未折半"
+        },
+        "是二分：只要范围变小即可；下一步改去猜2": {
+          "misconceptionId": "M3",
+          "explain": "乱缩且认作二分"
+        }
+      },
+      "analysis": "正确推导：180→190→195 是贴大端挤进，不是每次取当前中点。提示大了后范围应落到更小一侧，下一步中点应靠近整体中部（约 100 量级），而不是继续 198 或跳到 2。回学：中点强制与色带约半。",
+      "explain": "贴大端连猜不是二分；提示大了后应回到当前范围中点（约100附近）。",
+      "misconception": "M1",
+      "returnHint": "挑战：错误记录诊断",
+      "deletionCheck": "遮住猜数序列180／190／195，则无法诊断「贴大端」。",
+      "examPoint": "诊断非中点序列并回到合法中点。",
+      "questionMode": "diagnose",
+      "reverseDebug": true,
+      "pureText": false,
+      "microSystem": "错序诊断",
+      "goalTags": [
+        "G1",
+        "D1"
+      ],
+      "literacy": [
+        "计算思维"
+      ],
+      "stemCharCount": 54,
+      "guides": "点选一项后提交。",
+      "interaction": "judgment_select",
+      "teacherNote": "身体感对齐；解析不依赖选项位置；正确项非系统性最长。"
+    }
+  ],
+  "revision": {
+    "from": "2026-12-08-g5l10-assessment-v0.1-draft",
+    "reason": "总管代批工作线 ≥13／16（approved，locked=false）",
+    "history": [
+      {
+        "at": "2026-12-08T22:52+08:00",
+        "reason": "总管代批：passLine ≥13／16 工作线 approved；法宝 3；≠锁卷≠可上课"
+      }
+    ]
+  },
+  "evidenceFields": []
+}

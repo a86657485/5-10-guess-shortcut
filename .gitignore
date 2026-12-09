@@ -1,0 +1,14 @@
+.godot/
+godot/.godot/
+**/__pycache__/
+*.pyc
+.venv-e2e/
+.playwright-cli/
+data/*.sqlite3
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+private/roster.json
+private/*.bak
+.DS_Store
+godot/export/web/*.import
