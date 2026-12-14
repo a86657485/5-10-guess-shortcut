@@ -8,7 +8,10 @@ data/*.sqlite3
 *.sqlite3
 *.sqlite3-wal
 *.sqlite3-shm
-private/roster.json
-private/*.bak
+*.db
+*.xlsx
+private/
+dist/
+*.zip
 .DS_Store
 godot/export/web/*.import

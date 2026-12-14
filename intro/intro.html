@@ -3,193 +3,467 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>第10课导入 · 猜数游戏有捷径</title>
-<link rel="stylesheet" href="./art/tokens-intro.css">
+<title>课堂导入 · 猜数游戏有捷径</title>
 <style>
-:root{--bg-deep:#1A2332;--bg-panel:#243247;--bg-panel-soft:#2C3B50;--text:#F8F4E8;--text-muted:#C9D8E8;--accent:#FBBF24;--accent-press:#F59E0B;--accent-ink:#1F2937;--scrub:#38BDF8;--mid:#F97316;--ok:#4ADE80;--dim:#94A3B8;--card-border:#40536C;--font-display:"Smiley Sans","PingFang SC","Microsoft YaHei",sans-serif;--font-ui:"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;--radius-card:18px;--btn-h:52px}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg-deep);color:var(--text);font-family:var(--font-ui)}body{background:radial-gradient(ellipse at 50% -10%,#3B4655 0,transparent 56%),var(--bg-deep)}button{font:inherit;cursor:pointer;border:0;color:inherit}button:focus-visible{outline:3px solid #FDE68A;outline-offset:4px}.hidden{display:none!important}.app{height:100%;display:flex;flex-direction:column;padding:12px 18px 16px;position:relative}.app:before{content:"快递柜监控室 · 一起找小发现";display:block;text-align:center;color:#9FB1C5;font-size:13px;letter-spacing:.18em;min-height:20px}.screen{display:none;flex:1;min-height:0;flex-direction:column;align-items:center;justify-content:center;gap:12px;animation:fadeIn .25s ease}.screen.on{display:flex}@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-h1,h2,p{margin:0}.hook,.big-q{font-family:var(--font-display);text-align:center;line-height:1.25;font-weight:800}.hook{font-size:clamp(24px,3.3vw,38px)}.big-q{font-size:clamp(34px,5.4vw,58px)}.em{color:var(--accent)}.subline{text-align:center;color:var(--text-muted);font-size:clamp(15px,1.8vw,19px);line-height:1.5}.btn{min-height:var(--btn-h);padding:0 24px;border-radius:999px;background:#314158;border:1.5px solid #6A7C93;display:inline-flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;transition:background .12s,transform .12s}.btn:hover{filter:brightness(1.08)}.btn:active{transform:scale(.98)}.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}.btn.primary:hover{background:var(--accent-press)}.btn.ghost{background:rgba(36,50,71,.85);color:var(--text)}.btn:disabled{opacity:.42;cursor:not-allowed}.amber-pulse{outline:3px solid var(--accent);outline-offset:4px;animation:ap 1.6s infinite}@keyframes ap{0%,100%{box-shadow:0 0 0 0 rgba(251,191,36,.4)}70%{box-shadow:0 0 0 10px rgba(251,191,36,0)}}
-.video-stage{width:min(1020px,96vw);display:flex;flex-direction:column;gap:9px}.video-wrap{position:relative;aspect-ratio:16/9;max-height:59vh;margin:auto;width:100%;overflow:hidden;border-radius:20px;background:#111B28;border:2px solid #465A70;box-shadow:0 12px 30px rgba(0,0,0,.35)}.video-wrap video,.video-wrap .poster,.fallback,.fallback img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.video-wrap video{z-index:1;background:#111B28}.poster{z-index:0}.fallback{display:none;z-index:2;overflow:hidden;background:#243247}.video-wrap.fallback-on video{visibility:hidden}.video-wrap.fallback-on .fallback{display:block}.fallback img{opacity:0;transform:scale(1.02);transition:opacity .45s}.fallback img.on{opacity:1;animation:slowZoom 8s linear forwards}@keyframes slowZoom{from{transform:scale(1.02)}to{transform:scale(1.065)}}.scene-tag{position:absolute;top:12px;left:12px;z-index:5;padding:6px 13px;border-radius:999px;background:rgba(26,35,50,.9);border:1px solid #697B90;font-size:14px;font-weight:700}.subtitles{position:absolute;z-index:6;left:50%;bottom:16px;transform:translateX(-50%);width:max-content;max-width:90%;padding:8px 16px;border-radius:12px;background:rgba(15,25,38,.9);border:1px solid rgba(251,191,36,.45);font-size:clamp(16px,2vw,21px);font-weight:700;text-align:center;line-height:1.4;opacity:0;pointer-events:none}.subtitles.show{opacity:1}.controls{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}.controls .btn{min-height:43px;padding:0 18px;font-size:15px}.progress{width:min(190px,20vw);height:8px;accent-color:var(--accent)}.play-hint{text-align:center;min-height:22px;font-size:15px;color:var(--accent)}
-.q-pair{width:min(900px,92vw);display:grid;grid-template-columns:1fr 1fr;gap:18px}.scene-card{position:relative;overflow:hidden;border-radius:20px;border:2px solid #52647A;background:var(--bg-panel);box-shadow:0 10px 26px rgba(0,0,0,.3)}.scene-card img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.scene-card .tag{position:absolute;left:12px;bottom:12px;border-radius:999px;padding:6px 12px;background:rgba(26,35,50,.9);font-weight:800;font-size:16px}.scene-card.scrub .tag{color:#7DD3FC}.scene-card.mid .tag{color:#FDBA74}
-.try-wrap{width:min(960px,96vw);display:flex;flex-direction:column;gap:12px}.try-board{border:1px solid #53677E;border-radius:22px;background:rgba(36,50,71,.88);padding:16px}.choice-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.choice{padding:0 0 16px;border-radius:18px;overflow:hidden;background:#1D2A3C;border:2px solid #4A5C72;text-align:center}.choice img{display:block;width:100%;aspect-ratio:16/8;object-fit:cover;pointer-events:none}.choice .choice-title{font-size:clamp(22px,2.7vw,30px);font-weight:900;padding:14px 8px 4px}.choice .choice-note{font-size:16px;color:var(--text-muted);padding:0 8px}.choice.selected{border-color:var(--accent);background:#344158}.choice.selected .choice-title{color:#FDE68A}.choice .picked-mark{display:block;min-height:22px;color:#FDE68A;font-size:14px;margin-top:7px}.try-bar{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}.try-bar .subline{min-width:200px}.try-bar .btn{min-height:46px}
-.preview-wrap{width:min(1020px,96vw);display:flex;flex-direction:column;gap:14px}.stage-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.stage-card{background:var(--bg-panel);border:2px solid #465C73;border-radius:20px;overflow:hidden;box-shadow:0 9px 24px rgba(0,0,0,.28)}.stage-card img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}.stage-card h3{margin:13px 12px 4px;font-size:clamp(18px,2vw,24px);line-height:1.3}.stage-card p{margin:0 12px 15px;color:var(--text-muted);font-size:15px}.preview-wrap>.btn{align-self:center}
-.reveal-wrap{width:min(980px,96vw);height:min(580px,76vh);min-height:390px;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;border-radius:26px;border:2px solid #8A7140;background:#243247}.reveal-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.54}.reveal-shade{position:absolute;inset:0;background:rgba(17,27,40,.46)}.reveal-content{position:relative;text-align:center;padding:24px}.reveal-kicker{font-size:20px;font-weight:700;margin-bottom:12px}.reveal-title{font-size:clamp(42px,6.4vw,72px);color:var(--accent);letter-spacing:.04em;text-shadow:0 3px 20px #000;margin:0 0 16px}.footer-actions{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin-top:25px}
-.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:80;padding:10px 18px;border-radius:12px;background:#314158;border:1px solid var(--accent);font-weight:700;opacity:0;pointer-events:none;transition:opacity .18s}.toast.show{opacity:1}.modal{position:fixed;inset:0;z-index:60;background:rgba(9,15,24,.88);display:none;align-items:center;justify-content:center;padding:20px}.modal.show{display:flex}.modal-card{width:min(960px,96vw);position:relative;background:#243247;border:2px solid #586C82;border-radius:20px;padding:12px;box-shadow:0 18px 55px #000}.modal-card .close{position:absolute;right:22px;top:22px;z-index:12;min-height:44px;padding:0 16px;border-radius:999px;background:#111C2B;border:2px solid #D9E0E8;font-weight:800}.modal-media{position:relative;aspect-ratio:16/9;max-height:70vh;background:#111B28;border-radius:12px;overflow:hidden}.modal-media video,.modal-media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.modal-media .replay-fallback{display:none}.modal-media.fallback-on video{display:none}.modal-media.fallback-on .replay-fallback{display:block}.modal-subtitle{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:10;width:max-content;max-width:85%;background:rgba(15,25,38,.93);padding:8px 14px;border-radius:10px;font-weight:700;text-align:center}.entry-guide{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;background:rgba(9,15,24,.88);padding:20px}.entry-guide.show{display:flex}.entry-guide .box{width:min(510px,94vw);background:#243247;border:2px solid var(--accent);border-radius:20px;padding:24px;text-align:center}.entry-guide h2{margin-bottom:10px}.entry-guide p{line-height:1.65;color:var(--text-muted)}code{color:#FDE68A;word-break:break-all}
-@media(max-height:760px){.app{padding:6px 12px 10px}.app:before{min-height:16px;font-size:11px}.screen{gap:8px}.video-wrap{max-height:56vh}.hook{font-size:27px}.choice img{aspect-ratio:16/7}.choice .choice-title{font-size:23px;padding-top:9px}.choice .choice-note{font-size:14px}.try-wrap{gap:8px}.try-board{padding:10px}.stage-card img{aspect-ratio:16/8}.stage-card h3{margin-top:9px}.stage-card p{margin-bottom:10px}.preview-wrap{gap:9px}.reveal-wrap{height:74vh;min-height:340px}.reveal-title{font-size:48px}.btn{min-height:44px}}
-@media(max-width:700px){.stage-cards{grid-template-columns:1fr}.stage-card{display:grid;grid-template-columns:120px 1fr}.stage-card img{grid-row:1/3;height:100%}.stage-card h3,.stage-card p{margin-left:10px}.choice-grid,.q-pair{gap:8px}.choice .choice-note{display:none}.choice .choice-title{font-size:18px}.controls{gap:5px}.controls .btn{padding:0 12px}.progress{display:none}}
-@media(prefers-reduced-motion:reduce){.screen,.amber-pulse,.fallback img.on{animation:none!important}.fallback img{transition:none}}
+:root{
+  --bg:#F6EFE2;--surface:#FFFDF7;--ink:#1E2B3A;--muted:#52657A;
+  --orange:#D9621C;--orange-bright:#F28C28;--blue:#345982;--blue-soft:#DCE6F1;
+  --green:#1F7A5A;--red:#C43D33;--border:#E2D5C0;--shadow:0 10px 28px rgba(30,43,58,0.12);
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+body{background:radial-gradient(circle at 15% 10%,rgba(242,140,40,0.16),transparent 42%),radial-gradient(circle at 85% 90%,rgba(52,89,130,0.14),transparent 46%),var(--bg)}
+button{font:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.hidden{display:none!important}
+.app{height:100%;display:flex;flex-direction:column;padding:12px 22px 14px;max-width:1240px;margin:0 auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;height:34px;flex-shrink:0}
+.brand{font-size:13px;font-weight:800;color:var(--blue);letter-spacing:.06em;display:flex;align-items:center;gap:8px}
+.dots{display:flex;gap:6px}
+.dot{width:26px;height:6px;border-radius:999px;background:#DDD0BC;transition:background .2s}
+.dot.on{background:var(--orange)}
+.screen{display:none;flex:1;min-height:0;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.screen.on{display:flex}
+h1,h2,h3,p{margin:0}
+.hook{font-size:32px;font-weight:900;text-align:center;line-height:1.22;color:var(--ink)}
+.em{color:var(--orange)}
+.sub{font-size:16px;color:var(--muted);text-align:center}
+.btn{min-height:44px;padding:0 22px;border-radius:999px;font-size:15.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--orange);color:#FFF;box-shadow:0 6px 16px rgba(217,98,28,0.28)}
+.btn.primary:hover{background:#C25314}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1.5px solid var(--border)}
+.btn.ghost:hover{background:#FBF3E4}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.pulse{box-shadow:0 0 0 0 rgba(217,98,28,0.45);animation:pulseAnim 1.7s infinite}
+@keyframes pulseAnim{0%{box-shadow:0 0 0 0 rgba(217,98,28,0.45)}70%{box-shadow:0 0 0 12px rgba(217,98,28,0)}100%{box-shadow:0 0 0 0 rgba(217,98,28,0)}}
+
+/* Screen 1: Video / Story Stage */
+.video-stage{width:920px;max-width:96%;display:flex;flex-direction:column;gap:8px;align-items:center}
+.video-wrap{position:relative;width:100%;aspect-ratio:16/9;max-height:54vh;border-radius:20px;overflow:hidden;background:#1E2B3A;border:3px solid #FFF;box-shadow:var(--shadow)}
+.video-wrap video,.video-wrap .poster,.fallback,.fallback img{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover}
+.video-wrap video{z-index:1}
+.poster{z-index:0}
+.fallback{display:none;z-index:2;background:#243247}
+.video-wrap.fallback-on video{visibility:hidden}
+.video-wrap.fallback-on .fallback{display:block}
+.fallback img{opacity:0;transition:opacity .4s}
+.fallback img.on{opacity:1}
+.scene-tag{position:absolute;top:12px;left:12px;z-index:5;padding:5px 13px;border-radius:999px;background:rgba(30,43,58,0.88);color:#FFF;font-size:13.5px;font-weight:700}
+.subtitles{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:6;max-width:88%;padding:8px 16px;border-radius:12px;background:rgba(30,43,58,0.92);color:#FFFDF7;border:1.5px solid #F28C28;font-size:18px;font-weight:700;text-align:center;opacity:0;pointer-events:none}
+.subtitles.show{opacity:1}
+.controls{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.controls .btn{min-height:40px;padding:0 16px;font-size:14.5px}
+.progress{width:190px;accent-color:var(--orange)}
+.hint-line{font-size:14.5px;font-weight:700;color:var(--orange);min-height:20px}
+
+/* Screen 2: 15-second 7-battery mini locker challenge */
+.try-shell{width:1040px;max-width:98%;display:grid;grid-template-columns:1.25fr 0.85fr;gap:16px;align-items:stretch}
+.panel{background:var(--surface);border:1.5px solid var(--border);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow)}
+.bat-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.bat-cells{display:flex;gap:4px}
+.bat-cell{width:22px;height:14px;border-radius:4px;background:var(--orange-bright);border:1px solid #B5490F;transition:all .2s}
+.bat-cell.off{background:#DDE3EA;border-color:#B8C4D0}
+.mini-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.mlock{height:30px;border-radius:6px;background:#FBE2C0;border:1px solid #E2A868;color:#7C380C;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .1s,background .2s}
+.mlock:hover{transform:scale(1.06);background:#F7C98E}
+.mlock.blue{background:#C8D8E8;border-color:#7F9DBD;color:#4B6684;cursor:default}
+.mlock.hit{background:var(--green);border-color:#13543E;color:#FFF}
+.demo-box{display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.demo-card{background:#F7FAFD;border:1.5px solid #C8D7E8;border-radius:14px;padding:11px 13px}
+.demo-card h3{font-size:15px;color:var(--blue);margin-bottom:6px}
+.race-track{height:16px;border-radius:999px;background:#DCE6F1;overflow:hidden;position:relative;margin:6px 0}
+.race-fill{height:100%;transition:width .4s ease}
+.char-note{display:flex;align-items:center;gap:10px;background:#FFF7EB;border:1px solid #EBD4B7;border-radius:12px;padding:9px 11px}
+.char-note img{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid var(--orange);background:#FFF}
+
+/* Screen 3: Where we go today */
+.cards-3{width:1040px;max-width:98%;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.scard{background:var(--surface);border:2px solid var(--border);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+.scard img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.scard-body{padding:12px 14px 14px}
+.scard-badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:800;background:#FDEBD3;color:var(--orange);margin-bottom:6px}
+.scard h3{font-size:19px;margin-bottom:4px;color:var(--ink)}
+.scard p{font-size:14px;color:var(--muted);line-height:1.45}
+
+/* Screen 4: Title reveal */
+.reveal-card{position:relative;width:960px;max-width:96%;height:480px;max-height:70vh;border-radius:24px;overflow:hidden;border:3px solid #FFF;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center}
+.reveal-card img.bg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover}
+.reveal-shade{position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(180deg,rgba(30,43,58,0.34),rgba(30,43,58,0.68))}
+.reveal-inner{position:relative;z-index:2;text-align:center;color:#FFF;padding:24px}
+.reveal-kicker{font-size:18px;font-weight:700;color:#FFE2B5;margin-bottom:10px}
+.reveal-title{font-size:58px;font-weight:900;letter-spacing:.05em;text-shadow:0 4px 18px rgba(0,0,0,0.45);margin-bottom:12px}
+.reveal-sub{font-size:18px;color:#F6EFE2;margin-bottom:22px}
+
+/* Replay Modal (Frame-1 closable, Win7 Chrome 109 safe) */
+.modal{position:fixed;top:0;right:0;bottom:0;left:0;z-index:80;background:rgba(18,26,38,0.82);display:none;align-items:center;justify-content:center;padding:18px}
+.modal.show{display:flex}
+.modal-box{width:880px;max-width:96%;background:var(--surface);border-radius:20px;padding:14px;position:relative;box-shadow:0 20px 55px rgba(0,0,0,0.4)}
+.modal-close{position:absolute;top:12px;right:12px;z-index:10;min-height:38px;padding:0 15px;border-radius:999px;background:#1E2B3A;color:#FFF;font-size:14px;font-weight:800}
+.modal-media{position:relative;width:100%;aspect-ratio:16/9;max-height:66vh;background:#1E2B3A;border-radius:14px;overflow:hidden}
+.modal-media video,.modal-media img{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover}
+.modal-media .rfb{display:none}
+.modal-media.fb-on video{display:none}
+.modal-media.fb-on .rfb{display:block}
+.modal-sub{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:8;background:rgba(30,43,58,0.92);color:#FFF;padding:6px 14px;border-radius:10px;font-weight:700;max-width:88%;text-align:center}
+
+@media (max-height:730px){
+  .app{padding:8px 18px 10px}
+  .hook{font-size:24px}
+  .sub{font-size:14px}
+  .panel{padding:10px 12px}
+  .mlock{height:23px;font-size:10.5px}
+  .btn{min-height:38px;padding:0 18px;font-size:14.5px}
+  .reveal-title{font-size:46px}
+  .video-wrap{max-height:50vh}
+}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}}
 </style>
 </head>
 <body>
 <main class="app">
-  <section class="screen on" id="screenVideo" data-screen="video" aria-label="快递柜监控故事">
-    <h1 class="hook">货架东西没了，<span class="em">监控要从头看吗？</span></h1>
+  <header class="topbar">
+    <div class="brand">第 10 号智能驿站大追查 · 课堂导入</div>
+    <div class="dots" aria-label="导入进度">
+      <span class="dot on" id="dot0"></span>
+      <span class="dot" id="dot1"></span>
+      <span class="dot" id="dot2"></span>
+      <span class="dot" id="dot3"></span>
+    </div>
+  </header>
+
+  <!-- Screen 1: Story Hook Video (Manual Play Only) -->
+  <section class="screen on" id="scrVideo" data-screen="video">
+    <h1 class="hook">10 号柜里的盲盒不见了，<span class="em">12 小时监控要从头看吗？</span></h1>
     <div class="video-stage">
       <div class="video-wrap" id="videoWrap">
-        <img class="poster" id="posterImg" src="./art/poster_locker.jpg" alt="小区快递柜与监控室">
-        <video id="storyVideo" playsinline preload="metadata" poster="./art/poster_locker.jpg" aria-label="快递柜监控查找短片"></video>
-        <div class="fallback" id="fallbackBox" aria-label="静态场景播放模式">
-          <img id="fbHome" src="./art/poster_locker.jpg" alt="快递柜监控室开场">
-          <img id="fbEmpty" src="./art/scene_empty_shelf.jpg" alt="空货架，货不见了">
-          <img id="fbScrub" src="./art/scene_monitor_scrub.jpg" alt="监控从头滑时间轴">
-          <img id="fbMid" src="./art/scene_midpoint.jpg" alt="拨到中间时刻查看">
+        <img class="poster" src="/intro/art/poster_locker.jpg" alt="小区智能快递柜开场">
+        <video id="storyVideo" playsinline preload="metadata" poster="/intro/art/poster_locker.jpg"></video>
+        <div class="fallback" id="fallbackBox">
+          <img id="fb0" class="on" src="/intro/art/poster_locker.jpg" alt="驿站快递柜">
+          <img id="fb1" src="/intro/art/scene_empty_shelf.jpg" alt="10号柜空了">
+          <img id="fb2" src="/intro/art/scene_monitor_scrub.jpg" alt="从头慢慢翻监控">
+          <img id="fb3" src="/intro/art/scene_midpoint.jpg" alt="先看正中间那一刻">
         </div>
-        <div class="scene-tag" id="sceneTag">阿星的小委托</div>
+        <div class="scene-tag" id="sceneTag">阿星的紧急求助</div>
         <div class="subtitles" id="subtitle" aria-live="polite"></div>
       </div>
       <div class="controls">
-        <button class="btn primary" id="playBtn" type="button" aria-label="播放">播放</button>
-        <button class="btn ghost" id="muteBtn" type="button" aria-label="开声">开声</button>
-        <button class="btn ghost" id="replayBtn" type="button">重播</button>
-        <input class="progress" id="progress" type="range" min="0" max="100" value="0" aria-label="视频进度">
-        <button class="btn ghost" id="skipBtn" type="button">跳过</button>
+        <button type="button" class="btn primary pulse" id="playBtn">播放短片</button>
+        <button type="button" class="btn ghost" id="muteBtn">开声</button>
+        <button type="button" class="btn ghost" id="replayBtn">重播</button>
+        <input type="range" class="progress" id="progress" min="0" max="100" value="0" aria-label="播放进度">
+        <button type="button" class="btn ghost" id="skipBtn">跳过进入挑战</button>
       </div>
-      <p class="play-hint" id="playHint">点「播放」，帮阿星看一看</p>
+      <div class="hint-line" id="playHint">点击「播放短片」查看发生了什么（随时可暂停或跳过）</div>
     </div>
   </section>
 
-  <section class="screen" id="screenAsk" data-screen="ask" aria-label="核心问题">
-    <h2 class="big-q">每次看<span class="em">「正中间」</span>会怎样？</h2>
-    <p class="subline">小南有点犹豫，先一起看看两种查法。</p>
-    <div class="q-pair">
-      <div class="scene-card scrub"><img src="./art/scene_monitor_scrub.jpg" alt="从头一格格滑监控"><span class="tag">从头滑</span></div>
-      <div class="scene-card mid"><img src="./art/scene_midpoint.jpg" alt="先拨到中间时刻"><span class="tag">拨中间</span></div>
-    </div>
-    <button class="btn primary" id="toTryBtn" type="button">说说你的想法</button>
-  </section>
-
-  <section class="screen" id="screenTry" data-screen="try" aria-label="微试做">
-    <div class="try-wrap">
-      <h2 class="hook">你会怎么查？<span class="em">先按直觉选</span></h2>
-      <p class="subline">不分对错，也不扣分，还可以撤回。</p>
-      <div class="try-board">
-        <div class="choice-grid">
-          <button class="choice" id="choiceScrub" type="button" data-choice="scrub" aria-pressed="false">
-            <img src="./art/scene_monitor_scrub.jpg" alt="从头滑时间轴">
-            <span class="choice-title">从头一格格滑</span>
-            <span class="choice-note">从早到晚慢慢找。</span>
-            <span class="picked-mark"></span>
-          </button>
-          <button class="choice" id="choiceMid" type="button" data-choice="mid" aria-pressed="false">
-            <img src="./art/scene_midpoint.jpg" alt="拨到中间时刻">
-            <span class="choice-title">先拨到中间</span>
-            <span class="choice-note">先看正中间这一刻。</span>
-            <span class="picked-mark"></span>
-          </button>
+  <!-- Screen 2: 15-Second 7-Battery Mini Locker Challenge -->
+  <section class="screen" id="scrTry" data-screen="try">
+    <h2 class="hook">电子锁只剩 <span class="em">7 格电</span>，你能猜中神秘单号藏在哪格吗？</h2>
+    <p class="sub">先凭直觉点 2～3 个柜号试试看！点完再看看「老办法」和「对折刀」的差别。</p>
+    <div class="try-shell">
+      <div class="panel">
+        <div class="bat-bar">
+          <strong style="font-size:14.5px;color:var(--blue)">1 ～ 100 号储物柜（点击任意格试猜）</strong>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-size:13px;font-weight:700;color:var(--orange)" id="batLabel">剩余 7 格电</span>
+            <div class="bat-cells" id="batCells"></div>
+          </div>
+        </div>
+        <div class="mini-grid" id="miniGrid"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:9px;gap:8px">
+          <span id="tryFeedback" style="font-size:13.5px;font-weight:700;color:var(--ink)">随便点一个柜号试试，看看一刀能排掉多少格！</span>
+          <button type="button" class="btn ghost" id="resetMiniBtn" style="min-height:34px;padding:0 12px;font-size:13px">撤回重试</button>
         </div>
       </div>
-      <div class="try-bar">
-        <button class="btn ghost" id="undoBtn" type="button" disabled>⌫ 撤回</button>
-        <span class="subline" id="tryHint">点一边，留下你的判断</span>
-        <button class="btn primary hidden" id="toPreviewBtn" type="button">带着问题出发</button>
+
+      <div class="panel demo-box">
+        <div class="char-note">
+          <img src="/static/assets/bust_xiaonan.png" alt="小南">
+          <div style="font-size:13.5px;line-height:1.45">
+            <strong style="color:var(--orange);display:block">小南的发现</strong>
+            <span id="nanTip">胡乱点靠边的数字，一下烧掉电量，还剩大半面墙没排掉！</span>
+          </div>
+        </div>
+
+        <div class="demo-card">
+          <h3>⚡ 3 秒对比：逐格查 vs 切正中间</h3>
+          <div style="font-size:12.5px;color:var(--muted)">老办法（从 1 号挨个翻）：第 1 步仅排掉 1 格</div>
+          <div class="race-track"><div class="race-fill" id="barSlow" style="width:2%;background:#5F83AD"></div></div>
+          <div style="font-size:12.5px;color:var(--orange);font-weight:700;margin-top:6px">神秘“对折刀”（切正中 50）：第 1 步一闪灭掉 50 格！</div>
+          <div class="race-track"><div class="race-fill" id="barFast" style="width:2%;background:#D9621C"></div></div>
+          <button type="button" class="btn ghost" id="playCompareBtn" style="min-height:34px;width:100%;margin-top:8px;font-size:13.5px">▶ 点我看 3 秒动画对比</button>
+        </div>
+
+        <button type="button" class="btn primary hidden pulse" id="toPreviewBtn" style="width:100%">带着问题出发：看看今天去哪玩 →</button>
       </div>
     </div>
   </section>
 
-  <section class="screen" id="screenPreview" data-screen="preview" aria-label="本课去哪玩">
-    <div class="preview-wrap">
-      <h2 class="hook">本课去<span class="em">哪玩</span>？</h2>
-      <div class="stage-cards">
-        <article class="stage-card"><img src="./art/preview_guess.jpg" alt="训练台猜数"><h3>训练台猜数</h3><p>猜猜更快怎么找</p></article>
-        <article class="stage-card"><img src="./art/preview_scale.jpg" alt="放大范围"><h3>放大范围</h3><p>数变多了还快吗</p></article>
-        <article class="stage-card"><img src="./art/preview_timeline.jpg" alt="监控折半"><h3>监控折半</h3><p>拨中间查快递柜</p></article>
-      </div>
-      <button class="btn primary" id="toRevealBtn" type="button">揭晓课题</button>
+  <!-- Screen 3: Where we play today (ZERO G/K/D labels!) -->
+  <section class="screen" id="scrPreview" data-screen="preview">
+    <h2 class="hook">今天去<span class="em">哪三关</span>追回神秘盲盒？</h2>
+    <p class="sub">三关三种完全不同的玩法，一起帮阿星破案！</p>
+    <div class="cards-3">
+      <article class="scard">
+        <img src="/intro/art/preview_guess.jpg" alt="脉冲开锁找单号">
+        <div class="scard-body">
+          <span class="scard-badge">第一关 · 智能储物墙</span>
+          <h3>脉冲开锁找单号</h3>
+          <p>拖动激光游标切半 1–100 号柜墙，试试把编号打乱会发生什么？</p>
+        </div>
+      </article>
+      <article class="scard">
+        <img src="/intro/art/preview_scale.jpg" alt="百万总库极速飙车">
+        <div class="scard-body">
+          <span class="scard-badge">第二关 · 云端物流总库</span>
+          <h3>飙赢慢吞吞老机器</h3>
+          <p>把范围从 1 千拉到 1 亿，看老机器冒烟，亲手装芯片通电试跑！</p>
+        </div>
+      </article>
+      <article class="scard">
+        <img src="/intro/art/preview_timeline.jpg" alt="手剪12小时监控带">
+        <div class="scard-body">
+          <span class="scard-badge">第三关 · 夕阳监控室</span>
+          <h3>手剪 12 小时监控带</h3>
+          <p>看真实监控画面“箱子在不在”，亲手落剪刀揪出错拿包裹的人！</p>
+        </div>
+      </article>
     </div>
+    <button type="button" class="btn primary pulse" id="toRevealBtn">揭晓本课课题 →</button>
   </section>
 
-  <section class="screen" id="screenReveal" data-screen="reveal" aria-label="揭晓课题">
-    <div class="reveal-wrap">
-      <img class="reveal-bg" src="./art/reveal_title.jpg" alt="快递柜监控室课题背景">
+  <!-- Screen 4: Title Reveal -->
+  <section class="screen" id="scrReveal" data-screen="reveal">
+    <div class="reveal-card">
+      <img class="bg" src="/static/assets/bg_hub.jpg" alt="第10号智能驿站">
       <div class="reveal-shade"></div>
-      <div class="reveal-content">
-        <p class="reveal-kicker">先去训练台，带着你的想法试一试</p>
+      <div class="reveal-inner">
+        <p class="reveal-kicker">带着刚才的疑问，走进第 10 号智能驿站</p>
         <h1 class="reveal-title">猜数游戏有捷径</h1>
-        <p class="subline">正中间会怎样？进去找找看。</p>
-        <div class="footer-actions">
-          <button class="btn ghost" id="replayStoryBtn" type="button">剧情回放</button>
-          <button class="btn primary" id="enterBtn" type="button">进入探究</button>
+        <p class="reveal-sub">为什么每次切正中间，就能又快又稳地锁定答案？</p>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+          <button type="button" class="btn ghost" id="replayModalBtn">剧情回放</button>
+          <button type="button" class="btn primary pulse" id="enterAppBtn">立刻进入驿站破案 →</button>
         </div>
       </div>
     </div>
   </section>
 </main>
 
+<!-- Frame-1 Closable Story Replay Modal -->
 <div class="modal" id="replayModal" role="dialog" aria-modal="true" aria-label="剧情回放">
-  <div class="modal-card">
-    <button class="close" id="closeReplayBtn" type="button" title="关闭回放（Esc）">× 关闭回放</button>
+  <div class="modal-box">
+    <button type="button" class="modal-close" id="closeReplayBtn">× 关闭回放（Esc）</button>
     <div class="modal-media" id="replayMedia">
-      <video id="replayVideo" playsinline controls preload="metadata" poster="./art/poster_locker.jpg"></video>
-      <div class="replay-fallback"><img id="replayStill" src="./art/poster_locker.jpg" alt="剧情静态回放"></div>
-      <div class="modal-subtitle" id="replaySubtitle"></div>
+      <video id="replayVideo" playsinline controls preload="metadata" poster="/intro/art/poster_locker.jpg"></video>
+      <div class="rfb"><img id="replayStill" src="/intro/art/poster_locker.jpg" alt="剧情回放"></div>
+      <div class="modal-sub" id="replaySub"></div>
     </div>
   </div>
 </div>
-<div class="entry-guide" id="entryGuide" role="dialog" aria-modal="true" aria-label="进入探究提示">
-  <div class="box"><h2>探究入口还没接上</h2><p>可以用 <code>?next=主课堂地址</code>，<br>或把 <code>index.html</code> 放在同目录。</p><p>当前入口：<code id="entryUrl">./index.html</code></p><button class="btn primary" id="closeEntryBtn" type="button">知道了</button></div>
-</div>
-<div class="toast" id="toast" role="status"></div>
+
 <script>
 (function(){
   'use strict';
-  var LS_WATCHED='g5_l10_intro_watched',LS_DONE='g5_l10_intro_done',LS_JUDGE='g5_l10_intro_judge';
-  var VIDEO_CANDIDATES=['./第10课导入片_Flow_v1.mp4','./第10课导入片_合成版_v1.mp4','./art/第10课导入片_Flow_v1.mp4','./art/第10课导入片_合成版_v1.mp4'];
-  var FALLBACK_SECONDS=52;
-  var CUES=[
-    {start:0,end:5.5,text:'阿星：柜里这格空了，货去哪了？',scene:'home',tag:'阿星的小委托'},
-    {start:5.5,end:11,text:'阿星：小南，帮我看看监控怎么查。',scene:'home',tag:'接到委托'},
-    {start:11,end:17,text:'货架空了，人已经走远。',scene:'empty',tag:'货不见了'},
-    {start:17,end:24,text:'小南：要从早到晚一格格看吗？',scene:'scrub',tag:'从头滑 · 会不会很慢'},
-    {start:24,end:30,text:'时间轴好长，从头滑会很慢。',scene:'scrub',tag:'时间轴好长'},
-    {start:30,end:36,text:'阿星：要不要先拨到正中间看看？',scene:'mid',tag:'拨到正中间'},
-    {start:36,end:42,text:'中间这一刻，货还在不在？',scene:'mid',tag:'中间这一刻'},
-    {start:42,end:48,text:'小南：每次看正中间，会怎样？',scene:'mid',tag:'留下你的发现'},
-    {start:48,end:52.1,text:'先去试试：你怎么查更快？',scene:'mid',tag:'带着问题出发'}
+  var VIDEOS = ['/intro/第10课导入片_合成版_v1.mp4'];
+  var CUES = [
+    {s:0,e:8,t:'阿星：糟糕！科技节盲盒从 10 号柜不见了！',img:'fb0',tag:'阿星的紧急求助'},
+    {s:8,e:18,t:'货架已经空了，拿错包裹的人早走了。',img:'fb1',tag:'10 号柜空了'},
+    {s:18,e:32,t:'小南：监控足足 12 小时，要从早上 8 点一格格滑吗？',img:'fb2',tag:'从头翻会很慢'},
+    {s:32,e:52,t:'阿星：如果每次都先看“正中间”，会怎样？',img:'fb3',tag:'先看正中间'}
   ];
-  function $(s){return document.querySelector(s)}function $$(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
-  var video=$('#storyVideo'),replayVideo=$('#replayVideo'),wrap=$('#videoWrap'),progress=$('#progress'),subtitle=$('#subtitle'),toast=$('#toast');
-  var phase='video',muted=true,source='',picked='',fallbackMode=false,fallbackPlaying=false,fallbackTime=0,fallbackTimer=null,lastTick=0,replayFallbackTimer=null,replayFallbackTime=0;
-  function save(k,v){try{localStorage.setItem(k,v)}catch(e){}}
-  function markWatched(){save(LS_WATCHED,'1')}
-  function showToast(msg){toast.textContent=msg;toast.classList.add('show');clearTimeout(showToast.t);showToast.t=setTimeout(function(){toast.classList.remove('show')},1500)}
-  function setFocus(el){$$('.amber-pulse').forEach(function(n){n.classList.remove('amber-pulse')});if(el)el.classList.add('amber-pulse')}
-  function showScreen(name){$$('.screen').forEach(function(s){s.classList.toggle('on',s.getAttribute('data-screen')===name)});phase=name;toast.classList.remove('show')}
-  function cueAt(t){for(var i=0;i<CUES.length;i++){if(t>=CUES[i].start&&t<CUES[i].end)return CUES[i]}return CUES[0]}
-  function syncCue(t,target){var c=cueAt(t);if(target){target.textContent=c.text}else{subtitle.textContent=c.text;subtitle.classList.toggle('show',t>0);$('#sceneTag').textContent=c.tag}}
-  function syncFallback(t){var c=cueAt(t),ids={home:'#fbHome',empty:'#fbEmpty',scrub:'#fbScrub',mid:'#fbMid'};Object.keys(ids).forEach(function(k){$(ids[k]).classList.toggle('on',k===c.scene)});syncCue(t);progress.value=Math.min(100,t/FALLBACK_SECONDS*100)}
-  function setPlayUI(playing){var b=$('#playBtn');b.textContent=playing?'暂停':'播放';b.setAttribute('aria-label',playing?'暂停':'播放')}
-  function stopFallback(){fallbackPlaying=false;if(fallbackTimer){clearInterval(fallbackTimer);fallbackTimer=null}setPlayUI(false)}
-  function tickFallback(){var now=Date.now();fallbackTime+=(now-lastTick)/1000;lastTick=now;if(fallbackTime>=FALLBACK_SECONDS){fallbackTime=FALLBACK_SECONDS;syncFallback(fallbackTime);stopFallback();goAsk();return}syncFallback(fallbackTime)}
-  function playFallback(){if(fallbackTime>=FALLBACK_SECONDS)fallbackTime=0;fallbackPlaying=true;lastTick=Date.now();fallbackTimer=setInterval(tickFallback,100);setPlayUI(true);$('#playHint').textContent='静态场景播放中，也可以暂停';setFocus($('#skipBtn'))}
-  function enableFallback(){fallbackMode=true;stopVideo();wrap.classList.add('fallback-on');fallbackTime=0;syncFallback(0);setPlayUI(false);$('#playHint').textContent='点「播放」，观看静态场景';setFocus($('#playBtn'))}
-  function stopVideo(){try{video.pause()}catch(e){}}
-  function goAsk(){markWatched();stopVideo();stopFallback();showScreen('ask');setFocus($('#toTryBtn'))}
-  function goTry(){showScreen('try');setFocus(null);restoreChoice()}
-  function restoreChoice(){if(!picked)return;var b=picked==='scrub'?$('#choiceScrub'):$('#choiceMid');b.classList.add('selected');b.setAttribute('aria-pressed','true');b.querySelector('.picked-mark').textContent='已记下你的判断';$('#undoBtn').disabled=false;$('#toPreviewBtn').classList.remove('hidden');$('#tryHint').textContent='想法已留下，还可以撤回再选';setFocus($('#toPreviewBtn'))}
-  function choose(value){$$('.choice').forEach(function(b){var yes=b.getAttribute('data-choice')===value;b.classList.toggle('selected',yes);b.setAttribute('aria-pressed',yes?'true':'false');b.querySelector('.picked-mark').textContent=yes?'已记下你的判断':''});picked=value;save(LS_JUDGE,JSON.stringify({picked:picked}));$('#undoBtn').disabled=false;$('#toPreviewBtn').classList.remove('hidden');$('#tryHint').textContent='想法已留下，还可以撤回再选';setFocus($('#toPreviewBtn'))}
-  function undo(){if(!picked)return;picked='';save(LS_JUDGE,'');$$('.choice').forEach(function(b){b.classList.remove('selected');b.setAttribute('aria-pressed','false');b.querySelector('.picked-mark').textContent=''});$('#undoBtn').disabled=true;$('#toPreviewBtn').classList.add('hidden');$('#tryHint').textContent='点一边，留下你的判断';setFocus(null);showToast('已撤回，可以重新选')}
-  function goPreview(){showScreen('preview');setFocus($('#toRevealBtn'))}
-  function goReveal(){showScreen('reveal');save(LS_DONE,'1');setFocus($('#enterBtn'))}
-  function loadSource(index){if(index>=VIDEO_CANDIDATES.length){enableFallback();return}var settled=false,timer=null;var src=VIDEO_CANDIDATES[index];function clean(){video.removeEventListener('loadeddata',ok);video.removeEventListener('canplay',ok);video.removeEventListener('error',fail);clearTimeout(timer)}function ok(){if(settled)return;settled=true;clean();source=src;video.muted=true;replayVideo.muted=true;replayVideo.src=src;$('#playHint').textContent='点「播放」，帮阿星看一看';setFocus($('#playBtn'))}function fail(){if(settled)return;settled=true;clean();loadSource(index+1)}video.addEventListener('loadeddata',ok);video.addEventListener('canplay',ok);video.addEventListener('error',fail);timer=setTimeout(function(){if(video.readyState<2)fail()},3200);video.src=src;video.load()}
-  function playMain(){if(fallbackMode){if(fallbackPlaying)stopFallback();else playFallback();return}if(!video.paused&&!video.ended){video.pause();$('#playHint').textContent='已暂停，再点一次接着看';setFocus($('#playBtn'));return}if(video.ended)video.currentTime=0;var p=video.play();if(p&&p.catch)p.catch(function(){enableFallback()});$('#playHint').textContent='播放中，可随时暂停或跳过';setFocus($('#skipBtn'))}
-  function replayMain(){if(fallbackMode){stopFallback();fallbackTime=0;syncFallback(0);playFallback();return}stopFallback();video.currentTime=0;var p=video.play();if(p&&p.catch)p.catch(function(){enableFallback()});setFocus($('#skipBtn'))}
-  function stopReplayFallback(){if(replayFallbackTimer){clearInterval(replayFallbackTimer);replayFallbackTimer=null}}
-  function replayCue(){replayFallbackTime+=.1;if(replayFallbackTime>=FALLBACK_SECONDS){stopReplayFallback();return}var c=cueAt(replayFallbackTime),imgs={home:'poster_locker',empty:'scene_empty_shelf',scrub:'scene_monitor_scrub',mid:'scene_midpoint'};var next='./art/'+imgs[c.scene]+'.jpg';if($('#replayStill').getAttribute('src')!==next)$('#replayStill').src=next;syncCue(replayFallbackTime,$('#replaySubtitle'))}
-  function openReplay(){markWatched();$('#replayModal').classList.add('show');$('#closeReplayBtn').focus();if(fallbackMode){$('#replayMedia').classList.add('fallback-on');replayFallbackTime=0;replayCue();replayFallbackTimer=setInterval(replayCue,100)}else{try{replayVideo.pause();replayVideo.currentTime=0;replayVideo.muted=muted;var p=replayVideo.play();if(p&&p.catch)p.catch(function(){})}catch(e){}}}
-  function closeReplay(){stopReplayFallback();try{replayVideo.pause()}catch(e){}$('#replayModal').classList.remove('show');$('#replayStoryBtn').focus()}
-  function enterMain(){save(LS_DONE,'1');save(LS_WATCHED,'1');var params=new URLSearchParams(location.search),url=params.get('next')||'./index.html';fetch(url,{method:'HEAD'}).then(function(r){if(r.ok)location.href=url;else{$('#entryUrl').textContent=url;$('#entryGuide').classList.add('show')}}).catch(function(){$('#entryUrl').textContent=url;$('#entryGuide').classList.add('show')})}
-  video.addEventListener('timeupdate',function(){if(video.duration){progress.value=video.currentTime/video.duration*100;syncCue(video.currentTime)}});
-  video.addEventListener('play',function(){setPlayUI(true)});video.addEventListener('pause',function(){setPlayUI(false)});video.addEventListener('ended',function(){markWatched();goAsk()});
-  replayVideo.addEventListener('timeupdate',function(){syncCue(replayVideo.currentTime,$('#replaySubtitle'))});
-  $('#playBtn').addEventListener('click',playMain);$('#replayBtn').addEventListener('click',replayMain);$('#skipBtn').addEventListener('click',goAsk);
-  $('#muteBtn').addEventListener('click',function(){muted=!muted;video.muted=muted;replayVideo.muted=muted;this.textContent=muted?'开声':'静音';this.setAttribute('aria-label',muted?'开声':'静音');showToast(muted?'声音已关闭':'声音已开启')});
-  progress.addEventListener('input',function(){if(fallbackMode){fallbackTime=Number(this.value)/100*FALLBACK_SECONDS;syncFallback(fallbackTime)}else if(video.duration){video.currentTime=Number(this.value)/100*video.duration}});
-  $('#toTryBtn').addEventListener('click',goTry);$$('.choice').forEach(function(b){b.addEventListener('click',function(){choose(b.getAttribute('data-choice'))})});$('#undoBtn').addEventListener('click',undo);$('#toPreviewBtn').addEventListener('click',goPreview);$('#toRevealBtn').addEventListener('click',goReveal);$('#enterBtn').addEventListener('click',enterMain);
-  $('#replayStoryBtn').addEventListener('click',openReplay);$('#closeReplayBtn').addEventListener('click',closeReplay);$('#closeEntryBtn').addEventListener('click',function(){$('#entryGuide').classList.remove('show')});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'){if($('#replayModal').classList.contains('show'))closeReplay();if($('#entryGuide').classList.contains('show'))$('#entryGuide').classList.remove('show')}if(e.key==='Backspace'&&phase==='try'&&!/INPUT|TEXTAREA/.test((e.target||{}).tagName)){e.preventDefault();undo()}});
-  try{picked=JSON.parse(localStorage.getItem(LS_JUDGE)||'{}').picked||''}catch(e){picked=''}
-  loadSource(0);
-  window.__G5_L10_INTRO__={goAsk:goAsk,goTry:goTry,goPreview:goPreview,goReveal:goReveal,choose:choose,undo:undo,openReplay:openReplay,closeReplay:closeReplay,enableFallback:enableFallback,getPhase:function(){return phase},getPicked:function(){return picked},getFallbackTime:function(){return fallbackTime},video:video};
+  var $ = function(id){ return document.getElementById(id); };
+  var video = $('storyVideo'), rVideo = $('replayVideo'), wrap = $('videoWrap');
+  var fallback = false, fbPlaying = false, fbTime = 0, fbTimer = null, rTimer = null, rTime = 0, muted = true;
+  var screens = ['video','try','preview','reveal'];
+
+  function show(name){
+    screens.forEach(function(sc, i){
+      var el = document.querySelector('[data-screen="'+sc+'"]');
+      if(el) el.classList.toggle('on', sc === name);
+      var d = $('dot'+i);
+      if(d) d.classList.toggle('on', i <= screens.indexOf(name));
+    });
+  }
+
+  function cueAt(t){
+    for(var i=0;i<CUES.length;i++){ if(t>=CUES[i].s && t<CUES[i].e) return CUES[i]; }
+    return CUES[CUES.length-1];
+  }
+  function syncCue(t){
+    var c = cueAt(t);
+    $('sceneTag').textContent = c.tag;
+    $('subtitle').textContent = c.t;
+    $('subtitle').classList.toggle('show', t > 0.2);
+    ['fb0','fb1','fb2','fb3'].forEach(function(id){ $(id).classList.toggle('on', id === c.img); });
+    $('progress').value = Math.min(100, Math.round(t / 52 * 100));
+  }
+  function stopAllVideo(){
+    try{ video.pause(); }catch(e){}
+    fbPlaying = false;
+    if(fbTimer){ clearInterval(fbTimer); fbTimer = null; }
+    $('playBtn').textContent = '播放短片';
+  }
+  function loadSrc(i){
+    if(i >= VIDEOS.length){ fallback = true; wrap.classList.add('fallback-on'); return; }
+    var settled = false;
+    var timer = setTimeout(function(){ if(!settled && video.readyState < 2){ settled = true; loadSrc(i+1); } }, 2800);
+    video.onloadeddata = function(){ if(settled) return; settled = true; clearTimeout(timer); video.muted = true; rVideo.muted = true; rVideo.src = VIDEOS[i]; };
+    video.onerror = function(){ if(settled) return; settled = true; clearTimeout(timer); loadSrc(i+1); };
+    video.src = VIDEOS[i];
+    video.load();
+  }
+  loadSrc(0);
+
+  $('playBtn').onclick = function(){
+    if(fallback){
+      if(fbPlaying){ stopAllVideo(); $('playHint').textContent = '已暂停，再点继续观看'; return; }
+      if(fbTime >= 52) fbTime = 0;
+      fbPlaying = true;
+      $('playBtn').textContent = '暂停';
+      $('playHint').textContent = '静态分幕播放中，随时可暂停或跳过';
+      fbTimer = setInterval(function(){
+        fbTime += 0.2;
+        if(fbTime >= 52){ stopAllVideo(); show('try'); return; }
+        syncCue(fbTime);
+      }, 200);
+      return;
+    }
+    if(!video.paused && !video.ended){ video.pause(); $('playBtn').textContent = '继续播放'; return; }
+    if(video.ended) video.currentTime = 0;
+    var p = video.play();
+    if(p && p.catch) p.catch(function(){ fallback = true; wrap.classList.add('fallback-on'); $('playBtn').click(); });
+    $('playBtn').textContent = '暂停';
+    $('playHint').textContent = '播放中，随时可暂停或跳过';
+  };
+  video.ontimeupdate = function(){ if(video.duration){ $('progress').value = Math.round(video.currentTime / video.duration * 100); syncCue(video.currentTime); } };
+  video.onended = function(){ stopAllVideo(); show('try'); };
+  $('muteBtn').onclick = function(){ muted = !muted; video.muted = muted; rVideo.muted = muted; this.textContent = muted ? '开声' : '静音'; };
+  $('replayBtn').onclick = function(){ stopAllVideo(); fbTime = 0; if(!fallback) video.currentTime = 0; $('playBtn').click(); };
+  $('progress').oninput = function(){
+    if(fallback){ fbTime = Number(this.value) / 100 * 52; syncCue(fbTime); }
+    else if(video.duration){ video.currentTime = Number(this.value) / 100 * video.duration; }
+  };
+  $('skipBtn').onclick = function(){ stopAllVideo(); show('try'); };
+
+  /* Screen 2: Mini 1-100 Locker 7-Battery Challenge */
+  var miniTarget = 67, miniLo = 1, miniHi = 100, miniBat = 7, miniTries = 0, miniWon = false;
+  function renderMini(){
+    var cells = '';
+    for(var b=0;b<7;b++){ cells += '<span class="bat-cell'+(b >= miniBat ? ' off' : '')+'"></span>'; }
+    $('batCells').innerHTML = cells;
+    $('batLabel').textContent = '剩余 ' + miniBat + ' 格电';
+    var html = '';
+    for(var n=1;n<=100;n++){
+      var cls = 'mlock';
+      if(miniWon && n === miniTarget) cls += ' hit';
+      else if(n < miniLo || n > miniHi) cls += ' blue';
+      html += '<button type="button" class="'+cls+'" data-n="'+n+'">'+n+'</button>';
+    }
+    $('miniGrid').innerHTML = html;
+    var btns = $('miniGrid').querySelectorAll('button');
+    for(var i=0;i<btns.length;i++){
+      btns[i].onclick = function(){
+        var val = Number(this.getAttribute('data-n'));
+        if(miniWon || miniBat <= 0 || val < miniLo || val > miniHi) return;
+        miniBat--; miniTries++;
+        var before = miniHi - miniLo + 1;
+        if(val === miniTarget){
+          miniWon = true; miniLo = miniTarget; miniHi = miniTarget;
+          $('tryFeedback').textContent = '哇！猜中 ' + miniTarget + ' 号！看看用了几格电？';
+        } else if(val < miniTarget){
+          var elim = val - miniLo + 1;
+          miniLo = val + 1;
+          $('tryFeedback').textContent = '猜 ' + val + ' → 小了！只排掉 ' + elim + ' 格，还剩 ' + (miniHi - miniLo + 1) + ' 格！';
+          $('nanTip').textContent = elim < before * 0.35 ? '瞧！猜太偏只灭掉很少格，如果先猜正中间能一口气灭掉一半呢！' : '哇，这刀切得很接近正中间，一下灭掉大片蓝格！';
+        } else {
+          var elim2 = miniHi - val + 1;
+          miniHi = val - 1;
+          $('tryFeedback').textContent = '猜 ' + val + ' → 大了！只排掉 ' + elim2 + ' 格，还剩 ' + (miniHi - miniLo + 1) + ' 格！';
+          $('nanTip').textContent = elim2 < before * 0.35 ? '瞧！猜太靠边只排掉一点点，电量掉得好快！' : '漂亮！这刀差不多砍掉了一半！';
+        }
+        renderMini();
+        if(miniTries >= 2 || miniWon || miniBat <= 0){
+          $('toPreviewBtn').classList.remove('hidden');
+        }
+      };
+    }
+  }
+  renderMini();
+  $('resetMiniBtn').onclick = function(){
+    miniLo = 1; miniHi = 100; miniBat = 7; miniTries = 0; miniWon = false;
+    $('tryFeedback').textContent = '已重置！再点一个柜号试试吧！';
+    renderMini();
+  };
+  $('playCompareBtn').onclick = function(){
+    $('barSlow').style.width = '2%';
+    $('barFast').style.width = '2%';
+    setTimeout(function(){
+      $('barSlow').style.width = '6%';
+      $('barFast').style.width = '52%';
+    }, 80);
+    setTimeout(function(){
+      $('barSlow').style.width = '10%';
+      $('barFast').style.width = '78%';
+    }, 900);
+    setTimeout(function(){
+      $('barSlow').style.width = '14%';
+      $('barFast').style.width = '98%';
+      $('toPreviewBtn').classList.remove('hidden');
+    }, 1800);
+  };
+  $('toPreviewBtn').onclick = function(){ show('preview'); };
+  $('toRevealBtn').onclick = function(){ show('reveal'); };
+
+  /* Frame-1 Closable Replay Modal */
+  function openReplay(){
+    $('replayModal').classList.add('show');
+    $('closeReplayBtn').focus();
+    if(fallback){
+      $('replayMedia').classList.add('fb-on');
+      rTime = 0;
+      rTimer = setInterval(function(){
+        rTime += 0.2;
+        if(rTime >= 52){ clearInterval(rTimer); rTimer = null; return; }
+        var c = cueAt(rTime);
+        var map = {fb0:'poster_locker.jpg',fb1:'scene_empty_shelf.jpg',fb2:'scene_monitor_scrub.jpg',fb3:'scene_midpoint.jpg'};
+        $('replayStill').src = '/intro/art/' + map[c.img];
+        $('replaySub').textContent = c.t;
+      }, 200);
+    } else {
+      $('replayMedia').classList.remove('fb-on');
+      try{ rVideo.currentTime = 0; rVideo.muted = muted; rVideo.play(); }catch(e){}
+    }
+  }
+  function closeReplay(){
+    if(rTimer){ clearInterval(rTimer); rTimer = null; }
+    try{ rVideo.pause(); }catch(e){}
+    $('replayModal').classList.remove('show');
+  }
+  $('replayModalBtn').onclick = openReplay;
+  $('closeReplayBtn').onclick = closeReplay;
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && $('replayModal').classList.contains('show')) closeReplay();
+  });
+
+  $('enterAppBtn').onclick = function(){
+    var sid = '';
+    try{
+      var st = JSON.parse(localStorage.getItem('g5l10_v2_student') || '{}');
+      sid = st.studentId || '';
+    }catch(e){}
+    if(sid){
+      fetch('/api/intro/complete', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({studentId:sid, choice:'mini_try_'+miniTries, tried:miniTries > 0})
+      }).catch(function(){});
+    }
+    var next = new URLSearchParams(location.search).get('next') || '/static/student.html';
+    location.href = next;
+  };
 })();
 </script>
 </body>

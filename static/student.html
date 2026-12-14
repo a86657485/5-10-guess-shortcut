@@ -3,76 +3,325 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>五10 学生端 · 猜数游戏有捷径</title>
-<script src="/static/js/classroom_bridge.js"></script>
-<style>
-:root{--bg:#1A2332;--panel:#243247;--text:#F8F4E8;--accent:#FBBF24;--muted:#9FB1C5}
-*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:"PingFang SC","Microsoft YaHei",sans-serif}
-.wrap{display:flex;flex-direction:column;height:100%}
-.bar{display:flex;gap:10px;align-items:center;padding:10px 14px;background:#121925;border-bottom:1px solid #314158}
-.bar a,.bar button{color:var(--accent);background:#314158;border:0;border-radius:999px;padding:8px 14px;text-decoration:none;cursor:pointer;font-weight:700}
-.bar .spacer{flex:1}.bar .meta{color:var(--muted);font-size:13px}
-#login{padding:24px;max-width:720px;margin:0 auto}
-#login h1{font-size:28px;margin:0 0 8px}
-select,input{width:100%;padding:10px;margin:6px 0 12px;border-radius:10px;border:1px solid #40536C;background:#1F2A3A;color:var(--text)}
-#game{flex:1;min-height:0;display:none}
-#game iframe{width:100%;height:100%;border:0;background:#000}
-.note{color:var(--muted);font-size:13px;line-height:1.5}
-</style>
+<title>第 10 号智能驿站大追查 · 猜数游戏有捷径</title>
+<link rel="stylesheet" href="/static/css/station.css">
 </head>
 <body>
-<div class="wrap">
-  <div class="bar">
-    <strong>猜数游戏有捷径</strong>
-    <a href="/intro/" target="_blank" rel="noopener">独立导入 /intro</a>
-    <a href="/static/exam.html" target="_blank" rel="noopener">分层考核</a>
-    <span class="spacer"></span>
-    <span class="meta" id="who">未登录 · 骨架预览 · 不称可上课</span>
+<header class="hud" id="hud">
+  <span class="hud-title">第 10 号智能驿站<span class="hud-title-ext">大追查</span></span>
+  <nav class="nav-pills hidden" id="navPills" aria-label="探究路线">
+    <button type="button" class="nav-pill active" data-go="HUB">驿站大厅</button>
+    <button type="button" class="nav-pill" data-go="S1">① 储物墙</button>
+    <button type="button" class="nav-pill" data-go="S2">② 总库飙车</button>
+    <button type="button" class="nav-pill" data-go="S3">③ 监控剪辑</button>
+    <button type="button" class="nav-pill locked" id="navExam" data-go="EXAM">分层考核</button>
+    <button type="button" class="nav-pill locked" id="navReward" data-go="REWARD">10×10 寻箱</button>
+  </nav>
+  <span class="hud-spacer"></span>
+  <span class="hud-chip hidden" id="whoChip">未登录</span>
+  <span class="hud-chip hidden" id="starChip" style="background:#FFF3D6;color:#B5490F">★ 0</span>
+  <button type="button" class="hud-btn undo hidden" id="undoBtn" title="撤回上一步（Backspace）">撤回</button>
+  <button type="button" class="hud-btn talisman hidden" id="hintBtn">通关法宝 3</button>
+  <button type="button" class="hud-btn switch hidden" id="switchUserBtn">换人登录</button>
+</header>
+
+<main class="stage-root" id="stageRoot">
+  <!-- 1. Login View -->
+  <section class="view login-view on" id="viewLogin" aria-label="班级姓名登录">
+    <div class="login-card">
+      <div class="login-art">
+        <img class="bg" src="/static/assets/bg_hub.jpg" alt="暖夕阳智能驿站">
+        <div class="login-chars">
+          <img src="/static/assets/char_xiaonan.png" alt="小南">
+          <img src="/static/assets/char_axing.png" alt="阿星">
+        </div>
+        <div class="login-badge">五年级 · 猜数游戏有捷径</div>
+      </div>
+      <div>
+        <h1 style="font-size:24px;margin:0 0 4px;color:#1E2B3A">欢迎来到第 10 号智能驿站</h1>
+        <p style="font-size:13.5px;color:#52657A;margin:0 0 10px">先选班级和姓名，进度与通关星星都会自动保存。</p>
+        <label class="field-label" for="classTabs">第一步：选择班级</label>
+        <div class="class-tabs" id="classTabs" role="tablist" aria-label="选择班级"></div>
+        <label class="field-label" for="nameSearch">第二步：点选姓名（支持搜索）</label>
+        <input class="field-ctrl" id="nameSearch" type="search" placeholder="输入姓名关键字筛选..." autocomplete="off">
+        <div class="name-grid" id="nameGrid" style="margin-top:6px"></div>
+        <div style="margin-top:8px;display:flex;align-items:center;gap:8px">
+          <input class="field-ctrl" id="manualName" type="text" placeholder="名单里找不到？在此输入姓名登记" style="height:34px;font-size:13px;flex:1" autocomplete="name">
+          <button type="button" class="btn ghost" id="manualUseBtn" style="min-height:34px;padding:0 12px;font-size:12.5px">用手动姓名</button>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:12px">
+          <a href="/intro/" class="btn ghost" style="text-decoration:none;flex:0.46">先看课堂导入</a>
+          <button type="button" class="btn primary focus-ring" id="loginGoBtn" style="flex:1">进入驿站开始追查 →</button>
+        </div>
+        <div id="loginErr" style="margin-top:6px;font-size:12.5px;color:#C43D33;min-height:18px" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Sunlit Station Hub -->
+  <section class="view hub-view" id="viewHub" aria-label="驿站大厅">
+    <div class="hub-shade"></div>
+    <div class="hub-top">
+      <div class="hub-story">
+        <img src="/static/assets/bust_axing.png" alt="阿星">
+        <div>
+          <strong style="color:#D9621C;font-size:14px">阿星的紧急委托</strong>
+          <p id="hubLeadText" style="font-size:14px;color:#1E2B3A;margin:2px 0 0">科技节神秘盲盒从 10 号柜不见了！请依次闯过三站线索，揪出真相！</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <a href="/intro/" class="btn ghost" style="text-decoration:none;min-height:36px;font-size:13px">重看课堂导入</a>
+        <button type="button" class="btn ghost" id="hubReplayBtn" style="min-height:36px;font-size:13px">剧情回放</button>
+      </div>
+    </div>
+
+    <div class="hub-stage-chars" aria-hidden="true">
+      <div class="actor">
+        <img src="/static/assets/char_xiaonan.png" alt="">
+        <div class="foot-ring"></div>
+        <span class="actor-tag">侦探搭档 · 小南</span>
+      </div>
+      <div class="actor">
+        <img src="/static/assets/char_axing.png" alt="">
+        <div class="foot-ring"></div>
+        <span class="actor-tag">驿站管理员 · 阿星</span>
+      </div>
+      <div class="actor">
+        <img src="/static/assets/char_xiaoman.png" alt="" style="height:175px">
+        <div class="foot-ring" style="background:rgba(95,131,173,0.3);border-color:#345982"></div>
+        <span class="actor-tag" style="background:#345982">顺序老机器 · 小慢</span>
+      </div>
+    </div>
+
+    <div class="hub-dock" id="hubDock"></div>
+  </section>
+
+  <!-- 3. Station 1: Smart Locker Wall (1-100) -->
+  <section class="view" id="viewS1" aria-label="第一章 智能储物墙">
+    <div class="ws-wrap" style="background-image:url('/static/assets/bg_axis.jpg')">
+      <div class="ws-bg-veil"></div>
+      <div class="ws-header">
+        <div class="ws-dialogue">
+          <img src="/static/assets/bust_xiaonan.png" alt="小南">
+          <div>
+            <div class="ws-dialogue-sub">第一章 · 1–100 智能储物墙（任务：拖游标发射脉冲，开锁取出总库单号卡）</div>
+            <div class="ws-dialogue-text" id="s1Dialog">回执单锁在 1～100 号格！拖游标到亮橙段中间，看看一刀灭掉多少格。</div>
+          </div>
+        </div>
+        <div class="ws-tools">
+          <button type="button" class="btn ghost" id="s1LearnBtn" style="min-height:34px;padding:0 11px;font-size:12.5px">先学卡</button>
+          <button type="button" class="btn ghost" id="s1ReplayBtn" style="min-height:34px;padding:0 11px;font-size:12.5px">剧情回放</button>
+          <button type="button" class="btn ghost" id="s1ResetBtn" style="min-height:34px;padding:0 11px;font-size:12.5px">重练本关</button>
+        </div>
+      </div>
+
+      <div class="ws-body" style="grid-template-columns:1.18fr 0.82fr">
+        <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;min-height:0">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:5px">
+            <strong style="font-size:14px;color:#345982" id="s1RangeHead">当前亮橙待查：1 ～ 100 号（剩 100 格）</strong>
+            <div style="display:flex;gap:6px;align-items:center">
+              <span class="hud-chip" id="s1ProbChip" style="background:#FFF0DB;color:#B5490F">猜中机会 1.0%</span>
+              <button type="button" class="btn blue" id="s1UnsortedBtn" style="min-height:30px;padding:0 10px;font-size:12px">打乱编号试探</button>
+            </div>
+          </div>
+          <div class="locker-grid" id="s1Grid"></div>
+          <div>
+            <div class="axis-track" aria-hidden="true">
+              <div class="axis-active" id="s1Band" style="left:0%;width:100%"></div>
+              <div class="axis-mid-hint" id="s1MidHint"></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:12.5px;font-weight:800;color:#52657A;white-space:nowrap;flex-shrink:0">游标：</span>
+              <input type="range" class="mech-slider" id="s1Slider" min="1" max="100" step="1" value="18" aria-label="选择储物柜号">
+              <span class="hud-chip" id="s1CursorVal" style="min-width:64px;text-align:center;background:#D9621C;color:#FFF">18 号</span>
+            </div>
+            <div id="s1Feedback" class="fb-banner" style="margin-top:6px">拖动滑块或直接点橙色柜格瞄准，再点左下角「发射脉冲探测」！</div>
+          </div>
+        </div>
+
+        <div class="card" id="s1TaskPane" style="display:flex;flex-direction:column;gap:8px;overflow-y:auto"></div>
+      </div>
+
+      <div class="ws-footer">
+        <button type="button" class="btn primary focus-ring" id="s1FireBtn">⚡ 发射脉冲探测</button>
+        <div id="s1StepSummary" style="font-size:13px;font-weight:700;color:#52657A">合法折半：0 次 ｜ 已完成证据：0/5</div>
+        <button type="button" class="btn ghost" data-go="HUB">回驿站大厅</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Station 2: Cloud Warehouse Split-Screen Race + Executable Chip -->
+  <section class="view" id="viewS2" aria-label="第二章 云端物流总库">
+    <div class="ws-wrap" style="background-image:url('/static/assets/bg_hub.jpg')">
+      <div class="ws-bg-veil"></div>
+      <div class="ws-header">
+        <div class="ws-dialogue">
+          <img src="/static/assets/bust_axing.png" alt="阿星">
+          <div>
+            <div class="ws-dialogue-sub">第二章 · 云端物流总库飙车台（任务：飙赢老机器小慢 → 推规模杆到 1 亿 → 装芯片通电）</div>
+            <div class="ws-dialogue-text" id="s2Dialog">总库有 1000 条单号！老机器“小慢”在逐条翻，快用折半冲线飙赢它！</div>
+          </div>
+        </div>
+        <div class="ws-tools">
+          <button type="button" class="btn ghost" id="s2LearnBtn" style="min-height:34px;padding:0 11px;font-size:12.5px">先学卡</button>
+          <button type="button" class="btn ghost" id="s2ReplayBtn" style="min-height:34px;padding:0 11px;font-size:12.5px">剧情回放</button>
+          <button type="button" class="btn ghost" id="s2ResetBtn" style="min-height:34px;padding:0 11px;font-size:12.5px">重练本关</button>
+        </div>
+      </div>
+
+      <div class="ws-body" style="grid-template-columns:1.1fr 0.9fr">
+        <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:8px;min-height:0">
+          <div class="split-race">
+            <div class="race-pane slow">
+              <div style="display:flex;align-items:center;gap:8px">
+                <img src="/static/assets/bust_xiaoman.png" alt="小慢" id="s2SlowImg" style="width:52px;height:52px;object-fit:contain">
+                <div>
+                  <strong style="font-size:13.5px;color:#345982;display:block">左屏 · 顺序机器人“小慢”</strong>
+                  <span style="font-size:12px;color:#52657A" id="s2SlowStat">从 1 号逐条爬：已翻 0 条</span>
+                </div>
+              </div>
+              <div class="axis-track" style="height:14px;background:#D6E2EE;border-color:#90ABC7">
+                <div id="s2SlowBar" style="height:100%;width:1%;background:#C43D33;transition:width .3s"></div>
+              </div>
+              <div id="s2SlowSign" style="margin-top:6px;padding:6px 8px;border-radius:8px;background:#FFF;border:1px solid #C6D6E8;font-size:12px;font-weight:700;color:#345982">
+                1–1000 顺序最坏需 1,000 次
+              </div>
+            </div>
+
+            <div class="race-pane fast">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <strong style="font-size:13.5px;color:#D9621C">右屏 · 你的折半探针</strong>
+                <span class="hud-chip" id="s2ComboTag" style="background:#1F7A5A;color:#FFF;font-size:12px">已用 0 步</span>
+              </div>
+              <div style="font-size:12.5px;color:#7C380C;font-weight:700;margin-top:4px" id="s2RangeText">当前亮橙区：1 ～ 1000</div>
+              <div class="axis-track" style="height:16px;margin-top:6px">
+                <div class="axis-active" id="s2Band" style="left:0%;width:100%"></div>
+                <div class="axis-mid-hint" id="s2MidHint"></div>
+              </div>
+              <div id="s2FastSign" style="margin-top:6px;padding:6px 8px;border-radius:8px;background:#E5F5EE;border:1px solid #A8D9C3;font-size:12px;font-weight:800;color:#1F7A5A">
+                1–1000 二分最多仅需 10 次！
+              </div>
+            </div>
+          </div>
+
+          <div style="background:#FAF5EB;border:1.5px solid #E5D6BF;border-radius:12px;padding:9px 11px">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:13px;font-weight:800;color:#345982;white-space:nowrap;flex-shrink:0">探针滑块：</span>
+              <input type="range" class="mech-slider" id="s2Slider" min="1" max="1000" step="1" value="180" aria-label="1到1000猜数滑块">
+              <span class="hud-chip" id="s2CursorVal" style="min-width:74px;text-align:center;background:#D9621C;color:#FFF">180</span>
+            </div>
+            <div id="s2Feedback" class="fb-banner" style="margin-top:6px">把探针拖到 1～1000 亮橙段中间，点击左下角「极速折半探测」飙赢小慢！</div>
+          </div>
+
+          <div id="s2LeverCard" style="background:#FFF;border:1.5px solid #CEDCEB;border-radius:12px;padding:9px 11px">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong style="font-size:13.5px;color:#1E2B3A">规模暴走推杆（推到 1 亿看看惊人差距！）</strong>
+              <span style="font-size:12px;color:#D9621C;font-weight:800" id="s2LeverBadge">当前档位：1 千</span>
+            </div>
+            <div class="lever-row" id="s2LeverRow">
+              <button type="button" class="lever-stop on" data-scale="1000">1 千<br><small>二分≤10次</small></button>
+              <button type="button" class="lever-stop" data-scale="10000">1 万<br><small>二分≤14次</small></button>
+              <button type="button" class="lever-stop" data-scale="1000000">100 万<br><small>二分≤20次</small></button>
+              <button type="button" class="lever-stop" data-scale="100000000">1 亿 ⚡<br><small>二分≈27次</small></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="s2TaskPane" style="display:flex;flex-direction:column;gap:8px;overflow-y:auto"></div>
+      </div>
+
+      <div class="ws-footer">
+        <button type="button" class="btn primary focus-ring" id="s2FireBtn">⚡ 极速折半探测</button>
+        <div id="s2StepSummary" style="font-size:13px;font-weight:700;color:#52657A">阶段：1–1000 双屏飙车中</div>
+        <button type="button" class="btn ghost" data-go="HUB">回驿站大厅</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Station 3: Sunset Surveillance Film Editor (08:00-20:00) -->
+  <section class="view" id="viewS3" aria-label="第三章 夕阳监控剪辑室">
+    <div class="ws-wrap" style="background-image:url('/static/assets/bg_timeline.jpg')">
+      <div class="ws-bg-veil"></div>
+      <div class="ws-header">
+        <div class="ws-dialogue">
+          <img src="/static/assets/bust_xiaonan.png" alt="小南">
+          <div>
+            <div class="ws-dialogue-sub">第三章 · 夕阳监控剪辑室（任务：看清画面“箱子在不在”，亲手剪掉不可能的那一半胶片！）</div>
+            <div class="ws-dialogue-text" id="s3Dialog">总库说盲盒在 08:00～20:00 被取走！电池只够看 6 次，先拨正中间！</div>
+          </div>
+        </div>
+        <div class="ws-tools">
+          <button type="button" class="btn ghost" id="s3LearnBtn" style="min-height:34px;padding:0 11px;font-size:12.5px">先学卡</button>
+          <button type="button" class="btn ghost" id="s3ReplayBtn" style="min-height:34px;padding:0 11px;font-size:12.5px">剧情回放</button>
+          <button type="button" class="btn ghost" id="s3ResetBtn" style="min-height:34px;padding:0 11px;font-size:12.5px">重剪本关</button>
+        </div>
+      </div>
+
+      <div class="ws-body" style="grid-template-columns:1.12fr 0.88fr">
+        <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:7px;min-height:0">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <strong style="font-size:13.5px;color:#345982" id="s3RangeHead">当前待查胶片：08:00 ～ 20:00（12 小时）</strong>
+            <span class="hud-chip" id="s3BatChip" style="background:#FFF0DB;color:#B5490F">剩余电池：6 / 6 格</span>
+          </div>
+
+          <div class="monitor-box">
+            <img id="s3MonImg" src="/static/assets/poster_locker.jpg" alt="快递柜监控监视器">
+            <div class="monitor-osd" id="s3MonTime">CAM-10 · 待定格</div>
+            <div class="monitor-status" id="s3MonCap">先在右侧锁定监控三要素，再拨播放头定格查看！</div>
+          </div>
+
+          <div>
+            <div class="axis-track" style="height:20px" aria-hidden="true">
+              <div class="axis-active" id="s3Band" style="left:0%;width:100%"></div>
+              <div class="axis-mid-hint" id="s3MidHint"></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:12.5px;font-weight:800;color:#52657A;white-space:nowrap;flex-shrink:0">播放头：</span>
+              <input type="range" class="mech-slider" id="s3Slider" min="480" max="1200" step="15" value="600" aria-label="监控时间轴播放头">
+              <span class="hud-chip" id="s3ClockVal" style="min-width:68px;text-align:center;background:#D9621C;color:#FFF">10:00</span>
+            </div>
+            <div class="scissor-row hidden" id="s3CutRow">
+              <button type="button" class="scissor-btn" id="s3CutLeft">✂️ 剪掉前半段</button>
+              <button type="button" class="scissor-btn" id="s3CutRight">✂️ 剪掉后半段</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="s3TaskPane" style="display:flex;flex-direction:column;gap:8px;overflow-y:auto"></div>
+      </div>
+
+      <div class="ws-footer">
+        <button type="button" class="btn primary focus-ring" id="s3InspectBtn">📺 定格查看这一刻</button>
+        <div id="s3StepSummary" style="font-size:13px;font-weight:700;color:#52657A">合法落剪：0 刀</div>
+        <button type="button" class="btn ghost" data-go="HUB">回驿站大厅</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Reusable Accessible Modal Overlay (Learn Card / Story Replay / Diagnostic Talisman / 3rd-Miss Analogy) -->
+<div class="overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="modalTitle" style="margin:0;font-size:19px;color:#345982"></h2>
+      <button type="button" class="modal-x" id="modalCloseBtn">× 关闭（Esc）</button>
+    </div>
+    <div id="modalBody"></div>
   </div>
-  <div id="login">
-    <h1>选班级与姓名</h1>
-    <p class="note">名单 stub 拷自五9（501–504）。学生端不显示教师入口。进度／证据／基础分用 localStorage stub 可恢复；法宝整课 3 次（刷新／换站不恢复配额）；挑战分不覆盖基础分。工作线 ≥13／16（已批准工作线，未锁卷）。≠可上课。服务端持久库仍缺。</p>
-    <label>班级</label>
-    <select id="classSel"></select>
-    <label>姓名</label>
-    <select id="nameSel"></select>
-    <button id="enterBtn" style="width:100%;padding:12px;border:0;border-radius:12px;background:var(--accent);color:#1F2937;font-weight:800;cursor:pointer">进入训练台</button>
-    <p class="note">若 Godot Web 尚未导出成功，进入后会提示；可先用编辑器跑 godot 工程或访客逻辑。</p>
-  </div>
-  <div id="game"><iframe id="godotFrame" title="Godot student" allow="autoplay"></iframe></div>
 </div>
-<script>
-const stateKey='g5l10_preview_state';
-let roster=[];
-async function boot(){
-  const res=await fetch('/api/roster'); roster=await res.json();
-  const classes=[...new Set(roster.map(r=>r.classId))].sort();
-  const cs=document.getElementById('classSel');
-  cs.innerHTML=classes.map(c=>`<option value="${c}">${c}</option>`).join('');
-  cs.onchange=fillNames; fillNames();
-  document.getElementById('enterBtn').onclick=enter;
-}
-function fillNames(){
-  const c=document.getElementById('classSel').value;
-  const names=roster.filter(r=>r.classId===c);
-  document.getElementById('nameSel').innerHTML=names.map(n=>`<option value="${n.id}">${n.name}</option>`).join('');
-}
-function enter(){
-  const id=document.getElementById('nameSel').value;
-  const stu=roster.find(r=>r.id===id);
-  if(!stu) return;
-  const st={studentId:stu.id,classId:stu.classId,name:stu.name,evidence:{},stations:{},hintUsed:0};
-  localStorage.setItem(stateKey, JSON.stringify(st));
-  // 刷新重登：若有进度 stub 则带入（Godot 内再 apply_restore）
-  const prev = localStorage.getItem('g5l10_progress:' + stu.id);
-  if (prev) { try { st.progress = JSON.parse(prev); localStorage.setItem(stateKey, JSON.stringify(st)); } catch(e){} }
-  document.getElementById('who').textContent=`${stu.name} · ${stu.classId} · 预览`;
-  document.getElementById('login').style.display='none';
-  document.getElementById('game').style.display='block';
-  const frame=document.getElementById('godotFrame');
-  const stn=new URLSearchParams(location.search).get('station'); frame.src='/godot/?v=' + Date.now() + (stn?('&station='+encodeURIComponent(stn)):'');
-}
-boot();
-</script>
+
+<!-- Pass Celebration FX Overlay -->
+<div class="fx-celebrate" id="fxOverlay" role="status" aria-live="polite">
+  <div class="fx-box">
+    <div style="font-size:44px;margin-bottom:6px" id="fxIcon">🎉</div>
+    <h2 style="margin:0 0 8px;font-size:26px;color:#D9621C" id="fxTitle">过关啦！</h2>
+    <p style="margin:0 0 18px;font-size:15px;color:#34495E;line-height:1.5" id="fxDesc"></p>
+    <button type="button" class="btn primary focus-ring" id="fxContinueBtn">继续下一段追查 →</button>
+  </div>
+</div>
+
+<div id="srAnnouncer" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)" role="status" aria-live="polite"></div>
+
+<script src="/static/js/station_app.js"></script>
 </body>
 </html>
