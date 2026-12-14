@@ -1,0 +1,21 @@
+/* 第10课《猜数游戏有捷径》导入 · 快递柜监控室
+   与 intro.html 内联变量保持同步。场景图由 ChatGPT（优先）覆盖；GenerateImage 仅为紧急降级。 */
+:root {
+  --bg-deep: #1A2332;
+  --bg-panel: #243247;
+  --bg-panel-soft: #2C3B50;
+  --text: #F8F4E8;
+  --text-muted: #C9D8E8;
+  --accent: #FBBF24;
+  --accent-press: #F59E0B;
+  --accent-ink: #1F2937;
+  --scrub: #38BDF8;
+  --mid: #F97316;
+  --ok: #4ADE80;
+  --dim: #94A3B8;
+  --card-border: #40536C;
+  --font-display: "Smiley Sans", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-ui: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
+  --radius-card: 18px;
+  --btn-h: 52px;
+}

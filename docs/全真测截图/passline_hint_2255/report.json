@@ -1,0 +1,24 @@
+{
+  "exam_gate": "开考条件\n\n须 S1–S3 证据全过（localStorage 进度 stub）。已接入 questions.json（SHA d8dceae6…af17 · v0.1.2-working）：按生打乱、交卷解析可重答、reward_unlocked_only_if_base_pass。工作线 ≥13／16（已批准工作线，未锁卷）；挑战只加分。≠可上课。\n\n开始基础层\n\n进度显示三站未齐；预览可仍开考，正式课堂须齐。",
+  "teacher_muted": [
+    "分母=名单总人数（固定）",
+    "G1/K1/G2/D1 代理字段",
+    "整课 3 次／生（刷新／换站不恢复；指路不代做）",
+    "工作线 ≥13／16（已批准工作线，未锁卷）"
+  ],
+  "hint_after_relogin": {
+    "hintRemaining": 1,
+    "hintUsed": 2
+  },
+  "teacher_hint": {
+    "hintTotal": 2,
+    "chen": {
+      "classId": "501",
+      "name": "陈远晴",
+      "funnel": "○○○",
+      "evidenceCount": 0,
+      "hintUsed": 2,
+      "exam": "未齐"
+    }
+  }
+}

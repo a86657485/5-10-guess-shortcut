@@ -1,0 +1,303 @@
+{
+  "hand_drag": true,
+  "method_chain_contrast": true,
+  "used_s1_mid_submit": false,
+  "used_s3_mid_check": false,
+  "used_forced_mid_write": false,
+  "classroomReady": false,
+  "stamp": "2315",
+  "who": "陈远晴 · 501 · 预览",
+  "shots": [
+    "/workspace/g5l10/app/docs/全真测截图/hand_drag_2315/01-hub-after-login.png",
+    "/workspace/g5l10/app/docs/全真测截图/hand_drag_2315/02-s1-enter.png",
+    "/workspace/g5l10/app/docs/全真测截图/hand_drag_2315/03-s1-hand-mid-1.png",
+    "/workspace/g5l10/app/docs/全真测截图/hand_drag_2315/03-s1-hand-mid-2.png",
+    "/workspace/g5l10/app/docs/全真测截图/hand_drag_2315/03-s1-hand-mid-3.png",
+    "/workspace/g5l10/app/docs/全真测截图/hand_drag_2315/03-s1-hand-mid-4.png",
+    "/workspace/g5l10/app/docs/全真测截图/hand_drag_2315/03-s1-hand-mid-5.png",
+    "/workspace/g5l10/app/docs/全真测截图/hand_drag_2315/04-s1-after-hand.png",
+    "/workspace/g5l10/app/docs/全真测截图/hand_drag_2315/05-s3-enter.png",
+    "/workspace/g5l10/app/docs/全真测截图/hand_drag_2315/06-s3-hand-mid-1.png",
+    "/workspace/g5l10/app/docs/全真测截图/hand_drag_2315/06-s3-hand-mid-2.png",
+    "/workspace/g5l10/app/docs/全真测截图/hand_drag_2315/06-s3-hand-mid-3.png",
+    "/workspace/g5l10/app/docs/全真测截图/hand_drag_2315/06-s3-hand-mid-4.png",
+    "/workspace/g5l10/app/docs/全真测截图/hand_drag_2315/06-s3-hand-mid-5.png",
+    "/workspace/g5l10/app/docs/全真测截图/hand_drag_2315/07-s3-after-hand.png",
+    "/workspace/g5l10/app/docs/全真测截图/hand_drag_2315/08-intro.png",
+    "/workspace/g5l10/app/docs/全真测截图/hand_drag_2315/09-intro-art-page.png",
+    "/workspace/g5l10/app/docs/全真测截图/hand_drag_2315/10-exam-gate.png",
+    "/workspace/g5l10/app/docs/全真测截图/hand_drag_2315/11-final.png"
+  ],
+  "s1_steps": [
+    {
+      "i": 0,
+      "shot": "/workspace/g5l10/app/docs/全真测截图/hand_drag_2315/03-s1-hand-mid-1.png",
+      "value_before": 1,
+      "value_after": 51,
+      "target_mid": 50.0,
+      "near_mid": true,
+      "half_s1": 0,
+      "evidence": {
+        "algo3_ok": false,
+        "guess100_half_ok": true,
+        "half_observe_ok": false,
+        "half_rule_ok": false,
+        "scale_advantage_ok": false,
+        "timeline_half_ok": false,
+        "triad_ok": true
+      },
+      "forced_mid_cmd": false
+    },
+    {
+      "i": 1,
+      "shot": "/workspace/g5l10/app/docs/全真测截图/hand_drag_2315/03-s1-hand-mid-2.png",
+      "value_before": 51,
+      "value_after": 75,
+      "target_mid": 75.0,
+      "near_mid": true,
+      "half_s1": 1,
+      "evidence": {
+        "algo3_ok": false,
+        "guess100_half_ok": true,
+        "half_observe_ok": false,
+        "half_rule_ok": false,
+        "scale_advantage_ok": false,
+        "timeline_half_ok": false,
+        "triad_ok": true
+      },
+      "forced_mid_cmd": false
+    },
+    {
+      "i": 2,
+      "shot": "/workspace/g5l10/app/docs/全真测截图/hand_drag_2315/03-s1-hand-mid-3.png",
+      "value_before": 51,
+      "value_after": 62,
+      "target_mid": 62.0,
+      "near_mid": true,
+      "half_s1": 2,
+      "evidence": {
+        "algo3_ok": false,
+        "guess100_half_ok": true,
+        "half_observe_ok": false,
+        "half_rule_ok": false,
+        "scale_advantage_ok": false,
+        "timeline_half_ok": false,
+        "triad_ok": true
+      },
+      "forced_mid_cmd": false
+    },
+    {
+      "i": 3,
+      "shot": "/workspace/g5l10/app/docs/全真测截图/hand_drag_2315/03-s1-hand-mid-4.png",
+      "value_before": 51,
+      "value_after": 56,
+      "target_mid": 56.0,
+      "near_mid": true,
+      "half_s1": 3,
+      "evidence": {
+        "algo3_ok": false,
+        "guess100_half_ok": true,
+        "half_observe_ok": false,
+        "half_rule_ok": false,
+        "scale_advantage_ok": false,
+        "timeline_half_ok": false,
+        "triad_ok": true
+      },
+      "forced_mid_cmd": false
+    },
+    {
+      "i": 4,
+      "shot": "/workspace/g5l10/app/docs/全真测截图/hand_drag_2315/03-s1-hand-mid-5.png",
+      "value_before": 57,
+      "value_after": 59,
+      "target_mid": 59.0,
+      "near_mid": true,
+      "half_s1": 4,
+      "evidence": {
+        "algo3_ok": false,
+        "guess100_half_ok": true,
+        "half_observe_ok": false,
+        "half_rule_ok": false,
+        "scale_advantage_ok": false,
+        "timeline_half_ok": false,
+        "triad_ok": true
+      },
+      "forced_mid_cmd": false
+    }
+  ],
+  "s3_steps": [
+    {
+      "i": 0,
+      "shot": "/workspace/g5l10/app/docs/全真测截图/hand_drag_2315/06-s3-hand-mid-1.png",
+      "value_before": 480,
+      "value_after": 840,
+      "target_mid": 840.0,
+      "near_mid": true,
+      "half_s3": 1,
+      "evidence": {
+        "algo3_ok": false,
+        "guess100_half_ok": true,
+        "half_observe_ok": true,
+        "half_rule_ok": true,
+        "scale_advantage_ok": false,
+        "timeline_half_ok": false,
+        "triad_ok": true
+      },
+      "forced_mid_cmd": false
+    },
+    {
+      "i": 1,
+      "shot": "/workspace/g5l10/app/docs/全真测截图/hand_drag_2315/06-s3-hand-mid-2.png",
+      "value_before": 840,
+      "value_after": 840,
+      "target_mid": 660.0,
+      "near_mid": false,
+      "half_s3": 1,
+      "evidence": {
+        "algo3_ok": false,
+        "guess100_half_ok": true,
+        "half_observe_ok": true,
+        "half_rule_ok": true,
+        "scale_advantage_ok": false,
+        "timeline_half_ok": false,
+        "triad_ok": true
+      },
+      "forced_mid_cmd": false
+    },
+    {
+      "i": 2,
+      "shot": "/workspace/g5l10/app/docs/全真测截图/hand_drag_2315/06-s3-hand-mid-3.png",
+      "value_before": 840,
+      "value_after": 840,
+      "target_mid": 660.0,
+      "near_mid": false,
+      "half_s3": 1,
+      "evidence": {
+        "algo3_ok": false,
+        "guess100_half_ok": true,
+        "half_observe_ok": true,
+        "half_rule_ok": true,
+        "scale_advantage_ok": false,
+        "timeline_half_ok": false,
+        "triad_ok": true
+      },
+      "forced_mid_cmd": false
+    },
+    {
+      "i": 3,
+      "shot": "/workspace/g5l10/app/docs/全真测截图/hand_drag_2315/06-s3-hand-mid-4.png",
+      "value_before": 840,
+      "value_after": 840,
+      "target_mid": 660.0,
+      "near_mid": false,
+      "half_s3": 1,
+      "evidence": {
+        "algo3_ok": false,
+        "guess100_half_ok": true,
+        "half_observe_ok": true,
+        "half_rule_ok": true,
+        "scale_advantage_ok": false,
+        "timeline_half_ok": false,
+        "triad_ok": true
+      },
+      "forced_mid_cmd": false
+    },
+    {
+      "i": 4,
+      "shot": "/workspace/g5l10/app/docs/全真测截图/hand_drag_2315/06-s3-hand-mid-5.png",
+      "value_before": 480,
+      "value_after": 660,
+      "target_mid": 660.0,
+      "near_mid": true,
+      "half_s3": 2,
+      "evidence": {
+        "algo3_ok": false,
+        "guess100_half_ok": true,
+        "half_observe_ok": true,
+        "half_rule_ok": true,
+        "scale_advantage_ok": false,
+        "timeline_half_ok": true,
+        "triad_ok": true
+      },
+      "forced_mid_cmd": false
+    }
+  ],
+  "checks": {
+    "after_s1": {
+      "evidence": {
+        "algo3_ok": false,
+        "guess100_half_ok": true,
+        "half_observe_ok": true,
+        "half_rule_ok": true,
+        "scale_advantage_ok": false,
+        "timeline_half_ok": false,
+        "triad_ok": true
+      },
+      "stationPass": {
+        "S1": true,
+        "S2": false,
+        "S3": false
+      },
+      "legal_halves_probe": 5,
+      "hand_drag_steps": 5
+    },
+    "after_s3": {
+      "evidence": {
+        "algo3_ok": false,
+        "guess100_half_ok": true,
+        "half_observe_ok": true,
+        "half_rule_ok": true,
+        "scale_advantage_ok": false,
+        "timeline_half_ok": true,
+        "triad_ok": true
+      },
+      "stationPass": {
+        "S1": true,
+        "S2": false,
+        "S3": true
+      },
+      "legal_halves_probe": 2,
+      "hand_drag_steps": 5
+    },
+    "teacher_funnel": [
+      {
+        "id": "S1",
+        "count": 1
+      },
+      {
+        "id": "S2",
+        "count": 0
+      },
+      {
+        "id": "S3",
+        "count": 1
+      }
+    ],
+    "teacher_funnel_nonzero": true,
+    "intro_art": {
+      "scene_empty_shelf.jpg": {
+        "sha": "6a29414e9e0a069e9cd0da1bf627a219cab870dd80d19a08a1e6bfcbb88c39a2",
+        "match": true,
+        "status": 200
+      },
+      "scene_midpoint.jpg": {
+        "sha": "4bf160fa19a04a20947517c3d3928fdacfec85557cb209e7ab45ae5977e40563",
+        "match": true,
+        "status": 200
+      },
+      "scene_monitor_scrub.jpg": {
+        "sha": "aa232865d0085b65d50eee05270194338768ab447bbb9cfda0b4e23635faa7d6",
+        "match": true,
+        "status": 200
+      }
+    },
+    "exam_gate": "进度显示三站未齐；预览可仍开考，正式课堂须齐。",
+    "s1_hand_drag_ok": true,
+    "s1_legal_halves_ge2": true,
+    "s3_hand_drag_ok": true,
+    "s3_legal_halves_ge2": true,
+    "no_forced_mid_cmds": true
+  },
+  "errors": [],
+  "pass": true
+}

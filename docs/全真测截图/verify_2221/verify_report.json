@@ -1,0 +1,81 @@
+{
+  "shots": [
+    "/workspace/g5l10/app/docs/全真测截图/verify_2221/70-shell-after-login.png",
+    "/workspace/g5l10/app/docs/全真测截图/verify_2221/71-godot-hub-identity.png",
+    "/workspace/g5l10/app/docs/全真测截图/verify_2221/72-godot-s1-or-hub.png",
+    "/workspace/g5l10/app/docs/全真测截图/verify_2221/73-teacher-funnel.png",
+    "/workspace/g5l10/app/docs/全真测截图/verify_2221/74-exam-gate.png",
+    "/workspace/g5l10/app/docs/全真测截图/verify_2221/75-exam-neg-review.png",
+    "/workspace/g5l10/app/docs/全真测截图/verify_2221/76-exam-neg-retry.png"
+  ],
+  "checks": {
+    "shell_who": "陈远晴 · 501 · 预览",
+    "bridge_getShellStudent": "{\"id\":\"g5-501-88abd32d1b2fbc0a43a1\",\"classId\":\"501\",\"name\":\"陈远晴\",\"guest\":false,\"token\":\"shell\"}",
+    "seeded": {
+      "sid": "g5-501-88abd32d1b2fbc0a43a1",
+      "name": "陈远晴",
+      "classId": "501"
+    },
+    "teacher_funnel_text": "S1 1/212\nS2 1/212\nS3 1/212",
+    "teacher_api": {
+      "funnel": [
+        {
+          "id": "S1",
+          "count": 1
+        },
+        {
+          "id": "S2",
+          "count": 1
+        },
+        {
+          "id": "S3",
+          "count": 1
+        }
+      ],
+      "n": 1
+    },
+    "teacher_sample": {
+      "classId": "501",
+      "name": "陈远晴",
+      "funnel": "●●●",
+      "evidenceCount": 0,
+      "hintUsed": 0,
+      "exam": "可开"
+    },
+    "base_n": 16,
+    "neg_review_head": [
+      "成绩复盘",
+      "",
+      "基础层 0/16（推荐达标线 ≥13/16，未批准占位）· 未达标",
+      "",
+      "挑战只加分；刷新重登保留较大基础分，挑战不覆盖基础分。",
+      "",
+      "B01 ✗",
+      "猜数范围是1–100。按二分法，第一次该把滑块拖到哪？"
+    ],
+    "neg_has_retry": true,
+    "neg_has_reward_btn": false,
+    "neg_reward_section_open": false,
+    "neg_progress": {
+      "lastBaseCorrect": 0,
+      "lastBaseTotal": 16,
+      "rewardUnlocked": false,
+      "quizPassed": false,
+      "knowledgePassed": false
+    },
+    "teacher_api_after": [
+      {
+        "id": "S1",
+        "count": 1
+      },
+      {
+        "id": "S2",
+        "count": 1
+      },
+      {
+        "id": "S3",
+        "count": 1
+      }
+    ]
+  }
+}

@@ -1,0 +1,39 @@
+; 五年级第10课《猜数游戏有捷径》Godot 4 Web
+; 短情境「快递柜监控要折半查」— 骨架可玩，未称可上课
+config_version=5
+
+[application]
+config/name="猜数游戏有捷径"
+config/description="五年级第10课 Godot 4 Web 短情境。未全真测试，不得称可上课。"
+config/version="0.1.0-skeleton"
+run/main_scene="res://scenes/Main.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://icon.svg"
+
+[autoload]
+GameState="*res://scripts/autoload/game_state.gd"
+ClassroomBridge="*res://scripts/bridge/classroom_bridge.gd"
+
+[display]
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/vsync/vsync_mode=0
+
+[input]
+undo_step={
+"deadzone": 0.5,
+"events": [Object(InputEventKey,"resource_local_to_scene":false,"resource_name":"","device":-1,"window_id":0,"alt_pressed":false,"shift_pressed":false,"ctrl_pressed":false,"meta_pressed":false,"pressed":false,"keycode":4194308,"physical_keycode":4194308,"key_label":0,"unicode":0,"location":0,"echo":false,"script":null)]
+}
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/vram_compression/import_etc2_astc=true
+environment/defaults/default_clear_color=Color(0.102, 0.137, 0.196, 1)
+2d/snap/snap_2d_transforms_to_pixel=true
+
+[gui]
+theme/custom_font="res://assets/fonts/NotoSansSC-Lesson.ttf"
+theme/default_font_multichannel_signed_distance_field=false

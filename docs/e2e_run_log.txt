@@ -1,0 +1,24 @@
+[PASS] scroll:login :: 1280x720 一屏
+[PASS] login :: 陈远晴 · 501 · 预览
+[PASS] godot-canvas :: {'src': 'http://127.0.0.1:8840/godot/', 'hasCanvas': True, 'w': 1280, 'h': 659}
+[PASS] godot-click-nav :: clicked guest/hub approx; visual verify needed
+[WARN] seed-stations :: S1–S3 身体感未在自动化中完整拖测；用进度 stub 开考（报告标明）
+[PASS] scroll:intro :: 1280x720 一屏
+[PASS] intro-video :: 点播/暂停尝试
+[PASS] intro-walk :: 多屏点击尝试
+[PASS] scroll:exam-gate :: 1280x720 一屏
+[PASS] exam-gate :: 题库 20 题已接入（2026-12-08-g5l10-assessment-v0.1.1-draft；基础16＋挑战4；阈≥13）。
+[PASS] passline-13 :: {'shuffle_by_student': True, 'review_retry': True, 'reward_requires_pass': True, 'pass_line_pct': 0.8, 'recommendedThreshold': 13, 'workPassMin': 13, 'passLinePending': True, 'baseCount': 16}
+[PASS] exam-q1-shuffle-sample :: opts=4
+[PASS] exam-review :: 成绩复盘 /  / 基础层 16/16（推荐达标线 ≥13/16，未批准占位）· 已达标 /  / 挑战只加分；刷新重登保留较大基础分，挑战不覆盖基础分。 /  / B01 ✓ / 猜数范围是1–100。按二分法，第一次该把滑块拖到哪？ / 你的作答：50（当前范围的正中间） / 参考：50（当前范围的正中间） / 解析：二分要取当前范围正中间：1–100 先拖到 50，不是随便猜或从两头挨个试。
+[PASS] exam-review-threshold-copy :: 复盘含达标文案
+[PASS] reward-when-pass :: 达标后可开奖励入口
+[PASS] persist-base-after-exam :: {'baseScore': 100, 'quizPassed': True, 'rewardUnlocked': True, 'passLineNote': '工作达标线占位 ≥13／16（≥80%，PENDING）；未批准'}
+[PASS] relogin-base-kept :: baseScore=100
+[PASS] shuffle-by-student :: 不同学生选项序不同
+[PASS] scroll:teacher :: 1280x720 一屏
+[PASS] teacher-kpi :: enter=1/212
+[PASS] teacher-funnel :: S1 0/212 S2 0/212 S3 0/212
+[PASS] student-no-teacher-link :: 无 teacher 链
+[PASS] back-forward :: 浏览器返回/前进未崩
+RAW /workspace/g5l10/app/docs/e2e_raw_20261208.json

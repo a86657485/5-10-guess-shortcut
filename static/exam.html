@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>分层考核 · 第 10 号智能驿站大追查</title>
+  <link rel="stylesheet" href="/static/css/station.css" />
+  <style>
+    .exam-shell {
+      position: fixed; top: 52px; left: 0; right: 0; bottom: 0;
+      padding: 12px 16px; display: flex; flex-direction: column; gap: 10px;
+      overflow: hidden; background: var(--bg);
+    }
+    .exam-grid {
+      flex: 1; min-height: 0; display: grid;
+      grid-template-columns: 224px minmax(0, 1fr); gap: 14px;
+    }
+    .nav-panel {
+      background: var(--card); border: 1.5px solid var(--line); border-radius: 14px;
+      padding: 12px; display: flex; flex-direction: column; gap: 10px; overflow-y: auto;
+    }
+    .q-dots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+    .q-dot {
+      height: 36px; border-radius: 9px; border: 1.5px solid var(--line);
+      background: #FFFDF8; color: var(--ink); font-weight: 800; font-size: 13px;
+      cursor: pointer; transition: all .14s;
+    }
+    .q-dot:hover { border-color: var(--orange); }
+    .q-dot.done { background: #FFF2E0; border-color: #E7A15B; color: #9F430E; }
+    .q-dot.cur { background: var(--orange); border-color: var(--orange); color: #FFF; box-shadow: 0 3px 10px rgba(217,98,28,0.28); }
+    .q-card {
+      background: var(--card); border: 1.5px solid var(--line); border-radius: 16px;
+      padding: 16px 20px; display: flex; flex-direction: column; gap: 11px;
+      overflow-y: auto; min-height: 0;
+    }
+    .q-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .q-badge {
+      padding: 4px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 800;
+      background: #FFF0DC; color: #B24A0E;
+    }
+    .q-badge.challenge { background: #E4F2EC; color: #19684C; }
+    .q-prompt { font-size: 18px; font-weight: 900; line-height: 1.45; color: var(--ink); margin: 0; }
+    .q-visual {
+      background: #FAF5EB; border: 1.5px solid #E8DEC9; border-radius: 12px;
+      padding: 10px 14px;
+    }
+    .q-visual svg { width: 100%; height: auto; display: block; max-height: 122px; }
+    .q-table { width: 100%; border-collapse: collapse; font-size: 13.5px; background: #FFF; border-radius: 8px; overflow: hidden; }
+    .q-table th { background: #EFE6D4; color: #2B241E; text-align: left; padding: 7px 12px; font-weight: 800; }
+    .q-table td { padding: 7px 12px; border-top: 1px solid #EAE0CD; }
+    .opt-list { display: grid; grid-template-columns: 1fr; gap: 8px; }
+    .opt-btn {
+      display: flex; align-items: flex-start; gap: 10px; width: 100%; text-align: left;
+      padding: 11px 14px; border-radius: 11px; border: 1.5px solid var(--line);
+      background: #FFFDF8; color: var(--ink); font-size: 14.5px; font-weight: 700;
+      line-height: 1.4; cursor: pointer; transition: all .14s;
+    }
+    .opt-btn:hover { border-color: var(--orange); background: #FFF6E8; }
+    .opt-btn.picked {
+      border-color: var(--orange); background: #FFEAD0; color: #7C3007;
+      box-shadow: 0 0 0 2px rgba(217,98,28,0.22);
+    }
+    .opt-letter {
+      width: 24px; height: 24px; border-radius: 7px; flex-shrink: 0;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: #EFE6D4; color: #5B4A38; font-size: 12.5px; font-weight: 900;
+    }
+    .opt-btn.picked .opt-letter { background: var(--orange); color: #FFF; }
+    .sort-slots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .sort-slot {
+      min-height: 68px; border: 2px dashed #D3C3A8; border-radius: 11px;
+      padding: 8px 10px; background: #FFFDF8; font-size: 13px; color: #766655;
+      display: flex; flex-direction: column; justify-content: center; gap: 4px;
+    }
+    .sort-slot.filled { border-style: solid; border-color: var(--orange); background: #FFF3E0; color: #5C2809; font-weight: 800; }
+    .sort-slot.drag-over { border-color: var(--green); background: #E9F7F1; }
+    .sort-pool { display: grid; grid-template-columns: 1fr; gap: 7px; }
+    .sort-card {
+      padding: 9px 13px; border-radius: 10px; border: 1.5px solid var(--blue);
+      background: #F4F8FC; color: #1E3D5E; font-size: 13.5px; font-weight: 800;
+      cursor: pointer; text-align: left;
+    }
+    .sort-card:hover { background: #E8F1FA; }
+    .sort-card:disabled { opacity: .42; cursor: not-allowed; }
+    .q-foot {
+      margin-top: auto; padding-top: 8px; border-top: 1px solid #EFE5D3;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    /* Review View */
+    .review-wrap {
+      flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 10px; overflow: hidden;
+    }
+    .review-hero {
+      background: var(--card); border: 2px solid var(--line); border-radius: 15px;
+      padding: 14px 18px; display: flex; align-items: center; justify-content: space-between;
+      gap: 14px; flex-wrap: wrap;
+    }
+    .review-hero.passed { border-color: #2B8A67; background: linear-gradient(95deg, #EDF9F3, #FFFDF8); }
+    .review-hero.failed { border-color: #D9621C; background: linear-gradient(95deg, #FFF3E4, #FFFDF8); }
+    .score-big { font-size: 32px; font-weight: 900; color: var(--orange); line-height: 1; }
+    .review-hero.passed .score-big { color: var(--green); }
+    .review-list {
+      flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px;
+    }
+    .rev-item {
+      background: var(--card); border: 1.5px solid var(--line); border-left: 5px solid var(--green);
+      border-radius: 12px; padding: 11px 14px; display: flex; flex-direction: column; gap: 5px;
+    }
+    .rev-item.wrong { border-left-color: var(--red); background: #FFFBF9; }
+    .rev-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .rev-tag { padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+    .rev-tag.ok { background: #E3F6EE; color: #19684C; }
+    .rev-tag.bad { background: #FDECEB; color: #A62B22; }
+    .lock-card {
+      margin: auto; max-width: 520px; background: var(--card); border: 2px solid var(--line);
+      border-radius: 16px; padding: 24px; text-align: center; display: flex; flex-direction: column; gap: 12px;
+    }
+    @media (max-width: 1080px) {
+      .exam-grid { grid-template-columns: 186px minmax(0, 1fr); gap: 10px; }
+      .q-prompt { font-size: 16px; }
+      .opt-btn { padding: 9px 12px; font-size: 13.5px; }
+      .q-card { padding: 13px 15px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sr-only" aria-live="polite" id="srAnnouncer"></div>
+
+  <header class="hud">
+    <div class="hud-left">
+      <div class="brand">
+        <span class="brand-badge">10</span>
+        <span>分层考核 · 驿站结案检测</span>
+      </div>
+      <div class="nav-pills">
+        <button type="button" class="nav-pill active" id="tabBase">基础层（全体必做）</button>
+        <button type="button" class="nav-pill locked" id="tabChallenge">挑战层（只加分）</button>
+      </div>
+    </div>
+    <div class="hud-right">
+      <span class="hud-chip" id="whoChip">读取中…</span>
+      <span class="hud-chip star" id="baseBestChip">基础最高：未考</span>
+      <button type="button" class="btn ghost" id="backHubBtn" style="padding:6px 12px;font-size:12.5px">← 返回驿站大厅</button>
+    </div>
+  </header>
+
+  <main class="exam-shell" id="examMain">
+    <div class="lock-card" id="loadingCard">
+      <div style="font-size:32px">📋</div>
+      <h2 style="margin:0;font-size:19px">正在为你生成专属试卷…</h2>
+      <p style="margin:0;color:var(--muted);font-size:13.5px">选项顺序已按同学独立打乱，请认真审题作答。</p>
+    </div>
+  </main>
+
+  <div class="fx-overlay" id="fxOverlay" role="dialog" aria-modal="true" aria-labelledby="fxTitle">
+    <div class="fx-card">
+      <div class="fx-icon" id="fxIcon">🎉</div>
+      <h2 id="fxTitle" style="margin:0 0 8px;font-size:22px;color:#B84A24">达标成功！</h2>
+      <p id="fxDesc" style="margin:0 0 16px;color:#475569;font-size:14px;line-height:1.6"></p>
+      <button type="button" class="btn primary focus-ring" id="fxContinueBtn" style="min-width:170px">查看复盘与解锁奖励 →</button>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+    var STORAGE_KEY = 'g5l10_v2_student';
+    var qs = new URLSearchParams(location.search);
+    var sid = qs.get('sid') || '';
+    var tier = (qs.get('tier') === 'challenge') ? 'challenge' : 'base';
+
+    if (!sid) {
+      try {
+        var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        if (saved && saved.studentId) sid = saved.studentId;
+      } catch (e) {}
+    }
+
+    var state = {
+      sid: sid,
+      tier: tier,
+      paper: null,
+      profile: null,
+      idx: 0,
+      answers: {},
+      undoSort: [],
+      reviewResult: null,
+      onlyWrong: false
+    };
+
+    function $(id) { return document.getElementById(id); }
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+    function api(url, opts) {
+      var headers = Object.assign({ 'Content-Type': 'application/json' }, (opts && opts.headers) || {});
+      if (window.__G5L10_EXTRA_HEADERS__) Object.assign(headers, window.__G5L10_EXTRA_HEADERS__);
+      return fetch(url, Object.assign({}, opts || {}, { headers: headers })).then(function (r) {
+        return r.json().then(function (j) { return { status: r.status, data: j }; });
+      });
+    }
+    function notifyView(extra) {
+      var q = state.paper && state.paper.items ? state.paper.items[state.idx] : null;
+      var detail = Object.assign({
+        view: 'EXAM',
+        studentId: state.sid,
+        tier: state.tier,
+        qid: q ? q.id : '',
+        qIndex: state.idx + 1,
+        total: state.paper ? state.paper.count : 0,
+        inReview: !!state.reviewResult
+      }, extra || {});
+      try { window.dispatchEvent(new CustomEvent('g5l10:view', { detail: detail })); } catch (e) {}
+    }
+    function playTone(ok) {
+      try {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        var ctx = new Ctx();
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = ok ? 'triangle' : 'sawtooth';
+        osc.frequency.setValueAtTime(ok ? 523 : 220, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(ok ? 784 : 155, ctx.currentTime + 0.16);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.24);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.25);
+      } catch (e) {}
+    }
+    function fireConfetti() {
+      var colors = ['#D9621C', '#F28C28', '#345982', '#1F7A5A', '#F5B82E'];
+      for (var i = 0; i < 16; i++) {
+        var p = document.createElement('div');
+        p.className = 'confetti-piece';
+        p.style.left = (8 + Math.random() * 84) + '%';
+        p.style.background = colors[i % colors.length];
+        p.style.animationDelay = (Math.random() * 0.28) + 's';
+        document.body.appendChild(p);
+        (function (node) { setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 1850); })(p);
+      }
+    }
+    function preserveUrl(path, extraParams) {
+      var out = new URLSearchParams(location.search);
+      if (state.sid && !out.get('sid') && state.profile && state.profile.isTest) out.set('sid', state.sid);
+      if (extraParams) {
+        Object.keys(extraParams).forEach(function (k) {
+          if (extraParams[k] == null) out.delete(k);
+          else out.set(k, extraParams[k]);
+        });
+      }
+      var s = out.toString();
+      return path + (s ? ('?' + s) : '');
+    }
+
+    $('backHubBtn').onclick = function () {
+      location.href = preserveUrl('/static/student.html', { jump: 'HUB' });
+    };
+
+    function syncTopHud() {
+      var p = state.profile;
+      if (!p) return;
+      $('whoChip').textContent = p.classId + ' 班 · ' + p.name;
+      $('baseBestChip').textContent = p.bestBaseScore != null
+        ? ('基础最高：' + p.bestBaseScore + '%' + (p.basePassed ? '（已达标）' : ''))
+        : '基础最高：未考';
+      var baseBtn = $('tabBase');
+      var chBtn = $('tabChallenge');
+      baseBtn.textContent = '基础层（' + (state.paper ? state.paper.baseCount : 16) + '题必做）';
+      chBtn.textContent = '挑战层（' + (state.paper ? state.paper.challengeCount : 4) + '题只加分）';
+      baseBtn.classList.toggle('active', state.tier === 'base');
+      chBtn.classList.toggle('active', state.tier === 'challenge');
+      var chUnlocked = !!(p.isTest || p.firstBaseScore != null);
+      chBtn.classList.toggle('locked', !chUnlocked);
+      if (p.basePassed) baseBtn.classList.add('done');
+    }
+
+    $('tabBase').onclick = function () {
+      if (state.tier === 'base' && !state.reviewResult) return;
+      loadPaper('base');
+    };
+    $('tabChallenge').onclick = function () {
+      var p = state.profile;
+      if (p && !p.isTest && p.firstBaseScore == null) {
+        alert('请先完成基础层考核，再解锁挑战层加分题！');
+        return;
+      }
+      loadPaper('challenge');
+    };
+
+    function showBlocked(title, msg, goBack) {
+      $('examMain').innerHTML = '<div class="lock-card">'
+        + '<div style="font-size:36px">🔒</div>'
+        + '<h2 style="margin:0;font-size:20px;color:#B84A24">' + esc(title) + '</h2>'
+        + '<p style="margin:0;color:#475569;font-size:14px;line-height:1.6">' + esc(msg) + '</p>'
+        + '<button type="button" class="btn primary focus-ring" id="goBackBtn">' + esc(goBack || '返回驿站大厅') + '</button>'
+        + '</div>';
+      $('goBackBtn').onclick = function () {
+        location.href = preserveUrl('/static/student.html', { jump: 'HUB' });
+      };
+    }
+
+    function loadPaper(targetTier) {
+      if (!state.sid) {
+        showBlocked('请先登录同学账号', '还没有选择班级和姓名，请先回驿站大厅点选你的名字。', '前往登录');
+        return;
+      }
+      state.tier = targetTier;
+      state.idx = 0;
+      state.answers = {};
+      state.undoSort = [];
+      state.reviewResult = null;
+      state.onlyWrong = false;
+      api('/api/exam/paper?sid=' + encodeURIComponent(state.sid) + '&tier=' + encodeURIComponent(targetTier)).then(function (res) {
+        if (res.status !== 200) {
+          showBlocked('暂时无法进入考核', (res.data && res.data.message) || '请先完成三章探究站后再来考核！', '返回驿站大厅');
+          return;
+        }
+        state.paper = res.data;
+        state.profile = res.data.profile;
+        syncTopHud();
+        renderExam();
+      });
+    }
+
+    function isAnswered(q) {
+      var v = state.answers[q.id];
+      if (q.type === 'order_sort') return Array.isArray(v) && v.length === (q.slots || []).length;
+      return typeof v === 'string' && v.length > 0;
+    }
+
+    function renderVisual(q) {
+      if (q.stateAxis) {
+        var ax = q.stateAxis;
+        var svg = '';
+        if (ax.guesses && ax.guesses.length) {
+          // C04: 1-200 with 180, 190, 195 pins
+          var maxV = Number(ax.high || 200);
+          svg = '<svg viewBox="0 0 640 86" role="img" aria-label="1到200猜数记录数轴">'
+            + '<rect x="30" y="42" width="580" height="16" rx="8" fill="#F29B38" />'
+            + '<text x="30" y="75" font-size="12" font-weight="800" fill="#5C4E3E">1</text>'
+            + '<text x="320" y="75" font-size="12" font-weight="800" text-anchor="middle" fill="#8A6E4E">100</text>'
+            + '<text x="610" y="75" font-size="12" font-weight="800" text-anchor="end" fill="#5C4E3E">' + maxV + '</text>';
+          ax.guesses.forEach(function (g, idx) {
+            var x = 30 + (g / maxV) * 580;
+            svg += '<line x1="' + x + '" y1="24" x2="' + x + '" y2="58" stroke="#B83227" stroke-width="2.5"/>'
+              + '<circle cx="' + x + '" cy="22" r="5" fill="#B83227"/>'
+              + '<text x="' + x + '" y="' + (idx % 2 === 0 ? 13 : 36) + '" font-size="11" font-weight="800" text-anchor="middle" fill="#B83227">' + g + '大了</text>';
+          });
+          svg += '</svg>';
+        } else if (ax.low != null && ax.high != null) {
+          var lo = Number(ax.low), hi = Number(ax.high);
+          var fullMax = hi > 100 ? hi : 100;
+          var xLo = 30 + ((lo - 1) / fullMax) * 580;
+          var xHi = 30 + (hi / fullMax) * 580;
+          var extra = '';
+          if (ax.lastGuess != null) {
+            var xg = 30 + (Number(ax.lastGuess) / fullMax) * 580;
+            extra = '<line x1="' + xg + '" y1="18" x2="' + xg + '" y2="62" stroke="#1E293B" stroke-width="3" stroke-dasharray="4 3"/>'
+              + '<rect x="' + (xg - 56) + '" y="4" width="112" height="22" rx="11" fill="#FFF3E0" stroke="#D9621C" stroke-width="1.5"/>'
+              + '<text x="' + xg + '" y="19" font-size="12" font-weight="900" text-anchor="middle" fill="#B5490F">猜 ' + ax.lastGuess + ' → ' + esc(ax.hint || '') + '</text>';
+          }
+          svg = '<svg viewBox="0 0 640 84" role="img" aria-label="蓝橙范围数轴">'
+            + '<rect x="30" y="38" width="580" height="18" rx="9" fill="#345982"/>'
+            + '<rect x="' + xLo + '" y="38" width="' + Math.max(12, xHi - xLo) + '" height="18" rx="7" fill="#EA7B26"/>'
+            + '<text x="30" y="73" font-size="12" font-weight="800" fill="#5C4E3E">1</text>'
+            + (lo > 1 ? ('<text x="' + xLo + '" y="73" font-size="12" font-weight="900" text-anchor="middle" fill="#B5490F">' + lo + '</text>') : '')
+            + (hi < fullMax ? ('<text x="' + xHi + '" y="73" font-size="12" font-weight="900" text-anchor="middle" fill="#B5490F">' + hi + '</text>') : '')
+            + '<text x="610" y="73" font-size="12" font-weight="800" text-anchor="end" fill="#5C4E3E">' + fullMax + '</text>'
+            + '<text x="' + ((xLo + xHi) / 2) + '" y="51" font-size="11.5" font-weight="900" text-anchor="middle" fill="#FFF">当前橙段 ' + lo + '–' + hi + '</text>'
+            + extra + '</svg>';
+        } else {
+          // B06 legend diagram
+          svg = '<svg viewBox="0 0 640 88" role="img" aria-label="折半蓝橙色带图">'
+            + '<text x="16" y="21" font-size="12" font-weight="800" fill="#52657A">起初</text>'
+            + '<rect x="64" y="10" width="540" height="14" rx="7" fill="#EA7B26"/>'
+            + '<text x="16" y="47" font-size="12" font-weight="800" fill="#52657A">折半1</text>'
+            + '<rect x="64" y="36" width="270" height="14" rx="7" fill="#345982"/>'
+            + '<rect x="334" y="36" width="270" height="14" rx="7" fill="#EA7B26"/>'
+            + '<text x="16" y="73" font-size="12" font-weight="800" fill="#52657A">折半2</text>'
+            + '<rect x="64" y="62" width="270" height="14" rx="7" fill="#345982"/>'
+            + '<rect x="334" y="62" width="135" height="14" rx="7" fill="#EA7B26"/>'
+            + '<rect x="469" y="62" width="135" height="14" rx="7" fill="#345982"/>'
+            + '</svg>';
+        }
+        var note = ax.note ? ('<div style="font-size:12px;color:#52657A;margin-top:4px;font-weight:700">' + esc(ax.note) + '</div>') : '';
+        return '<div class="q-visual">' + svg + note + '</div>';
+      }
+
+      if (q.timeline) {
+        var tl = q.timeline;
+        function parseH(s) { var p = String(s || '8:00').split(':'); return Number(p[0]) + Number(p[1] || 0) / 60; }
+        var stH = parseH(tl.start || '8:00');
+        var enH = parseH(tl.end || '20:00');
+        var x1 = 30 + ((stH - 8) / 12) * 580;
+        var x2 = 30 + ((enH - 8) / 12) * 580;
+        var ptr = '';
+        if (tl.pointer) {
+          var xp = 30 + ((parseH(tl.pointer) - 8) / 12) * 580;
+          ptr = '<line x1="' + xp + '" y1="18" x2="' + xp + '" y2="62" stroke="#1E293B" stroke-width="3"/>'
+            + '<rect x="' + (xp - 76) + '" y="3" width="152" height="23" rx="11" fill="#E6F5EE" stroke="#1F7A5A" stroke-width="1.5"/>'
+            + '<text x="' + xp + '" y="19" font-size="12" font-weight="900" text-anchor="middle" fill="#19684C">' + esc(tl.pointer) + '：' + esc(tl.hint || '') + '</text>';
+        }
+        var tsvg = '<svg viewBox="0 0 640 84" role="img" aria-label="监控时间轴">'
+          + '<rect x="30" y="38" width="580" height="18" rx="9" fill="#345982"/>'
+          + '<rect x="' + x1 + '" y="38" width="' + Math.max(16, x2 - x1) + '" height="18" rx="7" fill="#EA7B26"/>'
+          + '<text x="30" y="73" font-size="12" font-weight="800" fill="#5C4E3E">08:00</text>'
+          + '<text x="320" y="73" font-size="12" font-weight="800" text-anchor="middle" fill="#5C4E3E">14:00</text>'
+          + '<text x="610" y="73" font-size="12" font-weight="800" text-anchor="end" fill="#5C4E3E">20:00</text>'
+          + '<text x="' + ((x1 + x2) / 2) + '" y="51" font-size="11.5" font-weight="900" text-anchor="middle" fill="#FFF">待查时段 ' + esc(tl.start) + '–' + esc(tl.end) + '</text>'
+          + ptr + '</svg>';
+        var tnote = tl.note ? ('<div style="font-size:12px;color:#52657A;margin-top:4px;font-weight:700">' + esc(tl.note) + '</div>') : '';
+        return '<div class="q-visual">' + tsvg + tnote + '</div>';
+      }
+
+      if (q.table) {
+        var tb = q.table;
+        var html = '<div class="q-visual">'
+          + (tb.caption ? ('<div style="font-size:12.5px;font-weight:800;color:#52657A;margin-bottom:6px">' + esc(tb.caption) + '</div>') : '')
+          + '<table class="q-table"><thead><tr>'
+          + (tb.headers || []).map(function (h) { return '<th>' + esc(h) + '</th>'; }).join('')
+          + '</tr></thead><tbody>'
+          + (tb.rows || []).map(function (row) {
+              return '<tr>' + row.map(function (c) { return '<td>' + esc(c) + '</td>'; }).join('') + '</tr>';
+            }).join('')
+          + '</tbody></table></div>';
+        return html;
+      }
+      return '';
+    }
+
+    function renderExam() {
+      var paper = state.paper;
+      var items = paper.items;
+      var q = items[state.idx];
+      var answeredCount = items.filter(isAnswered).length;
+      var allDone = answeredCount === items.length;
+      var letters = ['A', 'B', 'C', 'D', 'E'];
+
+      var dotsHtml = items.map(function (it, i) {
+        var cls = 'q-dot' + (i === state.idx ? ' cur' : (isAnswered(it) ? ' done' : ''));
+        return '<button type="button" class="' + cls + '" data-qi="' + i + '" aria-label="第' + (i + 1) + '题">' + (i + 1) + '</button>';
+      }).join('');
+
+      var bodyHtml = '';
+      if (q.type === 'order_sort') {
+        var curOrder = Array.isArray(state.answers[q.id]) ? state.answers[q.id] : [];
+        var cardMap = {};
+        (q.cards || []).forEach(function (c) { cardMap[c.id] = c.text; });
+        var slotsHtml = (q.slots || ['第1步', '第2步', '第3步']).map(function (sl, si) {
+          var cid = curOrder[si];
+          return '<div class="sort-slot' + (cid ? ' filled' : '') + '" data-slot="' + si + '">'
+            + '<span style="font-size:11.5px;opacity:.75">' + esc(sl) + '</span>'
+            + '<span>' + (cid ? esc(cardMap[cid] || cid) : '点击或拖入卡片') + '</span></div>';
+        }).join('');
+        var poolHtml = (q.cards || []).map(function (c) {
+          var used = curOrder.indexOf(c.id) >= 0;
+          return '<button type="button" class="sort-card" draggable="' + (!used ? 'true' : 'false') + '" data-cid="' + esc(c.id) + '" ' + (used ? 'disabled' : '') + '>'
+            + esc(c.text) + '</button>';
+        }).join('');
+        bodyHtml = '<div class="sort-slots" id="sortSlots">' + slotsHtml + '</div>'
+          + '<div class="sort-pool" id="sortPool">' + poolHtml + '</div>'
+          + '<div style="display:flex;gap:8px">'
+          + '<button type="button" class="btn ghost" id="sortUndoBtn" ' + (curOrder.length ? '' : 'disabled') + '>⌫ 撤回上一步</button>'
+          + '<button type="button" class="btn ghost" id="sortClearBtn" ' + (curOrder.length ? '' : 'disabled') + '>清空重排</button>'
+          + '</div>';
+      } else {
+        var picked = state.answers[q.id] || '';
+        bodyHtml = '<div class="opt-list" id="optList">'
+          + (q.options || []).map(function (opt, oi) {
+              var on = picked === opt;
+              return '<button type="button" class="opt-btn' + (on ? ' picked' : '') + '" data-oi="' + oi + '">'
+                + '<span class="opt-letter">' + (letters[oi] || (oi + 1)) + '</span>'
+                + '<span>' + esc(opt) + '</span></button>';
+            }).join('')
+          + '</div>';
+      }
+
+      var tierLabel = state.tier === 'base'
+        ? ('基础必做 · 达标线 ≥ ' + paper.passMin + '/' + paper.count + '（' + paper.passPercent + '%）')
+        : '挑战加分 · 只加分不覆盖基础分';
+
+      $('examMain').innerHTML = '<div class="exam-grid">'
+        + '<aside class="nav-panel">'
+        + '  <div style="font-size:13.5px;font-weight:900;color:var(--ink)">题号导航</div>'
+        + '  <div style="font-size:12px;color:var(--muted)">已作答 <b>' + answeredCount + ' / ' + items.length + '</b> 题（提交前不显示对错）</div>'
+        + '  <div class="q-dots" id="qDots">' + dotsHtml + '</div>'
+        + '  <div style="margin-top:auto;display:flex;flex-direction:column;gap:8px">'
+        + '    <div id="submitHint" class="fb-banner" style="display:none"></div>'
+        + '    <button type="button" class="btn ' + (allDone ? 'green focus-ring' : 'primary') + '" id="submitExamBtn" style="width:100%">'
+        +        (allDone ? '✓ 交卷并查看成绩复盘' : ('交卷（还差 ' + (items.length - answeredCount) + ' 题）'))
+        + '    </button>'
+        + '  </div>'
+        + '</aside>'
+        + '<section class="q-card">'
+        + '  <div class="q-meta">'
+        + '    <span class="q-badge' + (state.tier === 'challenge' ? ' challenge' : '') + '">第 ' + (state.idx + 1) + ' / ' + items.length + ' 题 · ' + esc(tierLabel) + '</span>'
+        + '    <span style="font-size:12px;color:var(--muted)">' + esc(q.guides || '点选一项作答') + '</span>'
+        + '  </div>'
+        + '  <h1 class="q-prompt">' + esc(q.prompt) + '</h1>'
+        +    renderVisual(q)
+        +    bodyHtml
+        + '  <div class="q-foot">'
+        + '    <button type="button" class="btn ghost" id="prevQBtn" ' + (state.idx === 0 ? 'disabled' : '') + '>← 上一题</button>'
+        + '    <span style="font-size:12.5px;color:var(--muted)">' + (isAnswered(q) ? '✓ 本题已答' : '尚未作答') + '</span>'
+        + (state.idx < items.length - 1
+            ? '<button type="button" class="btn primary' + (isAnswered(q) ? ' focus-ring' : '') + '" id="nextQBtn">下一题 →</button>'
+            : '<button type="button" class="btn green' + (allDone ? ' focus-ring' : '') + '" id="nextQBtn">提交本层考核 ✓</button>')
+        + '  </div>'
+        + '</section>'
+        + '</div>';
+
+      // Bind navigator
+      Array.prototype.forEach.call($('qDots').querySelectorAll('button'), function (b) {
+        b.onclick = function () {
+          state.idx = Number(this.getAttribute('data-qi'));
+          renderExam();
+        };
+      });
+
+      if (q.type === 'order_sort') {
+        function pushCard(cid) {
+          var arr = Array.isArray(state.answers[q.id]) ? state.answers[q.id].slice() : [];
+          if (arr.indexOf(cid) >= 0 || arr.length >= (q.slots || []).length) return;
+          arr.push(cid);
+          state.answers[q.id] = arr;
+          playTone(true);
+          renderExam();
+        }
+        Array.prototype.forEach.call($('sortPool').querySelectorAll('.sort-card'), function (btn) {
+          btn.onclick = function () { pushCard(this.getAttribute('data-cid')); };
+          btn.ondragstart = function (e) { e.dataTransfer.setData('text/plain', this.getAttribute('data-cid')); };
+        });
+        Array.prototype.forEach.call($('sortSlots').querySelectorAll('.sort-slot'), function (sl) {
+          sl.ondragover = function (e) { e.preventDefault(); this.classList.add('drag-over'); };
+          sl.ondragleave = function () { this.classList.remove('drag-over'); };
+          sl.ondrop = function (e) {
+            e.preventDefault();
+            this.classList.remove('drag-over');
+            var cid = e.dataTransfer.getData('text/plain');
+            if (cid) pushCard(cid);
+          };
+        });
+        $('sortUndoBtn').onclick = function () {
+          var arr = Array.isArray(state.answers[q.id]) ? state.answers[q.id].slice() : [];
+          arr.pop();
+          state.answers[q.id] = arr;
+          renderExam();
+        };
+        $('sortClearBtn').onclick = function () {
+          state.answers[q.id] = [];
+          renderExam();
+        };
+      } else {
+        Array.prototype.forEach.call($('optList').querySelectorAll('.opt-btn'), function (btn) {
+          btn.onclick = function () {
+            var oi = Number(this.getAttribute('data-oi'));
+            state.answers[q.id] = q.options[oi];
+            playTone(true);
+            renderExam();
+          };
+        });
+      }
+
+      $('prevQBtn').onclick = function () { if (state.idx > 0) { state.idx--; renderExam(); } };
+      $('nextQBtn').onclick = function () {
+        if (state.idx < items.length - 1) { state.idx++; renderExam(); }
+        else submitExam();
+      };
+      $('submitExamBtn').onclick = submitExam;
+
+      notifyView();
+    }
+
+    function submitExam() {
+      var items = state.paper.items;
+      var missing = [];
+      for (var i = 0; i < items.length; i++) {
+        if (!isAnswered(items[i])) missing.push(i);
+      }
+      if (missing.length > 0) {
+        var nums = missing.map(function (i) { return '第' + (i + 1) + '题'; }).join('、');
+        state.idx = missing[0];
+        renderExam();
+        var sh = $('submitHint');
+        if (sh) {
+          sh.style.display = 'block';
+          sh.className = 'fb-banner err';
+          sh.textContent = '还有未作答题目（' + nums + '），已跳到第一道未答题！';
+        }
+        playTone(false);
+        return;
+      }
+
+      api('/api/exam/submit', {
+        method: 'POST',
+        body: JSON.stringify({ studentId: state.sid, tier: state.tier, answers: state.answers })
+      }).then(function (res) {
+        if (res.status !== 200 || !res.data.ok) {
+          alert((res.data && res.data.message) || '提交失败，请重试');
+          return;
+        }
+        state.reviewResult = res.data;
+        state.profile = res.data.profile;
+        syncTopHud();
+        renderReview();
+        if (state.tier === 'base' && res.data.passed) {
+          fireConfetti();
+          playTone(true);
+          $('fxIcon').textContent = '🏆';
+          $('fxTitle').textContent = '基础层达标！' + res.data.correct + ' / ' + res.data.total + '（' + res.data.score + '%）';
+          $('fxDesc').textContent = '你已扎实掌握二分查找的核心思路！考后奖励《迷雾校园 10×10 声呐寻箱》与挑战层加分题都已解锁！';
+          $('fxContinueBtn').onclick = function () { $('fxOverlay').classList.remove('show'); };
+          $('fxOverlay').classList.add('show');
+        } else if (state.tier === 'challenge') {
+          fireConfetti();
+          playTone(true);
+        } else {
+          playTone(false);
+        }
+      });
+    }
+
+    function renderReview() {
+      var r = state.reviewResult;
+      var p = state.profile;
+      var isBase = r.tier === 'base';
+      var passed = isBase ? !!r.passed : true;
+      var heroCls = 'review-hero ' + (passed ? 'passed' : 'failed');
+      var wrongCnt = r.review.filter(function (x) { return !x.correct; }).length;
+      var list = state.onlyWrong ? r.review.filter(function (x) { return !x.correct; }) : r.review;
+
+      var actions = '';
+      if (isBase) {
+        if (r.passed) {
+          actions = '<button type="button" class="btn green focus-ring" id="revRewardBtn">🎯 开启 10×10 声呐寻箱 →</button>'
+            + '<button type="button" class="btn primary" id="revChallengeBtn">⚡ 挑战加分 4 题</button>'
+            + '<button type="button" class="btn ghost" id="revRetryBtn">再考一次刷高分</button>';
+        } else {
+          actions = '<button type="button" class="btn primary focus-ring" id="revRetryBtn">🔁 立刻重新作答</button>'
+            + '<button type="button" class="btn ghost" id="revHubBtn">先回驿站复习</button>'
+            + '<span class="hud-chip" style="background:#FDECEB;color:#A62B22">🔒 需基础层 ≥' + r.passMin + '/' + r.total + ' 才解锁奖励游戏</span>';
+        }
+      } else {
+        actions = (p.rewardUnlocked || p.isTest ? '<button type="button" class="btn green focus-ring" id="revRewardBtn">🎯 前往 10×10 声呐寻箱 →</button>' : '')
+          + '<button type="button" class="btn primary" id="revRetryBtn">再刷一次挑战层</button>'
+          + '<button type="button" class="btn ghost" id="revHubBtn">返回驿站大厅</button>';
+      }
+
+      var subtitle = isBase
+        ? (r.passed
+            ? ('恭喜达标！（达标线 ≥ ' + r.passMin + '/' + r.total + '）你的历史最高基础分：' + p.bestBaseScore + '%，奖励小游戏已开启！')
+            : ('本次答对 ' + r.correct + ' 题，还差 ' + Math.max(0, r.passMin - r.correct) + ' 题达标（达标线 ' + r.passMin + '/' + r.total + '）。看看下方通俗解析再重答一次！'))
+        : ('挑战层为加分题，不会覆盖你的基础层最高分（基础最高保持 ' + (p.bestBaseScore != null ? (p.bestBaseScore + '%') : '未考') + '）！');
+
+      var itemsHtml = list.length ? list.map(function (it, idx) {
+        var origNum = r.review.indexOf(it) + 1;
+        return '<article class="rev-item' + (it.correct ? '' : ' wrong') + '">'
+          + '<div class="rev-head">'
+          + '  <strong>第 ' + origNum + ' 题：' + esc(it.prompt) + '</strong>'
+          + '  <span class="rev-tag ' + (it.correct ? 'ok' : 'bad') + '">' + (it.correct ? '✓ 答对了' : '✗ 待订正') + '</span>'
+          + '</div>'
+          + '<div style="font-size:13px;display:flex;gap:14px;flex-wrap:wrap">'
+          + '  <span>你的作答：<b style="color:' + (it.correct ? '#1F7A5A' : '#B83227') + '">' + esc(it.yourAnswer) + '</b></span>'
+          + (!it.correct ? ('<span>参考答案：<b style="color:#1F7A5A">' + esc(it.reference) + '</b></span>') : '')
+          + '</div>'
+          + '<div style="font-size:13px;color:#475569;line-height:1.5;background:#FAF5EB;padding:7px 10px;border-radius:8px">'
+          + '  <b>通俗解析：</b>' + esc(it.explain)
+          + (!it.correct && it.returnStation
+              ? (' <a href="' + esc(preserveUrl('/static/student.html', { jump: it.returnStation.station })) + '" style="margin-left:8px;color:#D9621C;font-weight:800;text-decoration:underline">' + esc(it.returnStation.label) + ' →</a>')
+              : '')
+          + '</div>'
+          + '</article>';
+      }).join('') : '<div class="fb-banner ok">太棒了，这一层全部答对，没有错题！</div>';
+
+      $('examMain').innerHTML = '<div class="review-wrap">'
+        + '<section class="' + heroCls + '">'
+        + '  <div style="display:flex;align-items:center;gap:16px">'
+        + '    <div class="score-big">' + r.correct + ' / ' + r.total + '<span style="font-size:16px;margin-left:6px">(' + r.score + '%)</span></div>'
+        + '    <div>'
+        + '      <div style="font-size:16px;font-weight:900;color:var(--ink)">' + (isBase ? (r.passed ? '🎉 基础层考核达标！' : '💪 基础层暂未达标，再冲一次！') : '⚡ 挑战层成绩复盘') + '</div>'
+        + '      <div style="font-size:13px;color:#475569;margin-top:3px">' + esc(subtitle) + '</div>'
+        + '    </div>'
+        + '  </div>'
+        + '  <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">' + actions + '</div>'
+        + '</section>'
+        + '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px">'
+        + '  <strong style="font-size:14.5px;color:var(--ink)">逐题成绩复盘（共 ' + r.total + ' 题，错 ' + wrongCnt + ' 题）</strong>'
+        + '  <div style="display:flex;gap:6px">'
+        + '    <button type="button" class="btn ' + (!state.onlyWrong ? 'primary' : 'ghost') + '" id="filterAllBtn" style="padding:5px 11px;font-size:12.5px">看全部</button>'
+        + '    <button type="button" class="btn ' + (state.onlyWrong ? 'primary' : 'ghost') + '" id="filterWrongBtn" style="padding:5px 11px;font-size:12.5px">只看错题 (' + wrongCnt + ')</button>'
+        + '  </div>'
+        + '</div>'
+        + '<div class="review-list">' + itemsHtml + '</div>'
+        + '</div>';
+
+      if ($('revRewardBtn')) $('revRewardBtn').onclick = function () { location.href = preserveUrl('/static/reward.html', { jump: null }); };
+      if ($('revChallengeBtn')) $('revChallengeBtn').onclick = function () { loadPaper('challenge'); };
+      if ($('revRetryBtn')) $('revRetryBtn').onclick = function () { loadPaper(r.tier); };
+      if ($('revHubBtn')) $('revHubBtn').onclick = function () { location.href = preserveUrl('/static/student.html', { jump: 'HUB' }); };
+      $('filterAllBtn').onclick = function () { state.onlyWrong = false; renderReview(); };
+      $('filterWrongBtn').onclick = function () { state.onlyWrong = true; renderReview(); };
+
+      notifyView({ inReview: true, passed: r.passed, score: r.score });
+    }
+
+    loadPaper(state.tier);
+  })();
+  </script>
+</body>
+</html>

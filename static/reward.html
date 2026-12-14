@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>考后奖励 · 迷雾校园 10×10 声呐寻箱</title>
+  <link rel="stylesheet" href="/static/css/station.css" />
+  <style>
+    .rew-shell {
+      position: fixed; top: 52px; left: 0; right: 0; bottom: 0;
+      padding: 12px 16px; display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(310px, 0.85fr);
+      gap: 14px; overflow: hidden; background: var(--bg);
+    }
+    .radar-panel {
+      background: var(--card); border: 1.5px solid var(--line); border-radius: 16px;
+      padding: 12px 14px; display: flex; flex-direction: column; gap: 8px;
+      min-height: 0; overflow: hidden;
+    }
+    .tier-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+    .tier-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tier-btn {
+      padding: 5px 11px; border-radius: 999px; border: 1.5px solid var(--line);
+      background: #FFFDF8; color: var(--ink); font-size: 12.5px; font-weight: 800; cursor: pointer;
+    }
+    .tier-btn.on { background: var(--orange); border-color: var(--orange); color: #FFF; }
+    .board-stage {
+      flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
+      background: #23384F; border-radius: 13px; padding: 10px; position: relative; overflow: hidden;
+    }
+    .sonar-grid {
+      display: grid; gap: 3px; width: 100%; max-width: 520px; max-height: 100%;
+      aspect-ratio: 1 / 1;
+    }
+    .s-cell {
+      border: 1px solid rgba(255,255,255,0.22); border-radius: 5px;
+      background: linear-gradient(180deg, #F5A345, #E07424); color: #FFF;
+      font-size: 11px; font-weight: 900; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      padding: 0; transition: background .25s, opacity .25s, transform .12s;
+      user-select: none;
+    }
+    .s-cell:hover:not(.off):not(.won) { transform: scale(1.06); box-shadow: 0 0 0 2px #FFF; z-index: 2; }
+    .s-cell.off {
+      background: #2E4B6B; border-color: rgba(160,196,232,0.18);
+      color: #8CA9C7; opacity: 0.62; cursor: default;
+    }
+    .s-cell.pinged {
+      background: #1C6B9E; border-color: #9ED5FA; color: #FFF; opacity: 1;
+      font-size: 14px;
+    }
+    .s-cell.hit {
+      background: linear-gradient(135deg, #21966B, #167250);
+      border: 2px solid #FFE27A; color: #FFF; font-size: 18px;
+      box-shadow: 0 0 14px rgba(255,226,122,0.8); opacity: 1;
+    }
+    .s-cell.missed-reveal {
+      background: #B83227; border: 2px solid #FFE27A; color: #FFF; font-size: 15px; opacity: 1;
+    }
+    .s-cell.dense { font-size: 9px; border-radius: 3px; }
+    .side-panel {
+      background: var(--card); border: 1.5px solid var(--line); border-radius: 16px;
+      padding: 14px; display: flex; flex-direction: column; gap: 10px;
+      min-height: 0; overflow-y: auto;
+    }
+    .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .stat-box {
+      background: #FAF5EB; border: 1px solid #E5DAC4; border-radius: 10px;
+      padding: 8px; text-align: center;
+    }
+    .stat-num { font-size: 20px; font-weight: 900; color: var(--orange); line-height: 1.1; }
+    .stat-lbl { font-size: 11px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+    .ping-log { display: flex; flex-direction: column; gap: 5px; max-height: 150px; overflow-y: auto; }
+    .ping-row {
+      padding: 6px 9px; border-radius: 8px; background: #FAF5EB;
+      font-size: 12.5px; display: flex; justify-content: space-between; align-items: center;
+    }
+    .lock-wrap {
+      grid-column: 1 / -1; margin: auto; max-width: 500px; background: var(--card);
+      border: 2px solid var(--line); border-radius: 16px; padding: 24px; text-align: center;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    @media (max-width: 1080px) {
+      .rew-shell { grid-template-columns: minmax(0, 1.15fr) minmax(270px, 0.85fr); gap: 10px; padding: 10px; }
+      .sonar-grid { max-width: 440px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="hud">
+    <div class="hud-left">
+      <div class="brand">
+        <span class="brand-badge">🎯</span>
+        <span>考后奖励 · 迷雾校园声呐寻箱</span>
+      </div>
+      <span class="hud-chip" style="background:#E6F5EE;color:#19684C">二维折半拓展 · 探宝星与测评成绩独立</span>
+    </div>
+    <div class="hud-right">
+      <span class="hud-chip" id="whoChip">读取中…</span>
+      <span class="hud-chip star" id="rewStarChip">探宝星：0 ★</span>
+      <button type="button" class="btn ghost" id="backHubBtn" style="padding:6px 12px;font-size:12.5px">← 返回驿站大厅</button>
+    </div>
+  </header>
+
+  <main class="rew-shell" id="rewMain">
+    <div class="lock-wrap">
+      <div style="font-size:34px">📡</div>
+      <h2 style="margin:0;font-size:19px">正在启动迷雾校园声呐雷达…</h2>
+    </div>
+  </main>
+
+  <script>
+  (function () {
+    'use strict';
+    var STORAGE_KEY = 'g5l10_v2_student';
+    var qs = new URLSearchParams(location.search);
+    var sid = qs.get('sid') || '';
+    if (!sid) {
+      try {
+        var saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+        if (saved && saved.studentId) sid = saved.studentId;
+      } catch (e) {}
+    }
+
+    var state = {
+      sid: sid,
+      profile: null,
+      game: null,
+      wrapQ: null,
+      wrapDone: false,
+      lastMsg: '点击亮橙色操场的正中央投放第 1 发声呐，看回波一次性熄灭大片无效网格！',
+      lastMsgTone: ''
+    };
+
+    var ARROWS = {
+      '上方': '↑', '下方': '↓', '左方': '←', '右方': '→',
+      '上左方': '↖', '上右方': '↗', '下左方': '↙', '下右方': '↘', '命中': '📦'
+    };
+
+    function $(id) { return document.getElementById(id); }
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+    function api(url, opts) {
+      var headers = Object.assign({ 'Content-Type': 'application/json' }, (opts && opts.headers) || {});
+      if (window.__G5L10_EXTRA_HEADERS__) Object.assign(headers, window.__G5L10_EXTRA_HEADERS__);
+      return fetch(url, Object.assign({}, opts || {}, { headers: headers })).then(function (r) {
+        return r.json().then(function (j) { return { status: r.status, data: j }; });
+      });
+    }
+    function preserveUrl(path, extra) {
+      var out = new URLSearchParams(location.search);
+      if (extra) Object.keys(extra).forEach(function (k) {
+        if (extra[k] == null) out.delete(k); else out.set(k, extra[k]);
+      });
+      var s = out.toString();
+      return path + (s ? ('?' + s) : '');
+    }
+    function playTone(ok) {
+      try {
+        var Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        var ctx = new Ctx();
+        var osc = ctx.createOscillator();
+        var gain = ctx.createGain();
+        osc.type = ok ? 'sine' : 'sawtooth';
+        osc.frequency.setValueAtTime(ok ? 620 : 210, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(ok ? 940 : 140, ctx.currentTime + 0.16);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.24);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.25);
+      } catch (e) {}
+    }
+    function fireConfetti() {
+      var colors = ['#D9621C', '#F28C28', '#345982', '#1F7A5A', '#F5B82E'];
+      for (var i = 0; i < 16; i++) {
+        var p = document.createElement('div');
+        p.className = 'confetti-piece';
+        p.style.left = (8 + Math.random() * 84) + '%';
+        p.style.background = colors[i % colors.length];
+        p.style.animationDelay = (Math.random() * 0.28) + 's';
+        document.body.appendChild(p);
+        (function (node) { setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 1850); })(p);
+      }
+    }
+    function notifyView() {
+      try {
+        window.dispatchEvent(new CustomEvent('g5l10:view', {
+          detail: { view: 'REWARD', studentId: state.sid, game: state.game }
+        }));
+      } catch (e) {}
+    }
+
+    $('backHubBtn').onclick = function () {
+      location.href = preserveUrl('/static/student.html', { jump: 'HUB' });
+    };
+
+    function showLocked(msg) {
+      $('rewMain').innerHTML = '<div class="lock-wrap">'
+        + '<div style="font-size:40px">🔒</div>'
+        + '<h2 style="margin:0;color:#B84A24">奖励小游戏暂未解锁</h2>'
+        + '<p style="margin:0;color:#475569;font-size:14px;line-height:1.6">' + esc(msg) + '</p>'
+        + '<div style="display:flex;gap:10px;justify-content:center">'
+        + '<button type="button" class="btn primary focus-ring" id="goExamBtn">前往分层考核 →</button>'
+        + '<button type="button" class="btn ghost" id="goHubBtn">回驿站大厅</button>'
+        + '</div></div>';
+      $('goExamBtn').onclick = function () { location.href = preserveUrl('/static/exam.html', { jump: null }); };
+      $('goHubBtn').onclick = function () { location.href = preserveUrl('/static/student.html', { jump: 'HUB' }); };
+    }
+
+    function syncHud() {
+      if (!state.profile) return;
+      $('whoChip').textContent = state.profile.classId + ' 班 · ' + state.profile.name;
+      $('rewStarChip').textContent = '探宝星：' + (state.profile.rewardStars || 0) + ' ★（已通关 ' + (state.profile.rewardRuns || 0) + ' 局）';
+    }
+
+    function startTier(tier) {
+      api('/api/reward/start', {
+        method: 'POST',
+        body: JSON.stringify({ studentId: state.sid, tier: tier })
+      }).then(function (r) {
+        if (r.status !== 200 || !r.data.ok) {
+          showLocked((r.data && r.data.message) || '基础层考核达到 80%（≥13/16）后解锁声呐寻箱！');
+          return;
+        }
+        state.profile = r.data.profile;
+        state.game = r.data.stations.REWARD;
+        state.wrapQ = r.data.stations.prompts.REWARD;
+        state.lastMsg = '新局开始！点击亮橙色操场的正中央投放声呐，按上下左右回波迅速排除大片网格！';
+        state.lastMsgTone = '';
+        syncHud();
+        renderBoard();
+      });
+    }
+
+    function renderBoard() {
+      var g = state.game;
+      if (!g) return;
+      var n = g.size;
+      var pingMap = {};
+      (g.pings || []).forEach(function (pg) { pingMap[pg.r + ',' + pg.c] = pg; });
+      var remain = (g.rHi - g.rLo + 1) * (g.cHi - g.cLo + 1);
+      var used = (g.pings || []).length;
+      var maxP = g.maxPings >= 50 ? '不限' : g.maxPings;
+
+      var cellsHtml = '';
+      for (var r = 0; r < n; r++) {
+        for (var c = 0; c < n; c++) {
+          var key = r + ',' + c;
+          var pg = pingMap[key];
+          var inBox = (r >= g.rLo && r <= g.rHi && c >= g.cLo && c <= g.cHi);
+          var cls = 's-cell' + (n > 10 ? ' dense' : '');
+          var txt = (n <= 10) ? ((r + 1) + ',' + (c + 1)) : '';
+          if (g.won && r === g.targetR && c === g.targetC) {
+            cls += ' hit';
+            txt = '📦';
+          } else if (g.outOfPings && r === g.targetR && c === g.targetC) {
+            cls += ' missed-reveal';
+            txt = '📦';
+          } else if (pg) {
+            cls += ' pinged';
+            txt = ARROWS[pg.dir] || '●';
+          } else if (!inBox || g.won || g.outOfPings) {
+            cls += ' off';
+          }
+          cellsHtml += '<button type="button" class="' + cls + '" data-r="' + r + '" data-c="' + c + '" aria-label="第' + (r + 1) + '行第' + (c + 1) + '列">' + txt + '</button>';
+        }
+      }
+
+      var logHtml = (g.pings || []).slice().reverse().map(function (pg, i) {
+        var stepNum = g.pings.length - i;
+        return '<div class="ping-row"><span>第 ' + stepNum + ' 发 · (' + (pg.r + 1) + '行, ' + (pg.c + 1) + '列)</span>'
+          + '<b style="color:' + (pg.dir === '命中' ? '#1F7A5A' : '#D9621C') + '">' + (ARROWS[pg.dir] || '') + ' ' + esc(pg.dir) + '</b></div>';
+      }).join('') || '<div class="fb-banner">还没有发射声呐。提示：先点亮橙色矩形的<b>正中间</b>，一发就能同时切掉上下和左右！</div>';
+
+      var wrapHtml = '';
+      if (g.won && state.wrapQ) {
+        if (state.wrapDone) {
+          wrapHtml = '<div class="fb-banner ok"><strong>二维二分法融会贯通！</strong><br>先点正中央，一次就能按上下+左右同时灭掉高达 3/4 的区域！快挑战更难的 16×16 吧！</div>';
+        } else {
+          wrapHtml = '<div style="background:#FFF8EC;border:1.5px solid #EAC293;border-radius:12px;padding:10px">'
+            + '<div style="font-size:13px;font-weight:900;color:#B84A24;margin-bottom:6px">🎓 探宝结课一问：' + esc(state.wrapQ.prompt) + '</div>'
+            + '<div class="choice-list" id="rewWrapChoices">'
+            + state.wrapQ.options.map(function (o) {
+                return '<button type="button" class="choice-btn" data-wo="' + esc(o.id) + '">' + esc(o.text) + '</button>';
+              }).join('')
+            + '</div><div id="rewWrapMsg" style="margin-top:6px"></div></div>';
+        }
+      }
+
+      $('rewMain').innerHTML = ''
+        + '<section class="radar-panel">'
+        + '  <div class="tier-bar">'
+        + '    <div class="tier-pills" id="tierPills">'
+        + '      <button type="button" class="tier-btn' + (g.tier === 'tier1' ? ' on' : '') + '" data-t="tier1">暖身 · 10×10 不限步</button>'
+        + '      <button type="button" class="tier-btn' + (g.tier === 'tier2' ? ' on' : '') + '" data-t="tier2">精准 · 10×10 限 5 步</button>'
+        + '      <button type="button" class="tier-btn' + (g.tier === 'tier3' ? ' on' : '') + '" data-t="tier3">极速 · 16×16 限 6 步</button>'
+        + '    </div>'
+        + '    <button type="button" class="btn ghost" id="newRoundBtn" style="padding:5px 12px;font-size:12.5px">↻ 再来一局</button>'
+        + '  </div>'
+        + '  <div class="board-stage">'
+        + '    <div class="sonar-grid" id="sonarGrid" style="grid-template-columns:repeat(' + n + ',1fr)">' + cellsHtml + '</div>'
+        + '  </div>'
+        + '  <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:700">'
+        + '    <span>🟧 亮橙色 = 盲盒可能躲藏区域　🟦 深蓝色 = 声呐已排除区域</span>'
+        + '    <span>当前矩形：' + (g.rLo + 1) + '–' + (g.rHi + 1) + '行 × ' + (g.cLo + 1) + '–' + (g.cHi + 1) + '列</span>'
+        + '  </div>'
+        + '</section>'
+        + '<aside class="side-panel">'
+        + '  <div style="display:flex;gap:10px;align-items:center">'
+        + '    <img src="/static/assets/cam_caught.jpg" alt="找到小慢的抓拍" style="width:94px;height:56px;object-fit:cover;border-radius:10px;border:1.5px solid #D9621C;flex-shrink:0">'
+        + '    <div style="font-size:12.5px;line-height:1.45;color:var(--ink)"><b>小南：</b>抓到迷糊小慢后，它把盲盒落在操场迷雾里啦！用二维声呐折半找回它！</div>'
+        + '  </div>'
+        + '  <div class="stat-row">'
+        + '    <div class="stat-box"><div class="stat-num">' + remain + '</div><div class="stat-lbl">剩余待查格</div></div>'
+        + '    <div class="stat-box"><div class="stat-num">' + used + ' / ' + maxP + '</div><div class="stat-lbl">已投声呐</div></div>'
+        + '    <div class="stat-box"><div class="stat-num">' + Math.round(100 * (n * n - remain) / (n * n)) + '%</div><div class="stat-lbl">已排除面积</div></div>'
+        + '  </div>'
+        + '  <div class="fb-banner ' + state.lastMsgTone + '">' + esc(state.lastMsg) + '</div>'
+        +    wrapHtml
+        + '  <div style="font-size:13px;font-weight:900;color:var(--blue)">声呐回波记录</div>'
+        + '  <div class="ping-log">' + logHtml + '</div>'
+        + '</aside>';
+
+      Array.prototype.forEach.call($('tierPills').querySelectorAll('button'), function (b) {
+        b.onclick = function () { startTier(this.getAttribute('data-t')); };
+      });
+      $('newRoundBtn').onclick = function () { startTier(g.tier); };
+
+      Array.prototype.forEach.call($('sonarGrid').querySelectorAll('.s-cell'), function (btn) {
+        btn.onclick = function () {
+          if (g.won || g.outOfPings) return;
+          var r = Number(this.getAttribute('data-r'));
+          var c = Number(this.getAttribute('data-c'));
+          api('/api/reward/ping', {
+            method: 'POST',
+            body: JSON.stringify({ studentId: state.sid, r: r, c: c })
+          }).then(function (res) {
+            if (res.status !== 200 || !res.data.ok) return;
+            state.profile = res.data.profile;
+            state.game = res.data.stations.REWARD;
+            state.lastMsg = res.data.message;
+            state.lastMsgTone = res.data.won ? 'ok' : (res.data.outOfPings ? 'err' : 'warn');
+            syncHud();
+            if (res.data.won) { playTone(true); fireConfetti(); }
+            else if (res.data.outOfPings) { playTone(false); }
+            else { playTone(true); }
+            renderBoard();
+          });
+        };
+      });
+
+      if ($('rewWrapChoices')) {
+        Array.prototype.forEach.call($('rewWrapChoices').querySelectorAll('button'), function (b) {
+          b.onclick = function () {
+            var ch = this.getAttribute('data-wo');
+            api('/api/reward/wrap', { method: 'POST', body: JSON.stringify({ choice: ch }) }).then(function (res) {
+              if (res.data.ok) {
+                state.wrapDone = true;
+                playTone(true);
+                renderBoard();
+              } else {
+                playTone(false);
+                $('rewWrapMsg').innerHTML = '<div class="fb-banner err">' + esc(res.data.message) + '</div>';
+              }
+            });
+          };
+        });
+      }
+
+      notifyView();
+    }
+
+    if (!state.sid) {
+      showLocked('请先回驿站大厅点选你的班级和姓名。');
+      return;
+    }
+    api('/api/student/state?sid=' + encodeURIComponent(state.sid)).then(function (res) {
+      if (res.status !== 200 || !res.data.profile) {
+        showLocked('未读取到同学登录信息，请回大厅重新登录。');
+        return;
+      }
+      state.profile = res.data.profile;
+      state.wrapQ = res.data.stations.prompts.REWARD;
+      syncHud();
+      if (!state.profile.rewardUnlocked && !state.profile.isTest) {
+        showLocked('基础层考核达到 80%（≥13/16）后解锁《迷雾校园 10×10 声呐寻箱》！快去完成考核吧！');
+        return;
+      }
+      if (res.data.stations.REWARD) {
+        state.game = res.data.stations.REWARD;
+        renderBoard();
+      } else {
+        startTier('tier1');
+      }
+    });
+  })();
+  </script>
+</body>
+</html>

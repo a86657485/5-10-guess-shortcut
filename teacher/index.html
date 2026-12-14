@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>教师诊断大屏 · 五年级第 10 课《第 10 号智能驿站大追查》</title>
+  <style>
+    :root {
+      --bg: #F6F2E9;
+      --card: #FFFFFF;
+      --ink: #241F1A;
+      --muted: #596775;
+      --line: #E2D7C5;
+      --orange: #D9621C;
+      --blue: #2F557F;
+      --green: #1F7A5A;
+      --red: #B83227;
+      --amber: #C47A14;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", sans-serif;
+      font-size: 13.5px; line-height: 1.5;
+    }
+    button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible {
+      outline: 3px solid var(--orange); outline-offset: 2px;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: #FFFDF8; border-bottom: 1.5px solid var(--line);
+      padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .badge10 {
+      width: 30px; height: 30px; border-radius: 9px; background: var(--orange); color: #FFF;
+      font-weight: 900; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill {
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      background: #F1E9DA; color: #4A3E32;
+    }
+    .pill.ok { background: #E3F6EE; color: #19684C; }
+    .pill.warn { background: #FFF0DB; color: #9E4A0B; }
+    .btn {
+      padding: 7px 13px; border-radius: 9px; border: 1.5px solid var(--line);
+      background: #FFF; color: var(--ink); font-weight: 800; font-size: 12.5px;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .btn:hover { border-color: var(--orange); }
+    .btn.primary { background: var(--orange); border-color: var(--orange); color: #FFF; }
+    .btn.green { background: var(--green); border-color: var(--green); color: #FFF; }
+    .btn.red { background: var(--red); border-color: var(--red); color: #FFF; }
+    .btn.blue { background: var(--blue); border-color: var(--blue); color: #FFF; }
+    .wrap { max-width: 1380px; margin: 0 auto; padding: 14px 18px 28px; display: flex; flex-direction: column; gap: 12px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+    .kpi {
+      background: var(--card); border: 1.5px solid var(--line); border-radius: 13px;
+      padding: 11px 13px; display: flex; flex-direction: column; gap: 4px;
+    }
+    .kpi-lbl { font-size: 12px; color: var(--muted); font-weight: 800; }
+    .kpi-val { font-size: 24px; font-weight: 900; color: var(--ink); line-height: 1.1; }
+    .kpi-sub { font-size: 11.5px; color: var(--muted); }
+    .section-card {
+      background: var(--card); border: 1.5px solid var(--line); border-radius: 14px;
+      padding: 13px 15px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .sec-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .sec-title { margin: 0; font-size: 15px; font-weight: 900; color: var(--ink); }
+    .bn-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .bn-card {
+      text-align: left; border: 1.5px solid var(--line); border-radius: 12px;
+      background: #FFFDF9; padding: 11px 12px; cursor: pointer;
+      display: flex; flex-direction: column; gap: 6px; transition: all .15s;
+    }
+    .bn-card:hover { border-color: var(--orange); background: #FFF6EA; transform: translateY(-1px); }
+    .bn-card.has-hits { border-color: #E3A26A; background: #FFF9F0; }
+    .bn-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .bn-title { font-size: 13.5px; font-weight: 900; color: var(--ink); }
+    .bn-cnt {
+      padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 900; flex-shrink: 0;
+      background: #EFE7D8; color: #5A4B3C;
+    }
+    .bn-card.has-hits .bn-cnt { background: #FDECEB; color: #B83227; }
+    .bn-desc { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .bn-cta { font-size: 11.5px; font-weight: 800; color: var(--orange); margin-top: auto; }
+    .mid-grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 12px; }
+    .goal-row { display: grid; grid-template-columns: 170px minmax(0, 1fr) 68px; align-items: center; gap: 10px; }
+    .bar-track { height: 12px; border-radius: 999px; background: #EEE6D7; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #E88128, #D9621C); transition: width .3s; }
+    .bar-fill.green { background: linear-gradient(90deg, #2FA078, #1F7A5A); }
+    .bar-fill.blue { background: linear-gradient(90deg, #4B79A8, #2F557F); }
+    .filter-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .filter-bar select, .filter-bar input {
+      padding: 6px 10px; border-radius: 8px; border: 1.5px solid var(--line);
+      background: #FFFDF8; font-size: 12.5px; color: var(--ink);
+    }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table.stu-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    table.stu-table th {
+      background: #F4EDE0; color: #2D251E; text-align: left; padding: 0;
+      border-bottom: 2px solid #DFD3BF; white-space: nowrap;
+    }
+    table.stu-table th .sort-btn {
+      width: 100%; border: 0; background: transparent; color: inherit;
+      font: inherit; font-weight: 900; padding: 9px 10px; text-align: left;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+    }
+    table.stu-table th .sort-btn:hover { background: #EAE0CE; }
+    table.stu-table td {
+      padding: 8px 10px; border-bottom: 1px solid #ECE3D4; vertical-align: middle;
+    }
+    table.stu-table tr.main-row:hover td { background: #FFFBF4; }
+    .st-chip {
+      display: inline-block; padding: 2px 7px; border-radius: 6px; font-size: 11.5px; font-weight: 800;
+      margin-right: 3px; background: #EFE8DC; color: #6B5D4F;
+    }
+    .st-chip.ok { background: #E3F6EE; color: #19684C; }
+    .mis-chip {
+      display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 800;
+      background: #FDECEB; color: #A62B22; margin: 2px 3px 2px 0;
+      white-space: normal; word-break: break-word;
+    }
+    .detail-cell { background: #FAF6EE; padding: 12px 14px !important; }
+    .ev-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px;
+      max-width: 100%;
+    }
+    .ev-box {
+      background: #FFF; border: 1px solid #E3D8C5; border-radius: 9px; padding: 8px 10px;
+      min-width: 0; overflow-wrap: break-word;
+    }
+    /* Callout Modal (no un-polyfilled dialog.showModal) */
+    .modal-bg {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(28, 22, 16, 0.55); z-index: 50;
+      display: none; align-items: center; justify-content: center; padding: 18px;
+    }
+    .modal-bg.show { display: flex; }
+    .modal-box {
+      width: 100%; max-width: 680px; max-height: 84vh; overflow-y: auto;
+      background: #FFFDF9; border: 2px solid var(--orange); border-radius: 16px;
+      padding: 18px 20px; box-shadow: 0 18px 46px rgba(0,0,0,0.28);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .stu-callout {
+      padding: 9px 12px; border-radius: 10px; background: #FFF; border: 1px solid #E3D7C4;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    @media (max-width: 1100px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .bn-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .mid-grid { grid-template-columns: 1fr; }
+      .ev-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="badge10">10</span>
+      <div>
+        <div style="font-size:15.5px;font-weight:900">教师诊断大屏 · 第 10 号智能驿站大追查</div>
+        <div style="font-size:11.5px;color:var(--muted)" id="metaLine">载入课堂数据中…（隔离测试号 501-99 不计入统计）</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span class="pill" id="rosterPill">名单读取中</span>
+      <button type="button" class="btn green" id="examToggleBtn">考核已开启 · 点击关闭</button>
+      <a class="btn primary" href="/teacher/test.html">🧪 进入全流程测试模式</a>
+      <button type="button" class="btn" id="refreshBtn">↻ 刷新</button>
+      <label style="font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:4px">
+        <input type="checkbox" id="autoRefreshChk" checked /> 5秒自动刷新
+      </label>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- 5 KPI Cards (fixed denominator, excludes isolated test account) -->
+    <section class="kpi-grid" aria-label="课堂关键指标">
+      <article class="kpi">
+        <span class="kpi-lbl">已进入课堂 / 固定分母</span>
+        <span class="kpi-val" id="kpiEntered">0 / 0</span>
+        <span class="kpi-sub" id="kpiEnteredSub">按本课名单固定分母统计</span>
+      </article>
+      <article class="kpi">
+        <span class="kpi-lbl">过程证据掌握率</span>
+        <span class="kpi-val" id="kpiEvPct">尚无证据</span>
+        <span class="kpi-sub" id="kpiProvSub">独立 0 · 修订 0 · 撤支架 0</span>
+      </article>
+      <article class="kpi">
+        <span class="kpi-lbl">三站通关漏斗（S1 / S2 / S3）</span>
+        <span class="kpi-val" id="kpiFunnel">0 / 0 / 0</span>
+        <span class="kpi-sub" id="kpiUnlockedSub">已解锁考核：0 人</span>
+      </article>
+      <article class="kpi">
+        <span class="kpi-lbl">基础层考核达标</span>
+        <span class="kpi-val" id="kpiBasePass">0 / 0</span>
+        <span class="kpi-sub" id="kpiPassRule">达标线 ≥13/16（80%）</span>
+      </article>
+      <article class="kpi">
+        <span class="kpi-lbl">通关法宝总调用</span>
+        <span class="kpi-val" id="kpiHints">0 次</span>
+        <span class="kpi-sub">每生限 3 次 · 指路不代做</span>
+      </article>
+    </section>
+
+    <!-- 4 Actionable Inquiry Bottlenecks -->
+    <section class="section-card">
+      <div class="sec-head">
+        <h2 class="sec-title">🎯 探究卡点一键点名定位（点击卡片展开名单与课堂追问话术）</h2>
+        <span style="font-size:12px;color:var(--muted)">实时捕获储物墙偏边、无序误解、芯片接反与监控剪反学生</span>
+      </div>
+      <div class="bn-grid" id="bnGrid"></div>
+    </section>
+
+    <!-- Goal Mastery & Station Funnel -->
+    <section class="mid-grid">
+      <div class="section-card">
+        <div class="sec-head">
+          <h2 class="sec-title">📊 学习目标达成度（来自基础层最新作答）</h2>
+          <span style="font-size:12px;color:var(--muted)">无作答时标「尚无证据」</span>
+        </div>
+        <div id="goalBars" style="display:flex;flex-direction:column;gap:9px"></div>
+      </div>
+      <div class="section-card">
+        <div class="sec-head">
+          <h2 class="sec-title">🧭 三章探究通关率与过程证据分级</h2>
+          <span style="font-size:12px;color:var(--muted)">独立通过 vs 提示后修订</span>
+        </div>
+        <div id="funnelBars" style="display:flex;flex-direction:column;gap:9px"></div>
+        <div id="provLegend" style="font-size:12px;color:var(--muted);padding-top:4px;border-top:1px solid #EFE5D3"></div>
+      </div>
+    </section>
+
+    <!-- Filter & Accessible Sortable Student Table -->
+    <section class="section-card">
+      <div class="sec-head">
+        <h2 class="sec-title">📋 学生探究与测评明细表（点击列标题排序 · 点击「展开证据」查过程轨迹）</h2>
+        <span style="font-size:12px;color:var(--muted)" id="filterNote">显示全部已进入学生</span>
+      </div>
+      <div class="filter-bar">
+        <select id="fClass" aria-label="按班级筛选">
+          <option value="">全部班级</option>
+          <option value="501">501 班</option>
+          <option value="502">502 班</option>
+          <option value="503">503 班</option>
+          <option value="504">504 班</option>
+        </select>
+        <input type="search" id="fSearch" placeholder="搜索学生姓名或学号…" aria-label="搜索学生姓名或学号" />
+        <select id="fStatus" aria-label="按状态筛选">
+          <option value="">全部进度状态</option>
+          <option value="base_passed">基础层已达标</option>
+          <option value="base_retry">已交卷待重答</option>
+          <option value="all_stations">三站全部通关</option>
+          <option value="has_mis">有探究卡点/误解记录</option>
+        </select>
+        <button type="button" class="btn" id="clearFilterBtn">清空筛选</button>
+      </div>
+      <div class="table-wrap">
+        <table class="stu-table" id="stuTable">
+          <thead>
+            <tr>
+              <th scope="col" aria-sort="ascending"><button type="button" class="sort-btn" data-sort="classId">班级 <span class="arrow">▲</span></button></th>
+              <th scope="col" aria-sort="none"><button type="button" class="sort-btn" data-sort="name">姓名 <span class="arrow"></span></button></th>
+              <th scope="col" aria-sort="none"><button type="button" class="sort-btn" data-sort="stationCount">三站通关 <span class="arrow"></span></button></th>
+              <th scope="col" aria-sort="none"><button type="button" class="sort-btn" data-sort="evidenceCount">核心证据 <span class="arrow"></span></button></th>
+              <th scope="col" aria-sort="none"><button type="button" class="sort-btn" data-sort="hintUsed">法宝 <span class="arrow"></span></button></th>
+              <th scope="col" aria-sort="none"><button type="button" class="sort-btn" data-sort="bestBaseScore">基础最高分 <span class="arrow"></span></button></th>
+              <th scope="col" aria-sort="none"><button type="button" class="sort-btn" data-sort="bestChallengeScore">挑战加分 <span class="arrow"></span></button></th>
+              <th scope="col" style="padding:9px 10px;font-weight:900">探究卡点 / 高频误解</th>
+              <th scope="col" style="padding:9px 10px;font-weight:900">过程证据</th>
+            </tr>
+          </thead>
+          <tbody id="stuTbody">
+            <tr><td colspan="9" style="text-align:center;color:var(--muted);padding:18px">尚无学生进入，学生登录后此处将实时同步。</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottleneck Pinpoint Callout Modal -->
+  <div class="modal-bg" id="bnModal" role="dialog" aria-modal="true" aria-labelledby="bnModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="bnModalTitle" style="margin:0;font-size:17px;color:var(--orange)">卡点点名清单</h3>
+        <button type="button" class="btn" id="bnModalClose" aria-label="关闭窗口">✕ 关闭</button>
+      </div>
+      <div id="bnModalBody" style="display:flex;flex-direction:column;gap:9px"></div>
+    </div>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+    var zhCollator = new Intl.Collator('zh-CN', { numeric: true, sensitivity: 'base' });
+    var state = {
+      snap: null,
+      sortKey: 'classId',
+      sortDir: 'asc',
+      expanded: {}
+    };
+
+    var GOAL_NAMES = {
+      G1: 'G1 · 二分思想与三要素',
+      G2: 'G2 · 规模效率与三步算法',
+      K1: 'K1 · 折半中点定位与缩小',
+      D1: 'D1 · 时间轴与生活迁移'
+    };
+    var EV_LABELS = {
+      guess100_half_ok: 'S1 · 1–100 折半命中',
+      order_prereq_ok: 'S1 · 有序前提反例',
+      triad_ok: 'S1 · 猜数三要素',
+      half_observe_ok: 'S1 · 蓝橙色带辨识',
+      half_rule_ok: 'S1 · 每次减半规律',
+      scale_advantage_ok: 'S2 · 1亿规模效率对比',
+      algo3_ok: 'S2 · 三步芯片通电通过',
+      s3_triad_ok: 'S3 · 监控迁移三要素',
+      timeline_half_ok: 'S3 · 时间轴落剪结案'
+    };
+    var MODE_CN = {
+      independent: '首次独立',
+      revised: '提示后修订',
+      transfer_independent: '撤支架独立成功',
+      '': '进行中'
+    };
+
+    function $(id) { return document.getElementById(id); }
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function openBnModal(bn) {
+      $('bnModalTitle').textContent = '点名定位 · ' + bn.title + '（' + bn.students.length + ' 人）';
+      var listHtml = bn.students.length
+        ? bn.students.map(function (st) {
+            return '<div class="stu-callout">'
+              + '<div><strong>' + esc(st.classId) + ' 班 · ' + esc(st.name) + '</strong> '
+              + '<span class="pill">' + esc(st.station) + '</span>'
+              + '<div style="font-size:12px;color:#596775;margin-top:3px">触发记录：' + esc(st.detail || '已记录') + '</div></div>'
+              + '<span class="pill ' + (st.resolved ? 'ok' : 'warn') + '">' + (st.resolved ? '✓ 后续已突破' : '⚠ 当前待指导') + '</span>'
+              + '</div>';
+          }).join('')
+        : '<div style="padding:14px;background:#E6F5EE;color:#19684C;border-radius:10px;font-weight:800">目前还没有同学触发该卡点，表现很稳！</div>';
+      $('bnModalBody').innerHTML = ''
+        + '<div style="padding:10px 12px;border-radius:10px;background:#FFF4E3;border:1px solid #EAC293;font-size:13px">'
+        + '<strong>🗣 课堂一键追问话术：</strong><br>' + esc(bn.prompt) + '</div>'
+        + '<div style="font-size:12.5px;color:var(--muted)">卡点说明：' + esc(bn.desc) + '</div>'
+        + listHtml;
+      $('bnModal').classList.add('show');
+      $('bnModalClose').focus();
+    }
+    $('bnModalClose').onclick = function () { $('bnModal').classList.remove('show'); };
+    $('bnModal').onclick = function (e) { if (e.target === $('bnModal')) $('bnModal').classList.remove('show'); };
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') $('bnModal').classList.remove('show'); });
+
+    function fetchSnapshot() {
+      fetch('/api/teacher', { cache: 'no-store' }).then(function (r) {
+        if (r.status === 403) {
+          document.body.innerHTML = '<div style="padding:40px;text-align:center"><h2>403 仅限教师电脑访问</h2></div>';
+          return null;
+        }
+        return r.json();
+      }).then(function (snap) {
+        if (!snap) return;
+        state.snap = snap;
+        renderAll();
+      }).catch(function () {});
+    }
+
+    function renderAll() {
+      var s = state.snap;
+      if (!s) return;
+      $('metaLine').textContent = '轮次 ' + s.roundId + ' · 更新于 ' + s.serverTime + '（隔离测试号 501-99 不计入统计）';
+      $('rosterPill').textContent = (s.isTestRoster ? '试教虚构名单' : '正式班级名单') + ' · 分母 ' + s.denominator + ' 人';
+      $('rosterPill').className = 'pill ' + (s.isTestRoster ? 'warn' : 'ok');
+
+      var tog = $('examToggleBtn');
+      tog.textContent = s.examOpen ? '考核已开启 · 点击关闭' : '考核已关闭 · 点击开启';
+      tog.className = 'btn ' + (s.examOpen ? 'green' : 'red');
+
+      $('kpiEntered').textContent = s.entered + ' / ' + s.denominator;
+      $('kpiEnteredSub').textContent = '入场率 ' + (s.denominator ? Math.round(100 * s.entered / s.denominator) : 0) + '%（固定分母不随筛选改变）';
+      $('kpiEvPct').textContent = s.evidenceMasteryPct != null ? (s.evidenceMasteryPct + '%') : '尚无证据';
+      var pv = s.provenance || {};
+      $('kpiProvSub').textContent = '独立 ' + (pv.independent || 0) + ' · 修订 ' + (pv.revised || 0) + ' · 撤支架 ' + (pv.transfer_independent || 0);
+
+      var fn = s.funnel || [];
+      var fMap = {};
+      fn.forEach(function (x) { fMap[x.id] = x.count; });
+      $('kpiFunnel').textContent = (fMap.S1 || 0) + ' / ' + (fMap.S2 || 0) + ' / ' + (fMap.S3 || 0);
+      $('kpiUnlockedSub').textContent = '三站全通已开锁考核：' + s.examUnlockedCount + ' 人';
+      $('kpiBasePass').textContent = s.basePassedCount + ' / ' + s.examSubmittedCount;
+      $('kpiPassRule').textContent = '已交卷 ' + s.examSubmittedCount + ' 人 · 达标线 ≥' + s.passMin + '/' + s.baseCount;
+      $('kpiHints').textContent = (s.hintTotal || 0) + ' 次';
+
+      // Bottlenecks
+      var bnGrid = $('bnGrid');
+      bnGrid.innerHTML = (s.bottlenecks || []).map(function (bn, i) {
+        var cnt = (bn.students || []).length;
+        return '<button type="button" class="bn-card' + (cnt > 0 ? ' has-hits' : '') + '" data-bni="' + i + '">'
+          + '<div class="bn-top"><span class="bn-title">' + esc(bn.title) + '</span><span class="bn-cnt">' + cnt + ' 人</span></div>'
+          + '<div class="bn-desc">' + esc(bn.desc) + '</div>'
+          + '<div class="bn-cta">' + (cnt > 0 ? '点击点名定位学生 + 课堂追问 →' : '查看追问话术 →') + '</div>'
+          + '</button>';
+      }).join('');
+      Array.prototype.forEach.call(bnGrid.querySelectorAll('button'), function (btn) {
+        btn.onclick = function () { openBnModal(s.bottlenecks[Number(this.getAttribute('data-bni'))]); };
+      });
+
+      // Goals
+      var gm = s.goalMastery || {};
+      $('goalBars').innerHTML = ['G1', 'G2', 'K1', 'D1'].map(function (g) {
+        var val = gm[g];
+        var txt = val == null ? '尚无证据' : (val + '%');
+        var w = val == null ? 0 : val;
+        return '<div class="goal-row">'
+          + '<span style="font-weight:800;font-size:12.5px">' + esc(GOAL_NAMES[g]) + '</span>'
+          + '<div class="bar-track"><div class="bar-fill' + (w >= 80 ? ' green' : '') + '" style="width:' + w + '%"></div></div>'
+          + '<span style="text-align:right;font-weight:900;font-size:12.5px;color:' + (val == null ? '#7A8694' : '#241F1A') + '">' + txt + '</span>'
+          + '</div>';
+      }).join('');
+
+      // Station funnel
+      var stNames = { S1: '第一章 · 智能储物墙', S2: '第二章 · 总库飙车台', S3: '第三章 · 监控剪辑室' };
+      var denom = Math.max(1, s.denominator);
+      $('funnelBars').innerHTML = ['S1', 'S2', 'S3'].map(function (id) {
+        var c = fMap[id] || 0;
+        var pct = Math.round(100 * c / denom);
+        return '<div class="goal-row">'
+          + '<span style="font-weight:800;font-size:12.5px">' + stNames[id] + '</span>'
+          + '<div class="bar-track"><div class="bar-fill blue" style="width:' + pct + '%"></div></div>'
+          + '<span style="text-align:right;font-weight:900;font-size:12.5px">' + c + ' / ' + s.denominator + '</span>'
+          + '</div>';
+      }).join('');
+      $('provLegend').innerHTML = '过程证据来源统计：<b>首次独立通过 ' + (pv.independent || 0) + ' 项</b>　|　<b>提示后修订通过 ' + (pv.revised || 0) + ' 项</b>　|　<b>撤支架重测独立 ' + (pv.transfer_independent || 0) + ' 项</b>';
+
+      renderTable();
+    }
+
+    function compareStudents(a, b) {
+      var k = state.sortKey;
+      var dir = state.sortDir === 'asc' ? 1 : -1;
+      // Missing exam scores ALWAYS sort AFTER scored rows!
+      if (k === 'bestBaseScore' || k === 'bestChallengeScore') {
+        var va = a[k], vb = b[k];
+        if (va == null && vb == null) return zhCollator.compare(a.name, b.name);
+        if (va == null) return 1;
+        if (vb == null) return -1;
+        return (va - vb) * dir;
+      }
+      if (k === 'classId' || k === 'name') {
+        var r = zhCollator.compare(String(a[k] || ''), String(b[k] || ''));
+        return r !== 0 ? r * dir : zhCollator.compare(a.name, b.name);
+      }
+      return ((Number(a[k] || 0) - Number(b[k] || 0)) * dir) || zhCollator.compare(a.name, b.name);
+    }
+
+    function renderTable() {
+      var s = state.snap;
+      if (!s) return;
+      var cls = $('fClass').value;
+      var q = ($('fSearch').value || '').trim().toLowerCase();
+      var st = $('fStatus').value;
+
+      var rows = (s.students || []).filter(function (row) {
+        if (cls && row.classId !== cls) return false;
+        if (q && row.name.toLowerCase().indexOf(q) < 0 && row.studentId.toLowerCase().indexOf(q) < 0) return false;
+        if (st === 'base_passed' && !row.basePassed) return false;
+        if (st === 'base_retry' && !(row.firstBaseScore != null && !row.basePassed)) return false;
+        if (st === 'all_stations' && row.stationCount < 3) return false;
+        if (st === 'has_mis' && (!row.misconceptions || !row.misconceptions.length)) return false;
+        return true;
+      });
+      rows.sort(compareStudents);
+
+      $('filterNote').textContent = '当前筛选显示 ' + rows.length + ' 人 · 顶部汇总仍按全班固定分母 ' + s.denominator + ' 人统计';
+
+      // Update aria-sort indicators
+      Array.prototype.forEach.call($('stuTable').querySelectorAll('th[aria-sort]'), function (th) {
+        var btn = th.querySelector('.sort-btn');
+        var k = btn.getAttribute('data-sort');
+        var arrow = btn.querySelector('.arrow');
+        if (k === state.sortKey) {
+          th.setAttribute('aria-sort', state.sortDir === 'asc' ? 'ascending' : 'descending');
+          arrow.textContent = state.sortDir === 'asc' ? '▲' : '▼';
+        } else {
+          th.setAttribute('aria-sort', 'none');
+          arrow.textContent = '';
+        }
+      });
+
+      var tbody = $('stuTbody');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:18px">当前筛选条件下暂无学生记录。</td></tr>';
+        return;
+      }
+
+      var html = '';
+      rows.forEach(function (r) {
+        var stHtml = ['S1', 'S2', 'S3'].map(function (k) {
+          return '<span class="st-chip' + (r.stations[k] ? ' ok' : '') + '">' + k + (r.stations[k] ? '✓' : '·') + '</span>';
+        }).join('');
+        var baseTxt = r.bestBaseScore == null
+          ? '<span style="color:#7A8694">尚无证据</span>'
+          : ('<b style="color:' + (r.basePassed ? '#1F7A5A' : '#B83227') + '">' + r.bestBaseScore + '%</b>'
+             + (r.basePassed ? ' <span class="pill ok">达标</span>' : ' <span class="pill warn">待重答</span>'));
+        var chTxt = r.bestChallengeScore == null
+          ? '<span style="color:#7A8694">未挑战</span>'
+          : ('<b style="color:#2F557F">' + r.bestChallengeScore + '%</b>');
+        var misHtml = (r.misconceptions && r.misconceptions.length)
+          ? r.misconceptions.map(function (m) { return '<span class="mis-chip">' + esc(m) + '</span>'; }).join('')
+          : '<span style="color:#1F7A5A;font-size:12px">暂无卡点</span>';
+        var exp = !!state.expanded[r.studentId];
+
+        html += '<tr class="main-row">'
+          + '<td><b>' + esc(r.classId) + '</b></td>'
+          + '<td><strong>' + esc(r.name) + '</strong><div style="font-size:11px;color:var(--muted)">' + esc(r.studentId) + '</div></td>'
+          + '<td>' + stHtml + '</td>'
+          + '<td><b>' + r.evidenceCount + ' / ' + r.evidenceTotal + '</b></td>'
+          + '<td>' + r.hintUsed + ' / 3</td>'
+          + '<td>' + baseTxt + '</td>'
+          + '<td>' + chTxt + '</td>'
+          + '<td style="max-width:240px">' + misHtml + '</td>'
+          + '<td><button type="button" class="btn" data-exp="' + esc(r.studentId) + '" style="padding:4px 9px;font-size:12px">' + (exp ? '收起 ▲' : '展开证据 ▼') + '</button></td>'
+          + '</tr>';
+
+        if (exp) {
+          var evBoxes = (r.evidenceDetails || []).map(function (ev) {
+            return '<div class="ev-box">'
+              + '<div style="display:flex;justify-content:space-between;gap:6px;align-items:center">'
+              + '  <strong style="font-size:12px">' + esc(EV_LABELS[ev.key] || ev.key) + '</strong>'
+              + '  <span class="pill ' + (ev.passed ? 'ok' : '') + '">' + (ev.passed ? esc(MODE_CN[ev.mode] || '通过') : '未完成') + '</span>'
+              + '</div>'
+              + '<div style="font-size:11.5px;color:var(--muted);margin-top:4px">尝试 ' + ev.attempts + ' 次'
+              + (ev.hintUsed ? ' · 用过法宝' : '')
+              + (ev.lastDetail ? ('<br>记录：' + esc(ev.lastDetail)) : '') + '</div>'
+              + '</div>';
+          }).join('');
+          html += '<tr><td colspan="9" class="detail-cell">'
+            + '<div style="font-size:12.5px;font-weight:800;margin-bottom:8px;color:var(--blue)">'
+            + esc(r.classId) + ' 班 ' + esc(r.name) + ' · 过程证据明细（首考 ' + (r.firstBaseScore != null ? (r.firstBaseScore + '%') : '未考')
+            + ' · 探宝星 ' + r.rewardStars + ' ★）</div>'
+            + '<div class="ev-grid">' + evBoxes + '</div></td></tr>';
+        }
+      });
+      tbody.innerHTML = html;
+
+      Array.prototype.forEach.call(tbody.querySelectorAll('[data-exp]'), function (btn) {
+        btn.onclick = function () {
+          var sid = this.getAttribute('data-exp');
+          state.expanded[sid] = !state.expanded[sid];
+          renderTable();
+        };
+      });
+    }
+
+    Array.prototype.forEach.call($('stuTable').querySelectorAll('.sort-btn'), function (btn) {
+      btn.onclick = function () {
+        var k = this.getAttribute('data-sort');
+        if (state.sortKey === k) state.sortDir = (state.sortDir === 'asc') ? 'desc' : 'asc';
+        else { state.sortKey = k; state.sortDir = (k === 'classId' || k === 'name') ? 'asc' : 'desc'; }
+        renderTable();
+      };
+    });
+
+    $('fClass').onchange = renderTable;
+    $('fSearch').oninput = renderTable;
+    $('fStatus').onchange = renderTable;
+    $('clearFilterBtn').onclick = function () {
+      $('fClass').value = '';
+      $('fSearch').value = '';
+      $('fStatus').value = '';
+      renderTable();
+    };
+    $('refreshBtn').onclick = fetchSnapshot;
+    $('examToggleBtn').onclick = function () {
+      if (!state.snap) return;
+      var nextOpen = !state.snap.examOpen;
+      fetch('/api/exam_control', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ open: nextOpen })
+      }).then(fetchSnapshot);
+    };
+
+    fetchSnapshot();
+    setInterval(function () { if ($('autoRefreshChk').checked) fetchSnapshot(); }, 5000);
+  })();
+  </script>
+</body>
+</html>

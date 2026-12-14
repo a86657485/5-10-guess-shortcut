@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>课堂导入 · 猜数游戏有捷径</title>
+<style>
+:root{
+  --bg:#F6EFE2;--surface:#FFFDF7;--ink:#1E2B3A;--muted:#52657A;
+  --orange:#D9621C;--orange-bright:#F28C28;--blue:#345982;--blue-soft:#DCE6F1;
+  --green:#1F7A5A;--red:#C43D33;--border:#E2D5C0;--shadow:0 10px 28px rgba(30,43,58,0.12);
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+body{background:radial-gradient(circle at 15% 10%,rgba(242,140,40,0.16),transparent 42%),radial-gradient(circle at 85% 90%,rgba(52,89,130,0.14),transparent 46%),var(--bg)}
+button{font:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:3px solid var(--orange);outline-offset:3px}
+.hidden{display:none!important}
+.app{height:100%;display:flex;flex-direction:column;padding:12px 22px 14px;max-width:1240px;margin:0 auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;height:34px;flex-shrink:0}
+.brand{font-size:13px;font-weight:800;color:var(--blue);letter-spacing:.06em;display:flex;align-items:center;gap:8px}
+.dots{display:flex;gap:6px}
+.dot{width:26px;height:6px;border-radius:999px;background:#DDD0BC;transition:background .2s}
+.dot.on{background:var(--orange)}
+.screen{display:none;flex:1;min-height:0;flex-direction:column;align-items:center;justify-content:center;gap:10px}
+.screen.on{display:flex}
+h1,h2,h3,p{margin:0}
+.hook{font-size:32px;font-weight:900;text-align:center;line-height:1.22;color:var(--ink)}
+.em{color:var(--orange)}
+.sub{font-size:16px;color:var(--muted);text-align:center}
+.btn{min-height:44px;padding:0 22px;border-radius:999px;font-size:15.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;gap:6px;transition:transform .12s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--orange);color:#FFF;box-shadow:0 6px 16px rgba(217,98,28,0.28)}
+.btn.primary:hover{background:#C25314}
+.btn.ghost{background:var(--surface);color:var(--ink);border:1.5px solid var(--border)}
+.btn.ghost:hover{background:#FBF3E4}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.pulse{box-shadow:0 0 0 0 rgba(217,98,28,0.45);animation:pulseAnim 1.7s infinite}
+@keyframes pulseAnim{0%{box-shadow:0 0 0 0 rgba(217,98,28,0.45)}70%{box-shadow:0 0 0 12px rgba(217,98,28,0)}100%{box-shadow:0 0 0 0 rgba(217,98,28,0)}}
+
+/* Screen 1: Video / Story Stage */
+.video-stage{width:920px;max-width:96%;display:flex;flex-direction:column;gap:8px;align-items:center}
+.video-wrap{position:relative;width:100%;aspect-ratio:16/9;max-height:54vh;border-radius:20px;overflow:hidden;background:#1E2B3A;border:3px solid #FFF;box-shadow:var(--shadow)}
+.video-wrap video,.video-wrap .poster,.fallback,.fallback img{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover}
+.video-wrap video{z-index:1}
+.poster{z-index:0}
+.fallback{display:none;z-index:2;background:#243247}
+.video-wrap.fallback-on video{visibility:hidden}
+.video-wrap.fallback-on .fallback{display:block}
+.fallback img{opacity:0;transition:opacity .4s}
+.fallback img.on{opacity:1}
+.scene-tag{position:absolute;top:12px;left:12px;z-index:5;padding:5px 13px;border-radius:999px;background:rgba(30,43,58,0.88);color:#FFF;font-size:13.5px;font-weight:700}
+.subtitles{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:6;max-width:88%;padding:8px 16px;border-radius:12px;background:rgba(30,43,58,0.92);color:#FFFDF7;border:1.5px solid #F28C28;font-size:18px;font-weight:700;text-align:center;opacity:0;pointer-events:none}
+.subtitles.show{opacity:1}
+.controls{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap}
+.controls .btn{min-height:40px;padding:0 16px;font-size:14.5px}
+.progress{width:190px;accent-color:var(--orange)}
+.hint-line{font-size:14.5px;font-weight:700;color:var(--orange);min-height:20px}
+
+/* Screen 2: 15-second 7-battery mini locker challenge */
+.try-shell{width:1040px;max-width:98%;display:grid;grid-template-columns:1.25fr 0.85fr;gap:16px;align-items:stretch}
+.panel{background:var(--surface);border:1.5px solid var(--border);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow)}
+.bat-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.bat-cells{display:flex;gap:4px}
+.bat-cell{width:22px;height:14px;border-radius:4px;background:var(--orange-bright);border:1px solid #B5490F;transition:all .2s}
+.bat-cell.off{background:#DDE3EA;border-color:#B8C4D0}
+.mini-grid{display:grid;grid-template-columns:repeat(10,1fr);gap:4px}
+.mlock{height:30px;border-radius:6px;background:#FBE2C0;border:1px solid #E2A868;color:#7C380C;font-size:11.5px;font-weight:800;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:transform .1s,background .2s}
+.mlock:hover{transform:scale(1.06);background:#F7C98E}
+.mlock.blue{background:#C8D8E8;border-color:#7F9DBD;color:#4B6684;cursor:default}
+.mlock.hit{background:var(--green);border-color:#13543E;color:#FFF}
+.demo-box{display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.demo-card{background:#F7FAFD;border:1.5px solid #C8D7E8;border-radius:14px;padding:11px 13px}
+.demo-card h3{font-size:15px;color:var(--blue);margin-bottom:6px}
+.race-track{height:16px;border-radius:999px;background:#DCE6F1;overflow:hidden;position:relative;margin:6px 0}
+.race-fill{height:100%;transition:width .4s ease}
+.char-note{display:flex;align-items:center;gap:10px;background:#FFF7EB;border:1px solid #EBD4B7;border-radius:12px;padding:9px 11px}
+.char-note img{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:top;border:2px solid var(--orange);background:#FFF}
+
+/* Screen 3: Where we go today */
+.cards-3{width:1040px;max-width:98%;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.scard{background:var(--surface);border:2px solid var(--border);border-radius:18px;overflow:hidden;box-shadow:var(--shadow)}
+.scard img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}
+.scard-body{padding:12px 14px 14px}
+.scard-badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:800;background:#FDEBD3;color:var(--orange);margin-bottom:6px}
+.scard h3{font-size:19px;margin-bottom:4px;color:var(--ink)}
+.scard p{font-size:14px;color:var(--muted);line-height:1.45}
+
+/* Screen 4: Title reveal */
+.reveal-card{position:relative;width:960px;max-width:96%;height:480px;max-height:70vh;border-radius:24px;overflow:hidden;border:3px solid #FFF;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center}
+.reveal-card img.bg{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover}
+.reveal-shade{position:absolute;top:0;right:0;bottom:0;left:0;background:linear-gradient(180deg,rgba(30,43,58,0.34),rgba(30,43,58,0.68))}
+.reveal-inner{position:relative;z-index:2;text-align:center;color:#FFF;padding:24px}
+.reveal-kicker{font-size:18px;font-weight:700;color:#FFE2B5;margin-bottom:10px}
+.reveal-title{font-size:58px;font-weight:900;letter-spacing:.05em;text-shadow:0 4px 18px rgba(0,0,0,0.45);margin-bottom:12px}
+.reveal-sub{font-size:18px;color:#F6EFE2;margin-bottom:22px}
+
+/* Replay Modal (Frame-1 closable, Win7 Chrome 109 safe) */
+.modal{position:fixed;top:0;right:0;bottom:0;left:0;z-index:80;background:rgba(18,26,38,0.82);display:none;align-items:center;justify-content:center;padding:18px}
+.modal.show{display:flex}
+.modal-box{width:880px;max-width:96%;background:var(--surface);border-radius:20px;padding:14px;position:relative;box-shadow:0 20px 55px rgba(0,0,0,0.4)}
+.modal-close{position:absolute;top:12px;right:12px;z-index:10;min-height:38px;padding:0 15px;border-radius:999px;background:#1E2B3A;color:#FFF;font-size:14px;font-weight:800}
+.modal-media{position:relative;width:100%;aspect-ratio:16/9;max-height:66vh;background:#1E2B3A;border-radius:14px;overflow:hidden}
+.modal-media video,.modal-media img{position:absolute;top:0;right:0;bottom:0;left:0;width:100%;height:100%;object-fit:cover}
+.modal-media .rfb{display:none}
+.modal-media.fb-on video{display:none}
+.modal-media.fb-on .rfb{display:block}
+.modal-sub{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:8;background:rgba(30,43,58,0.92);color:#FFF;padding:6px 14px;border-radius:10px;font-weight:700;max-width:88%;text-align:center}
+
+@media (max-height:730px){
+  .app{padding:8px 18px 10px}
+  .hook{font-size:24px}
+  .sub{font-size:14px}
+  .panel{padding:10px 12px}
+  .mlock{height:23px;font-size:10.5px}
+  .btn{min-height:38px;padding:0 18px;font-size:14.5px}
+  .reveal-title{font-size:46px}
+  .video-wrap{max-height:50vh}
+}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}}
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="topbar">
+    <div class="brand">第 10 号智能驿站大追查 · 课堂导入</div>
+    <div class="dots" aria-label="导入进度">
+      <span class="dot on" id="dot0"></span>
+      <span class="dot" id="dot1"></span>
+      <span class="dot" id="dot2"></span>
+      <span class="dot" id="dot3"></span>
+    </div>
+  </header>
+
+  <!-- Screen 1: Story Hook Video (Manual Play Only) -->
+  <section class="screen on" id="scrVideo" data-screen="video">
+    <h1 class="hook">10 号柜里的盲盒不见了，<span class="em">12 小时监控要从头看吗？</span></h1>
+    <div class="video-stage">
+      <div class="video-wrap" id="videoWrap">
+        <img class="poster" src="/intro/art/poster_locker.jpg" alt="小区智能快递柜开场">
+        <video id="storyVideo" playsinline preload="metadata" poster="/intro/art/poster_locker.jpg"></video>
+        <div class="fallback" id="fallbackBox">
+          <img id="fb0" class="on" src="/intro/art/poster_locker.jpg" alt="驿站快递柜">
+          <img id="fb1" src="/intro/art/scene_empty_shelf.jpg" alt="10号柜空了">
+          <img id="fb2" src="/intro/art/scene_monitor_scrub.jpg" alt="从头慢慢翻监控">
+          <img id="fb3" src="/intro/art/scene_midpoint.jpg" alt="先看正中间那一刻">
+        </div>
+        <div class="scene-tag" id="sceneTag">阿星的紧急求助</div>
+        <div class="subtitles" id="subtitle" aria-live="polite"></div>
+      </div>
+      <div class="controls">
+        <button type="button" class="btn primary pulse" id="playBtn">播放短片</button>
+        <button type="button" class="btn ghost" id="muteBtn">开声</button>
+        <button type="button" class="btn ghost" id="replayBtn">重播</button>
+        <input type="range" class="progress" id="progress" min="0" max="100" value="0" aria-label="播放进度">
+        <button type="button" class="btn ghost" id="skipBtn">跳过进入挑战</button>
+      </div>
+      <div class="hint-line" id="playHint">点击「播放短片」查看发生了什么（随时可暂停或跳过）</div>
+    </div>
+  </section>
+
+  <!-- Screen 2: 15-Second 7-Battery Mini Locker Challenge -->
+  <section class="screen" id="scrTry" data-screen="try">
+    <h2 class="hook">电子锁只剩 <span class="em">7 格电</span>，你能猜中神秘单号藏在哪格吗？</h2>
+    <p class="sub">先凭直觉点 2～3 个柜号试试看！点完再看看「老办法」和「对折刀」的差别。</p>
+    <div class="try-shell">
+      <div class="panel">
+        <div class="bat-bar">
+          <strong style="font-size:14.5px;color:var(--blue)">1 ～ 100 号储物柜（点击任意格试猜）</strong>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="font-size:13px;font-weight:700;color:var(--orange)" id="batLabel">剩余 7 格电</span>
+            <div class="bat-cells" id="batCells"></div>
+          </div>
+        </div>
+        <div class="mini-grid" id="miniGrid"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:9px;gap:8px">
+          <span id="tryFeedback" style="font-size:13.5px;font-weight:700;color:var(--ink)">随便点一个柜号试试，看看一刀能排掉多少格！</span>
+          <button type="button" class="btn ghost" id="resetMiniBtn" style="min-height:34px;padding:0 12px;font-size:13px">撤回重试</button>
+        </div>
+      </div>
+
+      <div class="panel demo-box">
+        <div class="char-note">
+          <img src="/static/assets/bust_xiaonan.png" alt="小南">
+          <div style="font-size:13.5px;line-height:1.45">
+            <strong style="color:var(--orange);display:block">小南的发现</strong>
+            <span id="nanTip">胡乱点靠边的数字，一下烧掉电量，还剩大半面墙没排掉！</span>
+          </div>
+        </div>
+
+        <div class="demo-card">
+          <h3>⚡ 3 秒对比：逐格查 vs 切正中间</h3>
+          <div style="font-size:12.5px;color:var(--muted)">老办法（从 1 号挨个翻）：第 1 步仅排掉 1 格</div>
+          <div class="race-track"><div class="race-fill" id="barSlow" style="width:2%;background:#5F83AD"></div></div>
+          <div style="font-size:12.5px;color:var(--orange);font-weight:700;margin-top:6px">神秘“对折刀”（切正中 50）：第 1 步一闪灭掉 50 格！</div>
+          <div class="race-track"><div class="race-fill" id="barFast" style="width:2%;background:#D9621C"></div></div>
+          <button type="button" class="btn ghost" id="playCompareBtn" style="min-height:34px;width:100%;margin-top:8px;font-size:13.5px">▶ 点我看 3 秒动画对比</button>
+        </div>
+
+        <button type="button" class="btn primary hidden pulse" id="toPreviewBtn" style="width:100%">带着问题出发：看看今天去哪玩 →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Screen 3: Where we play today (ZERO G/K/D labels!) -->
+  <section class="screen" id="scrPreview" data-screen="preview">
+    <h2 class="hook">今天去<span class="em">哪三关</span>追回神秘盲盒？</h2>
+    <p class="sub">三关三种完全不同的玩法，一起帮阿星破案！</p>
+    <div class="cards-3">
+      <article class="scard">
+        <img src="/intro/art/preview_guess.jpg" alt="脉冲开锁找单号">
+        <div class="scard-body">
+          <span class="scard-badge">第一关 · 智能储物墙</span>
+          <h3>脉冲开锁找单号</h3>
+          <p>拖动激光游标切半 1–100 号柜墙，试试把编号打乱会发生什么？</p>
+        </div>
+      </article>
+      <article class="scard">
+        <img src="/intro/art/preview_scale.jpg" alt="百万总库极速飙车">
+        <div class="scard-body">
+          <span class="scard-badge">第二关 · 云端物流总库</span>
+          <h3>飙赢慢吞吞老机器</h3>
+          <p>把范围从 1 千拉到 1 亿，看老机器冒烟，亲手装芯片通电试跑！</p>
+        </div>
+      </article>
+      <article class="scard">
+        <img src="/intro/art/preview_timeline.jpg" alt="手剪12小时监控带">
+        <div class="scard-body">
+          <span class="scard-badge">第三关 · 夕阳监控室</span>
+          <h3>手剪 12 小时监控带</h3>
+          <p>看真实监控画面“箱子在不在”，亲手落剪刀揪出错拿包裹的人！</p>
+        </div>
+      </article>
+    </div>
+    <button type="button" class="btn primary pulse" id="toRevealBtn">揭晓本课课题 →</button>
+  </section>
+
+  <!-- Screen 4: Title Reveal -->
+  <section class="screen" id="scrReveal" data-screen="reveal">
+    <div class="reveal-card">
+      <img class="bg" src="/static/assets/bg_hub.jpg" alt="第10号智能驿站">
+      <div class="reveal-shade"></div>
+      <div class="reveal-inner">
+        <p class="reveal-kicker">带着刚才的疑问，走进第 10 号智能驿站</p>
+        <h1 class="reveal-title">猜数游戏有捷径</h1>
+        <p class="reveal-sub">为什么每次切正中间，就能又快又稳地锁定答案？</p>
+        <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
+          <button type="button" class="btn ghost" id="replayModalBtn">剧情回放</button>
+          <button type="button" class="btn primary pulse" id="enterAppBtn">立刻进入驿站破案 →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Frame-1 Closable Story Replay Modal -->
+<div class="modal" id="replayModal" role="dialog" aria-modal="true" aria-label="剧情回放">
+  <div class="modal-box">
+    <button type="button" class="modal-close" id="closeReplayBtn">× 关闭回放（Esc）</button>
+    <div class="modal-media" id="replayMedia">
+      <video id="replayVideo" playsinline controls preload="metadata" poster="/intro/art/poster_locker.jpg"></video>
+      <div class="rfb"><img id="replayStill" src="/intro/art/poster_locker.jpg" alt="剧情回放"></div>
+      <div class="modal-sub" id="replaySub"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var VIDEOS = ['/intro/第10课导入片_合成版_v1.mp4'];
+  var CUES = [
+    {s:0,e:8,t:'阿星：糟糕！科技节盲盒从 10 号柜不见了！',img:'fb0',tag:'阿星的紧急求助'},
+    {s:8,e:18,t:'货架已经空了，拿错包裹的人早走了。',img:'fb1',tag:'10 号柜空了'},
+    {s:18,e:32,t:'小南：监控足足 12 小时，要从早上 8 点一格格滑吗？',img:'fb2',tag:'从头翻会很慢'},
+    {s:32,e:52,t:'阿星：如果每次都先看“正中间”，会怎样？',img:'fb3',tag:'先看正中间'}
+  ];
+  var $ = function(id){ return document.getElementById(id); };
+  var video = $('storyVideo'), rVideo = $('replayVideo'), wrap = $('videoWrap');
+  var fallback = false, fbPlaying = false, fbTime = 0, fbTimer = null, rTimer = null, rTime = 0, muted = true;
+  var screens = ['video','try','preview','reveal'];
+
+  function show(name){
+    screens.forEach(function(sc, i){
+      var el = document.querySelector('[data-screen="'+sc+'"]');
+      if(el) el.classList.toggle('on', sc === name);
+      var d = $('dot'+i);
+      if(d) d.classList.toggle('on', i <= screens.indexOf(name));
+    });
+  }
+
+  function cueAt(t){
+    for(var i=0;i<CUES.length;i++){ if(t>=CUES[i].s && t<CUES[i].e) return CUES[i]; }
+    return CUES[CUES.length-1];
+  }
+  function syncCue(t){
+    var c = cueAt(t);
+    $('sceneTag').textContent = c.tag;
+    $('subtitle').textContent = c.t;
+    $('subtitle').classList.toggle('show', t > 0.2);
+    ['fb0','fb1','fb2','fb3'].forEach(function(id){ $(id).classList.toggle('on', id === c.img); });
+    $('progress').value = Math.min(100, Math.round(t / 52 * 100));
+  }
+  function stopAllVideo(){
+    try{ video.pause(); }catch(e){}
+    fbPlaying = false;
+    if(fbTimer){ clearInterval(fbTimer); fbTimer = null; }
+    $('playBtn').textContent = '播放短片';
+  }
+  function loadSrc(i){
+    if(i >= VIDEOS.length){ fallback = true; wrap.classList.add('fallback-on'); return; }
+    var settled = false;
+    var timer = setTimeout(function(){ if(!settled && video.readyState < 2){ settled = true; loadSrc(i+1); } }, 2800);
+    video.onloadeddata = function(){ if(settled) return; settled = true; clearTimeout(timer); video.muted = true; rVideo.muted = true; rVideo.src = VIDEOS[i]; };
+    video.onerror = function(){ if(settled) return; settled = true; clearTimeout(timer); loadSrc(i+1); };
+    video.src = VIDEOS[i];
+    video.load();
+  }
+  loadSrc(0);
+
+  $('playBtn').onclick = function(){
+    if(fallback){
+      if(fbPlaying){ stopAllVideo(); $('playHint').textContent = '已暂停，再点继续观看'; return; }
+      if(fbTime >= 52) fbTime = 0;
+      fbPlaying = true;
+      $('playBtn').textContent = '暂停';
+      $('playHint').textContent = '静态分幕播放中，随时可暂停或跳过';
+      fbTimer = setInterval(function(){
+        fbTime += 0.2;
+        if(fbTime >= 52){ stopAllVideo(); show('try'); return; }
+        syncCue(fbTime);
+      }, 200);
+      return;
+    }
+    if(!video.paused && !video.ended){ video.pause(); $('playBtn').textContent = '继续播放'; return; }
+    if(video.ended) video.currentTime = 0;
+    var p = video.play();
+    if(p && p.catch) p.catch(function(){ fallback = true; wrap.classList.add('fallback-on'); $('playBtn').click(); });
+    $('playBtn').textContent = '暂停';
+    $('playHint').textContent = '播放中，随时可暂停或跳过';
+  };
+  video.ontimeupdate = function(){ if(video.duration){ $('progress').value = Math.round(video.currentTime / video.duration * 100); syncCue(video.currentTime); } };
+  video.onended = function(){ stopAllVideo(); show('try'); };
+  $('muteBtn').onclick = function(){ muted = !muted; video.muted = muted; rVideo.muted = muted; this.textContent = muted ? '开声' : '静音'; };
+  $('replayBtn').onclick = function(){ stopAllVideo(); fbTime = 0; if(!fallback) video.currentTime = 0; $('playBtn').click(); };
+  $('progress').oninput = function(){
+    if(fallback){ fbTime = Number(this.value) / 100 * 52; syncCue(fbTime); }
+    else if(video.duration){ video.currentTime = Number(this.value) / 100 * video.duration; }
+  };
+  $('skipBtn').onclick = function(){ stopAllVideo(); show('try'); };
+
+  /* Screen 2: Mini 1-100 Locker 7-Battery Challenge */
+  var miniTarget = 67, miniLo = 1, miniHi = 100, miniBat = 7, miniTries = 0, miniWon = false;
+  function renderMini(){
+    var cells = '';
+    for(var b=0;b<7;b++){ cells += '<span class="bat-cell'+(b >= miniBat ? ' off' : '')+'"></span>'; }
+    $('batCells').innerHTML = cells;
+    $('batLabel').textContent = '剩余 ' + miniBat + ' 格电';
+    var html = '';
+    for(var n=1;n<=100;n++){
+      var cls = 'mlock';
+      if(miniWon && n === miniTarget) cls += ' hit';
+      else if(n < miniLo || n > miniHi) cls += ' blue';
+      html += '<button type="button" class="'+cls+'" data-n="'+n+'">'+n+'</button>';
+    }
+    $('miniGrid').innerHTML = html;
+    var btns = $('miniGrid').querySelectorAll('button');
+    for(var i=0;i<btns.length;i++){
+      btns[i].onclick = function(){
+        var val = Number(this.getAttribute('data-n'));
+        if(miniWon || miniBat <= 0 || val < miniLo || val > miniHi) return;
+        miniBat--; miniTries++;
+        var before = miniHi - miniLo + 1;
+        if(val === miniTarget){
+          miniWon = true; miniLo = miniTarget; miniHi = miniTarget;
+          $('tryFeedback').textContent = '哇！猜中 ' + miniTarget + ' 号！看看用了几格电？';
+        } else if(val < miniTarget){
+          var elim = val - miniLo + 1;
+          miniLo = val + 1;
+          $('tryFeedback').textContent = '猜 ' + val + ' → 小了！只排掉 ' + elim + ' 格，还剩 ' + (miniHi - miniLo + 1) + ' 格！';
+          $('nanTip').textContent = elim < before * 0.35 ? '瞧！猜太偏只灭掉很少格，如果先猜正中间能一口气灭掉一半呢！' : '哇，这刀切得很接近正中间，一下灭掉大片蓝格！';
+        } else {
+          var elim2 = miniHi - val + 1;
+          miniHi = val - 1;
+          $('tryFeedback').textContent = '猜 ' + val + ' → 大了！只排掉 ' + elim2 + ' 格，还剩 ' + (miniHi - miniLo + 1) + ' 格！';
+          $('nanTip').textContent = elim2 < before * 0.35 ? '瞧！猜太靠边只排掉一点点，电量掉得好快！' : '漂亮！这刀差不多砍掉了一半！';
+        }
+        renderMini();
+        if(miniTries >= 2 || miniWon || miniBat <= 0){
+          $('toPreviewBtn').classList.remove('hidden');
+        }
+      };
+    }
+  }
+  renderMini();
+  $('resetMiniBtn').onclick = function(){
+    miniLo = 1; miniHi = 100; miniBat = 7; miniTries = 0; miniWon = false;
+    $('tryFeedback').textContent = '已重置！再点一个柜号试试吧！';
+    renderMini();
+  };
+  $('playCompareBtn').onclick = function(){
+    $('barSlow').style.width = '2%';
+    $('barFast').style.width = '2%';
+    setTimeout(function(){
+      $('barSlow').style.width = '6%';
+      $('barFast').style.width = '52%';
+    }, 80);
+    setTimeout(function(){
+      $('barSlow').style.width = '10%';
+      $('barFast').style.width = '78%';
+    }, 900);
+    setTimeout(function(){
+      $('barSlow').style.width = '14%';
+      $('barFast').style.width = '98%';
+      $('toPreviewBtn').classList.remove('hidden');
+    }, 1800);
+  };
+  $('toPreviewBtn').onclick = function(){ show('preview'); };
+  $('toRevealBtn').onclick = function(){ show('reveal'); };
+
+  /* Frame-1 Closable Replay Modal */
+  function openReplay(){
+    $('replayModal').classList.add('show');
+    $('closeReplayBtn').focus();
+    if(fallback){
+      $('replayMedia').classList.add('fb-on');
+      rTime = 0;
+      rTimer = setInterval(function(){
+        rTime += 0.2;
+        if(rTime >= 52){ clearInterval(rTimer); rTimer = null; return; }
+        var c = cueAt(rTime);
+        var map = {fb0:'poster_locker.jpg',fb1:'scene_empty_shelf.jpg',fb2:'scene_monitor_scrub.jpg',fb3:'scene_midpoint.jpg'};
+        $('replayStill').src = '/intro/art/' + map[c.img];
+        $('replaySub').textContent = c.t;
+      }, 200);
+    } else {
+      $('replayMedia').classList.remove('fb-on');
+      try{ rVideo.currentTime = 0; rVideo.muted = muted; rVideo.play(); }catch(e){}
+    }
+  }
+  function closeReplay(){
+    if(rTimer){ clearInterval(rTimer); rTimer = null; }
+    try{ rVideo.pause(); }catch(e){}
+    $('replayModal').classList.remove('show');
+  }
+  $('replayModalBtn').onclick = openReplay;
+  $('closeReplayBtn').onclick = closeReplay;
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape' && $('replayModal').classList.contains('show')) closeReplay();
+  });
+
+  $('enterAppBtn').onclick = function(){
+    var sid = '';
+    try{
+      var st = JSON.parse(localStorage.getItem('g5l10_v2_student') || '{}');
+      sid = st.studentId || '';
+    }catch(e){}
+    if(sid){
+      fetch('/api/intro/complete', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({studentId:sid, choice:'mini_try_'+miniTries, tried:miniTries > 0})
+      }).catch(function(){});
+    }
+    var next = new URLSearchParams(location.search).get('next') || '/static/student.html';
+    location.href = next;
+  };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,54 @@
+{
+  "lessonId": "g5l10",
+  "title": "猜数游戏有捷径",
+  "theme": "第10号智能驿站大追查",
+  "engine": "lightweight_canvas_html5",
+  "classroomReady": false,
+  "passLine": {
+    "percent": 80,
+    "baseCount": 16,
+    "recommend": "13/16",
+    "minCorrect": 13,
+    "status": "APPROVED_WORKING",
+    "approved": true,
+    "locked": false,
+    "objectiveHalfHardGate": false,
+    "text": "基础层达到 13/16（80%）判为达标并解锁奖励小游戏；挑战层只加分，不影响达标判定。"
+  },
+  "hintQuota": 3,
+  "reward": {
+    "id": "sonar_10x10",
+    "name": "迷雾校园 10×10 声呐寻箱",
+    "unlock": "base_pass",
+    "concept": "二维二分定位（教材拓展与提升2）"
+  },
+  "evidenceFields": [
+    "order_prereq_ok",
+    "triad_ok",
+    "guess100_half_ok",
+    "half_observe_ok",
+    "half_rule_ok",
+    "scale_advantage_ok",
+    "algo3_ok",
+    "s3_triad_ok",
+    "timeline_half_ok"
+  ],
+  "stations": [
+    "S1",
+    "S2",
+    "S3"
+  ],
+  "ports_forbidden": [
+    8797,
+    8809,
+    8766
+  ],
+  "previewPort": 8846,
+  "hintRules": {
+    "quota": 3,
+    "persistAcrossRefresh": true,
+    "noRestoreOnStationChange": true,
+    "guideOnlyNoSolve": true,
+    "reportToTeacher": true
+  }
+}

@@ -1,0 +1,255 @@
+{
+  "shots": [
+    "/workspace/g5l10/app/docs/全真测截图/forward_20261208/01-hub-after-login.png",
+    "/workspace/g5l10/app/docs/全真测截图/forward_20261208/02-s1-enter.png",
+    "/workspace/g5l10/app/docs/全真测截图/forward_20261208/03-s1-after-halves.png",
+    "/workspace/g5l10/app/docs/全真测截图/forward_20261208/04-s1-pass.png",
+    "/workspace/g5l10/app/docs/全真测截图/forward_20261208/05-s2-enter.png",
+    "/workspace/g5l10/app/docs/全真测截图/forward_20261208/06-s2-pass.png",
+    "/workspace/g5l10/app/docs/全真测截图/forward_20261208/07-s3-enter.png",
+    "/workspace/g5l10/app/docs/全真测截图/forward_20261208/08-s3-pass.png",
+    "/workspace/g5l10/app/docs/全真测截图/forward_20261208/09-teacher-after-forward.png",
+    "/workspace/g5l10/app/docs/全真测截图/forward_20261208/10-exam-layer.png",
+    "/workspace/g5l10/app/docs/全真测截图/forward_20261208/11-exam-gate.png",
+    "/workspace/g5l10/app/docs/全真测截图/forward_20261208/12-exam-review-passish.png",
+    "/workspace/g5l10/app/docs/全真测截图/forward_20261208/13-final-hub-or-exam.png"
+  ],
+  "checks": {
+    "who": "许嘉儿 · 501 · 预览",
+    "after_s1": {
+      "evidence": {
+        "algo3_ok": false,
+        "guess100_half_ok": true,
+        "half_observe_ok": true,
+        "half_rule_ok": true,
+        "scale_advantage_ok": false,
+        "timeline_half_ok": false,
+        "triad_ok": true
+      },
+      "stationPass": {
+        "S1": true,
+        "S2": false,
+        "S3": false
+      }
+    },
+    "after_s2": {
+      "evidence": {
+        "algo3_ok": true,
+        "guess100_half_ok": true,
+        "half_observe_ok": true,
+        "half_rule_ok": true,
+        "scale_advantage_ok": true,
+        "timeline_half_ok": false,
+        "triad_ok": true
+      },
+      "stationPass": {
+        "S1": true,
+        "S2": true,
+        "S3": false
+      }
+    },
+    "after_s3": {
+      "evidence": {
+        "algo3_ok": true,
+        "guess100_half_ok": true,
+        "half_observe_ok": true,
+        "half_rule_ok": true,
+        "scale_advantage_ok": true,
+        "timeline_half_ok": true,
+        "triad_ok": true
+      },
+      "stationPass": {
+        "S1": true,
+        "S2": true,
+        "S3": true
+      }
+    },
+    "teacher": {
+      "funnel": [
+        {
+          "id": "S1",
+          "count": 2
+        },
+        {
+          "id": "S2",
+          "count": 2
+        },
+        {
+          "id": "S3",
+          "count": 2
+        }
+      ],
+      "sample": {
+        "classId": "501",
+        "name": "陈远晴",
+        "funnel": "●●●",
+        "evidenceCount": 0,
+        "hintUsed": 0,
+        "exam": "可开"
+      }
+    },
+    "exam_gate": "题库 20 题已接入（2026-12-08-g5l10-assessment-v0.1.1-draft；基础16＋挑战4；阈≥13）。",
+    "exam_review_head": [
+      "成绩复盘",
+      "",
+      "基础层 13/16（推荐达标线 ≥13/16，未批准占位）· 已达标",
+      "",
+      "挑战只加分；刷新重登保留较大基础分，挑战不覆盖基础分。",
+      ""
+    ],
+    "exam_has_reward": true,
+    "evidence_all": {
+      "triad_ok": true,
+      "guess100_half_ok": true,
+      "half_observe_ok": true,
+      "half_rule_ok": true,
+      "scale_advantage_ok": true,
+      "algo3_ok": true,
+      "timeline_half_ok": true
+    },
+    "station_all": {
+      "S1": true,
+      "S2": true,
+      "S3": true
+    },
+    "not_stub_only": true
+  },
+  "evidence_timeline": [
+    {
+      "step": "s1_0",
+      "evidence": {
+        "algo3_ok": false,
+        "guess100_half_ok": true,
+        "half_observe_ok": false,
+        "half_rule_ok": false,
+        "scale_advantage_ok": false,
+        "timeline_half_ok": false,
+        "triad_ok": true
+      },
+      "station": {
+        "S1": false,
+        "S2": false,
+        "S3": false
+      }
+    },
+    {
+      "step": "s1_1",
+      "evidence": {
+        "algo3_ok": false,
+        "guess100_half_ok": true,
+        "half_observe_ok": false,
+        "half_rule_ok": false,
+        "scale_advantage_ok": false,
+        "timeline_half_ok": false,
+        "triad_ok": true
+      },
+      "station": {
+        "S1": false,
+        "S2": false,
+        "S3": false
+      }
+    },
+    {
+      "step": "s1_2",
+      "evidence": {
+        "algo3_ok": false,
+        "guess100_half_ok": true,
+        "half_observe_ok": false,
+        "half_rule_ok": false,
+        "scale_advantage_ok": false,
+        "timeline_half_ok": false,
+        "triad_ok": true
+      },
+      "station": {
+        "S1": false,
+        "S2": false,
+        "S3": false
+      }
+    },
+    {
+      "step": "s1_3",
+      "evidence": {
+        "algo3_ok": false,
+        "guess100_half_ok": true,
+        "half_observe_ok": false,
+        "half_rule_ok": false,
+        "scale_advantage_ok": false,
+        "timeline_half_ok": false,
+        "triad_ok": true
+      },
+      "station": {
+        "S1": false,
+        "S2": false,
+        "S3": false
+      }
+    },
+    {
+      "step": "s1_4",
+      "evidence": {
+        "algo3_ok": false,
+        "guess100_half_ok": true,
+        "half_observe_ok": false,
+        "half_rule_ok": false,
+        "scale_advantage_ok": false,
+        "timeline_half_ok": false,
+        "triad_ok": true
+      },
+      "station": {
+        "S1": false,
+        "S2": false,
+        "S3": false
+      }
+    },
+    {
+      "step": "s1_5",
+      "evidence": {
+        "algo3_ok": false,
+        "guess100_half_ok": true,
+        "half_observe_ok": false,
+        "half_rule_ok": false,
+        "scale_advantage_ok": false,
+        "timeline_half_ok": false,
+        "triad_ok": true
+      },
+      "station": {
+        "S1": false,
+        "S2": false,
+        "S3": false
+      }
+    },
+    {
+      "step": "s1_6",
+      "evidence": {
+        "algo3_ok": false,
+        "guess100_half_ok": true,
+        "half_observe_ok": false,
+        "half_rule_ok": false,
+        "scale_advantage_ok": false,
+        "timeline_half_ok": false,
+        "triad_ok": true
+      },
+      "station": {
+        "S1": false,
+        "S2": false,
+        "S3": false
+      }
+    },
+    {
+      "step": "s1_7",
+      "evidence": {
+        "algo3_ok": false,
+        "guess100_half_ok": true,
+        "half_observe_ok": false,
+        "half_rule_ok": false,
+        "scale_advantage_ok": false,
+        "timeline_half_ok": false,
+        "triad_ok": true
+      },
+      "station": {
+        "S1": false,
+        "S2": false,
+        "S3": false
+      }
+    }
+  ]
+}

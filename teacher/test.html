@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>教师全流程测试中心 · 第 10 号智能驿站大追查</title>
+  <style>
+    :root {
+      --bg: #F6F2E9; --card: #FFFFFF; --ink: #241F1A; --muted: #596775;
+      --line: #E2D7C5; --orange: #D9621C; --blue: #2F557F; --green: #1F7A5A; --red: #B83227;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; background: var(--bg); color: var(--ink);
+      font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 13.5px; line-height: 1.55;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 20; background: #FFFDF8; border-bottom: 1.5px solid var(--line);
+      padding: 10px 18px; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .wrap { max-width: 1220px; margin: 0 auto; padding: 16px 18px 36px; display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      background: var(--card); border: 1.5px solid var(--line); border-radius: 14px;
+      padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+    }
+    .btn {
+      padding: 8px 14px; border-radius: 9px; border: 1.5px solid var(--line);
+      background: #FFF; color: var(--ink); font-weight: 800; font-size: 13px;
+      cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn:hover { border-color: var(--orange); }
+    .btn.primary { background: var(--orange); border-color: var(--orange); color: #FFF; }
+    .btn.green { background: var(--green); border-color: var(--green); color: #FFF; }
+    .btn.blue { background: var(--blue); border-color: var(--blue); color: #FFF; }
+    .btn.red { background: var(--red); border-color: var(--red); color: #FFF; }
+    .jump-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .jump-card {
+      border: 1.5px solid var(--line); border-radius: 12px; padding: 11px 12px; background: #FFFDF9;
+      text-decoration: none; color: var(--ink); display: flex; flex-direction: column; gap: 4px;
+    }
+    .jump-card:hover { border-color: var(--orange); background: #FFF5E6; }
+    .status-strip { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chip { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; background: #F1E9DA; color: #4A3E32; }
+    .chip.ok { background: #E3F6EE; color: #19684C; }
+    .guide-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .guide-box { border: 1px solid #E5DAC4; border-radius: 11px; padding: 11px 13px; background: #FAF6EE; }
+    .ans-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    .ans-table th { background: #EFE6D6; text-align: left; padding: 7px 9px; font-weight: 900; }
+    .ans-table td { padding: 7px 9px; border-top: 1px solid #EBE2D2; vertical-align: top; }
+    @media (max-width: 960px) {
+      .jump-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .guide-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <div style="font-size:16px;font-weight:900;color:var(--orange)">🧪 教师全流程测试模式 · 第 10 号智能驿站大追查</div>
+      <div style="font-size:12px;color:var(--muted)">隔离测试账号：<b>501-99（教师测试号）</b> · 仅教师机本机可访 · 绝不计入正式大屏统计 · 学生端零入口</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <a class="btn blue" href="/teacher">← 返回教师诊断大屏</a>
+      <button type="button" class="btn red" id="resetBtn">🗑 一键重置 501-99 测试号</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <strong style="font-size:15px">一、当前测试号状态与一键场景预置</strong>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn" id="presetStationsBtn">预置：三站全部通关</button>
+          <button type="button" class="btn green" id="presetBaseBtn">预置：基础层满分 + 解锁奖励</button>
+          <button type="button" class="btn primary" id="presetFullBtn">预置：基础 + 挑战全满分</button>
+        </div>
+      </div>
+      <div class="status-strip" id="statusStrip">正在初始化 501-99 测试会话…</div>
+      <div id="liveTargets" style="font-size:12.5px;color:var(--blue);font-weight:800"></div>
+    </section>
+
+    <section class="card">
+      <strong style="font-size:15px">二、自由直达任意环节（自动绕过前置锁与 80% 门槛，并随屏附带可折叠标准通关答案浮窗）</strong>
+      <div class="jump-grid">
+        <a class="jump-card" href="/intro/?teacher_test=1&sid=501-99" target="_blank" rel="noopener">
+          <strong>0. 独立课堂导入</strong>
+          <span style="font-size:12px;color:var(--muted)">点播短片 + 15秒限电试猜 + 三站预告</span>
+        </a>
+        <a class="jump-card" href="/static/student.html?teacher_test=1&sid=501-99&jump=HUB" target="_blank" rel="noopener">
+          <strong>主地图 · 智能驿站大厅</strong>
+          <span style="font-size:12px;color:var(--muted)">三站进度与站立角色引导</span>
+        </a>
+        <a class="jump-card" href="/static/student.html?teacher_test=1&sid=501-99&jump=S1" target="_blank" rel="noopener">
+          <strong>1. 第一章 · 储物墙 (1–100)</strong>
+          <span style="font-size:12px;color:var(--muted)">折半脉冲 + 无序反例 + 三要素 + 色带</span>
+        </a>
+        <a class="jump-card" href="/static/student.html?teacher_test=1&sid=501-99&jump=S2" target="_blank" rel="noopener">
+          <strong>2. 第二章 · 总库飙车台</strong>
+          <span style="font-size:12px;color:var(--muted)">1–1000 飙车 + 1亿推杆 + 三步芯片</span>
+        </a>
+        <a class="jump-card" href="/static/student.html?teacher_test=1&sid=501-99&jump=S3" target="_blank" rel="noopener">
+          <strong>3. 第三章 · 监控剪辑室</strong>
+          <span style="font-size:12px;color:var(--muted)">迁移三要素 + 真实监控定格 + 亲手落剪</span>
+        </a>
+        <a class="jump-card" href="/static/exam.html?teacher_test=1&sid=501-99&tier=base" target="_blank" rel="noopener">
+          <strong>4. 分层考核 · 基础层 (16题)</strong>
+          <span style="font-size:12px;color:var(--muted)">随屏自动高亮当前题标准答案与解析</span>
+        </a>
+        <a class="jump-card" href="/static/exam.html?teacher_test=1&sid=501-99&tier=challenge" target="_blank" rel="noopener">
+          <strong>5. 分层考核 · 挑战层 (4题)</strong>
+          <span style="font-size:12px;color:var(--muted)">只加分不覆盖基础层成绩</span>
+        </a>
+        <a class="jump-card" href="/static/reward.html?teacher_test=1&sid=501-99" target="_blank" rel="noopener">
+          <strong>6. 考后奖励 · 10×10 声呐寻箱</strong>
+          <span style="font-size:12px;color:var(--muted)">二维折半三阶难度 + 结课小结</span>
+        </a>
+      </div>
+    </section>
+
+    <section class="card">
+      <strong style="font-size:15px">三、各站标准通关步骤与演示要点</strong>
+      <div class="guide-grid" id="stationGuides">正在加载…</div>
+    </section>
+
+    <section class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+        <strong style="font-size:15px">四、全卷 20 题标准答案与通俗解析（服务端动态加载）</strong>
+        <span style="font-size:12px;color:var(--muted)" id="bankMeta"></span>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="ans-table">
+          <thead>
+            <tr>
+              <th style="width:68px">题号</th>
+              <th style="width:72px">层级</th>
+              <th style="width:86px">目标</th>
+              <th>题干</th>
+              <th style="width:240px">标准答案</th>
+              <th style="width:260px">解析与误解</th>
+            </tr>
+          </thead>
+          <tbody id="ansTbody">
+            <tr><td colspan="6" style="text-align:center;color:var(--muted)">加载中…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+  (function () {
+    'use strict';
+    var gate = window.__G5L10_TT_GATE__ || '';
+    function $(id) { return document.getElementById(id); }
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+    function minStr(m) {
+      if (m == null) return '--:--';
+      var h = Math.floor(m / 60), mm = m % 60;
+      return (h < 10 ? '0' : '') + h + ':' + (mm < 10 ? '0' : '') + mm;
+    }
+
+    function renderStatus(profile, stations) {
+      var sp = profile.stationPass || {};
+      $('statusStrip').innerHTML = ''
+        + '<span class="chip ' + (sp.S1 ? 'ok' : '') + '">S1 储物墙：' + (sp.S1 ? '已通' : '未通') + '</span>'
+        + '<span class="chip ' + (sp.S2 ? 'ok' : '') + '">S2 总库飙车：' + (sp.S2 ? '已通' : '未通') + '</span>'
+        + '<span class="chip ' + (sp.S3 ? 'ok' : '') + '">S3 监控剪辑：' + (sp.S3 ? '已通' : '未通') + '</span>'
+        + '<span class="chip ' + (profile.basePassed ? 'ok' : '') + '">基础考核：' + (profile.bestBaseScore != null ? (profile.bestBaseScore + '%') : '未考') + '</span>'
+        + '<span class="chip ' + (profile.bestChallengeScore != null ? 'ok' : '') + '">挑战层：' + (profile.bestChallengeScore != null ? (profile.bestChallengeScore + '%') : '未考') + '</span>'
+        + '<span class="chip ' + (profile.rewardUnlocked ? 'ok' : '') + '">奖励游戏：' + (profile.rewardUnlocked ? '已解锁' : '测试号可直达') + '</span>'
+        + '<span class="chip">通关法宝剩余：' + profile.hintRemaining + ' / ' + profile.hintQuota + '</span>';
+
+      if (stations) {
+        var s1t = stations.S1 ? stations.S1.target : '?';
+        var s2t = stations.S2 ? stations.S2.target : '?';
+        var s3t = stations.S3 ? minStr(stations.S3.incidentMin) : '?';
+        $('liveTargets').textContent = '501-99 当前实时谜底：S1 目标柜号 = ' + s1t + ' ｜ S2 目标单号 = ' + s2t + ' ｜ S3 案发时刻 = ' + s3t;
+      }
+    }
+
+    function initSession() {
+      fetch('/api/teacher/test_session', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d.gate) gate = d.gate;
+          renderStatus(d.profile, d.stations);
+          loadAnswers();
+        });
+    }
+
+    function loadAnswers() {
+      fetch('/api/teacher/answers', { headers: { 'X-Teacher-Gate': gate } })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          $('bankMeta').textContent = '基础层 ' + d.baseCount + ' 题（达标 ≥' + d.passMin + ' 题）＋ 挑战层 ' + (d.answers.length - d.baseCount) + ' 题';
+          var sg = d.stationGuides || {};
+          $('stationGuides').innerHTML = Object.keys(sg).map(function (k) {
+            var item = sg[k];
+            return '<div class="guide-box"><strong>' + esc(item.title) + '</strong>'
+              + '<ol style="margin:6px 0 6px 18px;padding:0;font-size:12.5px">'
+              + (item.steps || []).map(function (st) { return '<li>' + esc(st) + '</li>'; }).join('')
+              + '</ol><div style="font-size:12px;color:#1F7A5A;font-weight:800">标准要点：' + esc(item.answer) + '</div></div>';
+          }).join('');
+
+          $('ansTbody').innerHTML = (d.answers || []).map(function (q) {
+            var ansTxt = q.answer || (q.accept ? JSON.stringify(q.accept) : '');
+            return '<tr>'
+              + '<td><b>' + esc(q.id) + '</b></td>'
+              + '<td>' + (q.tier === 'base' ? '基础' : '挑战') + '</td>'
+              + '<td>' + esc((q.goalIds || []).join(' / ')) + '</td>'
+              + '<td>' + esc(q.prompt) + '</td>'
+              + '<td style="color:#1F7A5A;font-weight:800">' + esc(ansTxt) + '</td>'
+              + '<td style="color:#475569">' + esc(q.explain) + (q.misconception ? (' <span style="color:#B83227">[' + esc(q.misconception) + ']</span>') : '') + '</td>'
+              + '</tr>';
+          }).join('');
+        });
+    }
+
+    function runPreset(preset) {
+      fetch('/api/teacher/test_preset', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ preset: preset })
+      }).then(function (r) { return r.json(); }).then(function () { initSession(); });
+    }
+
+    $('presetStationsBtn').onclick = function () { runPreset('stations_all'); };
+    $('presetBaseBtn').onclick = function () { runPreset('base_pass'); };
+    $('presetFullBtn').onclick = function () { runPreset('full_all'); };
+    $('resetBtn').onclick = function () {
+      fetch('/api/teacher/test_reset', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
+        .then(function (r) { return r.json(); })
+        .then(function (d) { renderStatus(d.profile, d.stations); });
+    };
+
+    initSession();
+  })();
+  </script>
+</body>
+</html>
