@@ -168,7 +168,7 @@
     </div>
     <div class="top-actions">
       <span class="pill" id="rosterPill">名单读取中</span>
-      <button type="button" class="btn green" id="examToggleBtn">考核已开启 · 点击关闭</button>
+      <span class="pill ok">考核默认开启 · 三站全通自动解锁</span>
       <a class="btn primary" href="/teacher/test.html">🧪 进入全流程测试模式</a>
       <button type="button" class="btn" id="refreshBtn">↻ 刷新</button>
       <label style="font-size:12px;color:var(--muted);display:inline-flex;align-items:center;gap:4px">
@@ -380,10 +380,6 @@
       $('rosterPill').textContent = (s.isTestRoster ? '试教虚构名单' : '正式班级名单') + ' · 分母 ' + s.denominator + ' 人';
       $('rosterPill').className = 'pill ' + (s.isTestRoster ? 'warn' : 'ok');
 
-      var tog = $('examToggleBtn');
-      tog.textContent = s.examOpen ? '考核已开启 · 点击关闭' : '考核已关闭 · 点击开启';
-      tog.className = 'btn ' + (s.examOpen ? 'green' : 'red');
-
       $('kpiEntered').textContent = s.entered + ' / ' + s.denominator;
       $('kpiEnteredSub').textContent = '入场率 ' + (s.denominator ? Math.round(100 * s.entered / s.denominator) : 0) + '%（固定分母不随筛选改变）';
       $('kpiEvPct').textContent = s.evidenceMasteryPct != null ? (s.evidenceMasteryPct + '%') : '尚无证据';
@@ -579,15 +575,6 @@
       renderTable();
     };
     $('refreshBtn').onclick = fetchSnapshot;
-    $('examToggleBtn').onclick = function () {
-      if (!state.snap) return;
-      var nextOpen = !state.snap.examOpen;
-      fetch('/api/exam_control', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ open: nextOpen })
-      }).then(fetchSnapshot);
-    };
 
     fetchSnapshot();
     setInterval(function () { if ($('autoRefreshChk').checked) fetchSnapshot(); }, 5000);

@@ -121,18 +121,26 @@
   }
 
   /* Reusable Accessible Modal (Frame-1 closable on replay/learn cards!) */
+  function stopAnyModalVideo() {
+    var v = $('modalBody') && $('modalBody').querySelector('video');
+    if (v) { try { v.pause(); } catch (e) {} }
+  }
   function openModal(title, htmlContent, opts) {
     var lockFirst = !!(opts && opts.lockFirst);
+    var isTheater = !!(opts && opts.theater);
     state.modalLockFirstTime = lockFirst;
     $('modalTitle').textContent = title;
     $('modalBody').innerHTML = htmlContent;
+    if ($('modalCard')) $('modalCard').classList.toggle('theater', isTheater);
     $('modalCloseBtn').style.display = lockFirst ? 'none' : 'inline-flex';
     $('modalOverlay').classList.add('show');
     if (!lockFirst) $('modalCloseBtn').focus();
   }
   function closeModal() {
     if (state.modalLockFirstTime) return;
+    stopAnyModalVideo();
     $('modalOverlay').classList.remove('show');
+    if ($('modalCard')) $('modalCard').classList.remove('theater');
   }
   $('modalCloseBtn').onclick = closeModal;
   document.addEventListener('keydown', function (e) {
@@ -146,56 +154,227 @@
     }
   });
 
-  /* ==================== Story & Learn Cards ==================== */
-  var STORY_LINES = {
-    HUB: [
-      { who: '阿星', img: '/static/assets/bust_axing.png', text: '糟糕！科技节要用的 10 号盲盒箱不见了！' },
-      { who: '小南', img: '/static/assets/bust_xiaonan.png', text: '别慌！先开储物墙找单号，再查总库、剪监控，一定能追回来！' }
-    ],
-    S1: [
-      { who: '阿星', img: '/static/assets/bust_axing.png', text: '盲盒回执单锁在 1～100 号格，电子锁只剩 7 格电！' },
-      { who: '小南', img: '/static/assets/bust_xiaonan.png', text: '拖游标切亮橙段正中间，每次排掉一半，最快开锁拿单号！' }
-    ],
-    S2: [
-      { who: '阿星', img: '/static/assets/bust_axing.png', text: '单号到手啦！但云端总库有 1000 条记录，小慢还在逐条翻。' },
-      { who: '小南', img: '/static/assets/bust_xiaonan.png', text: '用二分法飙赢小慢，再给小折装上三步芯片，立刻查出异常时段！' }
-    ],
-    S3: [
-      { who: '阿星', img: '/static/assets/bust_axing.png', text: '总库查到盲盒在 08:00～20:00 被取走，监控足足 12 小时！' },
-      { who: '小南', img: '/static/assets/bust_xiaonan.png', text: '先拨正中间看箱子还在不在，再亲手剪掉不可能的那一半胶片！' }
-    ]
+  /* ==================== Immersive Storyboard Theater & Learn Cards ==================== */
+  var STORY_THEATERS = {
+    HUB: {
+      title: '序幕 · 第 10 号智能驿站紧急失窃案',
+      cta: '接下委托，前往驿站大厅 →',
+      allowVideo: true,
+      frames: [
+        {
+          scene: '/static/assets/story_hub_crisis.jpg',
+          tag: '序幕 1/4 · 放学后的突发警报',
+          who: '阿星', role: '驿站管理员', portrait: '/static/assets/bust_axing.png', tone: 'blue',
+          text: '糟了！明天校园科技节展示用的神秘盲盒就寄存在 10 号快递柜里。我刚放学来取，柜门竟然大开着，箱子不见了，地上只剩一条散落的科技节彩带！'
+        },
+        {
+          scene: '/static/assets/scene_empty_shelf.jpg',
+          tag: '序幕 2/4 · 线索中断',
+          who: '小南', role: '驿站小工程师', portrait: '/static/assets/bust_xiaonan.png', tone: 'orange',
+          text: '我查了门口日志：今天确实有人误打开了 10 号柜，但没留下取件人姓名！要想追回盲盒，必须顺着三条线索追查——先从百格储物墙取出单号存根，再进云端总库查异常时段，最后翻出监控抓拍真相！'
+        },
+        {
+          scene: '/static/assets/story_s1_battery.jpg',
+          tag: '序幕 3/4 · 处处告急',
+          who: '阿星', role: '驿站管理员', portrait: '/static/assets/bust_axing.png', tone: 'blue',
+          text: '可是偏偏赶上今晚驿站电路检修！百格储物墙只剩 7 格电，云端总库足足堆了 1000 条单号，监控录像更是长达 12 小时……要是按老办法从头挨个查，天黑都查不完！'
+        },
+        {
+          scene: '/static/assets/bg_hub.jpg',
+          tag: '序幕 4/4 · 摆在你面前的难题',
+          who: '小南', role: '驿站小工程师', portrait: '/static/assets/bust_xiaonan.png', tone: 'orange',
+          text: '别慌！越是东西多、时间紧，越不能盲目从第 1 个硬翻。我们一起走进三处现场，亲手试一试能不能找出一条既快又稳的查找捷径！',
+          question: '🔍 情景问题：面对 100 个储物格、1000 条总库记录和 12 小时监控，为什么“从头挨个找”肯定行不通？怎样才能在极少步数内迅速锁定目标？'
+        }
+      ]
+    },
+    S1: {
+      title: '第一章 · 百格储物墙电量告急',
+      cta: '站到储物墙前，开始探测 →',
+      frames: [
+        {
+          scene: '/static/assets/story_s1_battery.jpg',
+          tag: '第一章 1/3 · 电表亮起红灯',
+          who: '阿星', role: '驿站管理员', portrait: '/static/assets/bust_axing.png', tone: 'blue',
+          text: '记录盲盒快递单号的回执卡，就锁在这面从 1 号排到 100 号的智能储物墙里！可是你看旁边的电表——备用电池红灯狂闪，只够发射最后 7 次探测脉冲！'
+        },
+        {
+          scene: '/static/assets/story_s1_battery.jpg',
+          tag: '第一章 2/3 · 老办法彻底失灵',
+          who: '小南', role: '驿站小工程师', portrait: '/static/assets/bust_xiaonan.png', tone: 'orange',
+          text: '阿星刚才急着想从 1 号、2 号、3 号一个个试开，被我拦住了：7 格电从头试连十分之一都查不到！不过好消息是，柜号按 1 到 100 排好了顺序，每次探测都会告诉你猜的号比目标“大了”还是“小了”。'
+        },
+        {
+          scene: '/static/assets/bg_axis.jpg',
+          tag: '第一章 3/3 · 你的破局挑战',
+          who: '小南', role: '驿站小工程师', portrait: '/static/assets/bust_xiaonan.png', tone: 'orange',
+          text: '马上轮到你操控脉冲游标了！你也可以先故意点一个靠边的号试试看，对比一下每次到底能排除多少个不可能的柜子。',
+          question: '🔍 情景问题：100 个排好顺序的柜子只剩 7 次探测机会，第一发脉冲瞄准哪里，才能不管提示“大了”还是“小了”，都稳稳排除掉最多柜子？如果柜号被打乱了，这招还灵吗？'
+        }
+      ]
+    },
+    S2: {
+      title: '第二章 · 云端物流总库千单堵车',
+      cta: '进入总库赛道，迎战小慢 →',
+      frames: [
+        {
+          scene: '/static/assets/story_s2_warehouse.jpg',
+          tag: '第二章 1/3 · 老机器小慢累冒烟了',
+          who: '阿星', role: '驿站管理员', portrait: '/static/assets/bust_axing.png', tone: 'blue',
+          text: '好耶，回执单密码到手！可一进云端总库我就傻眼了——今天的记录从 1 号一路排到 1000 号！老式机器人「小慢」拿着放大镜从第 1 条慢慢核对，才刚起步头顶就已经冒白烟啦！'
+        },
+        {
+          scene: '/static/assets/story_s2_warehouse.jpg',
+          tag: '第二章 2/3 · 规模放大十倍、一亿倍呢？',
+          who: '小慢', role: '顺序扫描老机器', portrait: '/static/assets/bust_xiaoman.png', tone: 'blue',
+          text: '呼哧……呼哧……1000 条记录我一条条查，运气不好得翻满 1000 次！要是双十一总库涨到 1 万条、100 万条甚至 1 亿条，我翻上好几年也找不完呀……'
+        },
+        {
+          scene: '/static/assets/story_s2_warehouse.jpg',
+          tag: '第二章 3/3 · 飙车并改造机器人大脑',
+          who: '小南', role: '驿站小工程师', portrait: '/static/assets/bust_xiaonan.png', tone: 'orange',
+          text: '小慢缺的不是马达，而是一颗懂捷径的算法芯片！我们先跟小慢在 1～1000 赛道来场极速对决，再把规模推杆一路推到 1 亿，最后亲手帮新机器人装上三步芯片！',
+          question: '🔍 情景问题：范围一下子扩大到 1000 甚至 1 亿，你刚才的折半捷径需要多花几步？怎样把这套思路拆成机器也能严格执行的“三步算法”？'
+        }
+      ]
+    },
+    S3: {
+      title: '第三章 · 夕阳监控剪辑室 12 小时困局',
+      cta: '拿起剪刀，进入监控剪辑室 →',
+      frames: [
+        {
+          scene: '/static/assets/story_s3_monitor.jpg',
+          tag: '第三章 1/3 · 最后一条线索',
+          who: '阿星', role: '驿站管理员', portrait: '/static/assets/bust_axing.png', tone: 'blue',
+          text: '总库芯片立大功啦！系统查出 10 号柜的异常开柜记录，就发生在今天早上 08:00 到晚上 20:00 之间——整整 12 个小时的监控胶片全摆在这台剪辑机上！'
+        },
+        {
+          scene: '/static/assets/story_s3_monitor.jpg',
+          tag: '第三章 2/3 · 没有“大了小了”，还只剩 6 格电',
+          who: '小南', role: '驿站小工程师', portrait: '/static/assets/bust_xiaonan.png', tone: 'orange',
+          text: '麻烦来了：剪辑台备用电池只剩最后 6 格电，最多定格看 6 次画面！而且监控里没有数字，不会提示“大了”还是“小了”——我们唯一能看清的，是那一刻画面里盲盒「还在柜里」还是「已经空了」。'
+        },
+        {
+          scene: '/static/assets/story_s3_monitor.jpg',
+          tag: '第三章 3/3 · 亲手落剪锁定真相',
+          who: '阿星', role: '驿站管理员', portrait: '/static/assets/bust_axing.png', tone: 'blue',
+          text: '这下全靠你的推理啦！先理清查监控的“三要素”，再拨动播放头定格查看画面，亲手拿起剪刀把不可能出事的那半段胶片剪掉！',
+          question: '🔍 情景问题：面对 08:00–20:00 整整 12 小时监控，如果定格某一刻看到箱子“还在”或“已空”，分别说明错拿发生在之前还是之后？该剪掉哪一半胶片？'
+        }
+      ]
+    },
+    S3_CAUGHT: {
+      title: '🎬 破案大揭秘 · 抓到抱错盲盒的家伙啦！',
+      cta: '完成结案小结，开启分层考核 →',
+      frames: [
+        {
+          scene: '/static/assets/cam_caught.jpg',
+          tag: '破案瞬间 1/2 · 监控高清定格',
+          who: '阿星', role: '驿站管理员', portrait: '/static/assets/bust_axing.png', tone: 'blue',
+          text: '快看定格画面！！抱着 10 号盲盒悄悄溜走的竟然不是小偷，而是迷糊的老机器人「小慢」——它以为这是要送去校园操场科技节展台的普通快递箱，顺手抱走啦！'
+        },
+        {
+          scene: '/static/assets/cam_caught.jpg',
+          tag: '破案瞬间 2/2 · 终极线索指向迷雾操场',
+          who: '小慢', role: '迷糊老机器', portrait: '/static/assets/bust_xiaoman.png', tone: 'blue',
+          text: '哎呀不好意思！刚才操场起大雾，我把箱子放在校园 10×10 操场网格的某个角落忘记记位置了……你们在驿站完成结案考核后，就能带上声呐雷达去操场帮我找回来！',
+          question: '🎉 太棒了！你只用几刀就查清了 12 小时监控！快回到剪辑室盖章结案，通关考核后解锁《迷雾校园 10×10 声呐寻箱》找回盲盒吧！'
+        }
+      ]
+    }
   };
 
-  function showStory(key, forceReplay) {
-    var lines = STORY_LINES[key] || STORY_LINES.HUB;
+  function showStory(key, forceReplay, onDone) {
+    var theater = STORY_THEATERS[key] || STORY_THEATERS.HUB;
+    var frames = theater.frames;
     var alreadySeen = !!state.storySeen[key];
-    // Replay or 2nd+ visit: closable immediately from Frame 1!
-    var isReplay = forceReplay || alreadySeen;
+    var isTestUser = !!(state.profile && state.profile.isTest);
+    // Replay, 2nd+ visit, or teacher test mode: closable immediately from Frame 1!
+    var canCloseNow = !!(forceReplay || alreadySeen || isTestUser);
     var idx = 0;
+    var videoMode = false;
+
+    function finishStory() {
+      state.storySeen[key] = true;
+      try { localStorage.setItem(SEEN_STORY_KEY, JSON.stringify(state.storySeen)); } catch (e) {}
+      state.modalLockFirstTime = false;
+      closeModal();
+      if (typeof onDone === 'function') onDone();
+    }
 
     function renderStep() {
-      var cur = lines[idx];
-      var isLast = idx >= lines.length - 1;
+      var cur = frames[idx];
+      var isLast = idx >= frames.length - 1;
+      var dotsHtml = frames.map(function (_, i) {
+        return '<span class="story-dot' + (i <= idx ? ' on' : '') + '"></span>';
+      }).join('');
+
+      var stageInner = '';
+      if (videoMode && theater.allowVideo) {
+        stageInner = '<video class="story-vid" controls muted playsinline preload="metadata" poster="' + cur.scene + '">'
+          + '<source src="/intro/%E7%AC%AC10%E8%AF%BE%E5%AF%BC%E5%85%A5%E7%89%87_%E5%90%88%E6%88%90%E7%89%88_v1.mp4" type="video/mp4">'
+          + '</video>';
+      } else {
+        stageInner = '<img class="story-img" src="' + cur.scene + '" alt="' + esc(cur.tag) + '">';
+      }
+
+      var vidToggleHtml = theater.allowVideo
+        ? '<button type="button" class="story-vid-btn" id="storyVidToggle">' + (videoMode ? '🖼 切回分镜插画' : '▶ 点播 20 秒现场短片') + '</button>'
+        : '';
+
+      var qHtml = cur.question
+        ? '<div class="story-question">' + esc(cur.question) + '</div>'
+        : '';
+
       var html = ''
-        + '<div style="display:flex;gap:14px;align-items:center;background:#FFF7EB;border:1.5px solid #E8D5B7;border-radius:14px;padding:14px">'
-        + '  <img src="' + cur.img + '" alt="' + esc(cur.who) + '" style="width:76px;height:76px;border-radius:50%;object-fit:cover;object-position:top;border:2.5px solid #D9621C;background:#FFF">'
-        + '  <div><strong style="color:#D9621C;font-size:15px">' + esc(cur.who) + '</strong>'
-        + '  <p style="margin:5px 0 0;font-size:17px;font-weight:800;color:#1E2B3A;line-height:1.45">' + esc(cur.text) + '</p></div>'
+        + '<div class="story-stage">'
+        +   stageInner
+        + '  <span class="story-scene-pill">' + esc(cur.tag) + '</span>'
+        +   vidToggleHtml
+        + '  <div class="story-dots" aria-hidden="true">' + dotsHtml + '</div>'
         + '</div>'
-        + '<div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px">'
-        + '  <span style="font-size:12.5px;color:#52657A">对白 ' + (idx + 1) + ' / ' + lines.length + (isReplay ? '（随时可点右上角 × 关闭）' : '') + '</span>'
-        + '  <button type="button" class="btn primary" id="storyNextBtn">' + (isLast ? '明白，开始行动！' : '下一句 →') + '</button>'
+        + '<div class="story-dialog">'
+        + '  <img class="story-portrait' + (cur.tone === 'blue' ? ' blue' : '') + '" src="' + cur.portrait + '" alt="' + esc(cur.who) + '">'
+        + '  <div style="flex:1;min-width:0">'
+        + '    <div class="story-speaker"><strong class="' + (cur.tone === 'blue' ? 'blue' : '') + '">' + esc(cur.who) + '</strong>'
+        + '      <span class="story-role">' + esc(cur.role) + '</span></div>'
+        + '    <p class="story-text">' + esc(cur.text) + '</p>'
+        + '  </div>'
+        + '</div>'
+        + qHtml
+        + '<div class="story-foot">'
+        + '  <div style="display:flex;align-items:center;gap:8px">'
+        + (idx > 0 ? '<button type="button" class="btn ghost" id="storyPrevBtn" style="min-height:36px;padding:0 12px;font-size:13px">← 上一幕</button>' : '')
+        + '    <span style="font-size:12px;color:#52657A">分镜 ' + (idx + 1) + ' / ' + frames.length + (canCloseNow ? '（随时可点右上角 × 或 Esc 关闭）' : '') + '</span>'
+        + '  </div>'
+        + '  <button type="button" class="btn primary focus-ring" id="storyNextBtn">' + (isLast ? esc(theater.cta) : '下一幕 →') + '</button>'
         + '</div>';
-      openModal(isReplay ? '剧情回放' : '任务委托', html, { lockFirst: !isReplay });
+
+      openModal((forceReplay ? '剧情回放 · ' : '') + theater.title, html, { lockFirst: !canCloseNow, theater: true });
+
+      if ($('storyVidToggle')) {
+        $('storyVidToggle').onclick = function () {
+          stopAnyModalVideo();
+          videoMode = !videoMode;
+          renderStep();
+        };
+      }
+      if ($('storyPrevBtn')) {
+        $('storyPrevBtn').onclick = function () {
+          stopAnyModalVideo();
+          videoMode = false;
+          idx = Math.max(0, idx - 1);
+          renderStep();
+        };
+      }
       $('storyNextBtn').onclick = function () {
+        stopAnyModalVideo();
+        videoMode = false;
         if (!isLast) {
           idx++;
           renderStep();
         } else {
-          state.storySeen[key] = true;
-          try { localStorage.setItem(SEEN_STORY_KEY, JSON.stringify(state.storySeen)); } catch (e) {}
-          state.modalLockFirstTime = false;
-          closeModal();
+          finishStory();
         }
       };
     }
@@ -258,7 +437,7 @@
     });
     var grid = $('nameGrid');
     if (!list.length) {
-      grid.innerHTML = '<div style="grid-column:1/-1;font-size:12.5px;color:#52657A;padding:8px">未找到匹配姓名，可在下方手动登记。</div>';
+      grid.innerHTML = '<div style="grid-column:1/-1;font-size:12.5px;color:#52657A;padding:8px">未找到匹配姓名，请核对班级或联系老师更新本班花名册。</div>';
     } else {
       grid.innerHTML = list.map(function (s) {
         return '<button type="button" class="name-btn' + (s.id === state.selectedStudentId ? ' on' : '') + '" data-id="' + esc(s.id) + '">' + esc(s.name) + '</button>';
@@ -266,33 +445,25 @@
       Array.prototype.forEach.call(grid.querySelectorAll('button'), function (b) {
         b.onclick = function () {
           state.selectedStudentId = this.getAttribute('data-id');
-          $('manualName').value = '';
+          $('loginErr').textContent = '';
           renderLoginUI();
         };
       });
     }
   }
   $('nameSearch').oninput = renderLoginUI;
-  $('manualUseBtn').onclick = function () {
-    var nm = ($('manualName').value || '').trim();
-    if (!nm) { $('loginErr').textContent = '请先输入你的真实姓名再点使用。'; return; }
-    state.selectedStudentId = '';
-    $('loginErr').textContent = '已登记手动姓名：' + state.selectedClass + ' 班 ' + nm + '，点击下方按钮进入！';
-  };
   $('loginGoBtn').onclick = function () {
-    var manualNm = ($('manualName').value || '').trim();
-    var payload;
-    if (state.selectedStudentId) {
-      var stu = state.roster.find(function (x) { return x.id === state.selectedStudentId; });
-      payload = { studentId: stu.id, classId: stu.classId, name: stu.name, manual: false };
-    } else if (manualNm) {
-      payload = { classId: state.selectedClass, name: manualNm, manual: true };
-    } else {
-      $('loginErr').textContent = '请先点选你的姓名，或在下框输入姓名登记！';
+    if (!state.selectedStudentId) {
+      $('loginErr').textContent = '请先从本班花名册中搜索并点选你的姓名！';
       shakeEl($('nameGrid'));
       return;
     }
-    doLogin(payload, null);
+    var stu = state.roster.find(function (x) { return x.id === state.selectedStudentId; });
+    if (!stu) {
+      $('loginErr').textContent = '未在当前班级名单中找到该姓名，请重新点选！';
+      return;
+    }
+    doLogin({ studentId: stu.id, classId: stu.classId, name: stu.name }, null);
   };
 
   function doLogin(payload, jumpTarget) {
@@ -1243,6 +1414,9 @@
         playTone(true);
         renderS3();
         if ($('s3OpBanner')) $('s3OpBanner').innerHTML = '<div class="fb-banner ok">' + esc(r.data.message) + '</div>';
+        if (r.data.found && !state.storySeen.S3_CAUGHT) {
+          showStory('S3_CAUGHT', false);
+        }
       }
     });
   }

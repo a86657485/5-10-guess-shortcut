@@ -6,6 +6,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from urllib.parse import unquote
 
 ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
@@ -83,7 +84,7 @@ def run_audit() -> list[str]:
     for fp in web_files:
         txt = fp.read_text(encoding="utf-8")
         for m in asset_ref_re.finditer(txt):
-            rel = m.group(1).lstrip("/")
+            rel = unquote(m.group(1).lstrip("/"))
             if rel.endswith("/"):
                 continue
             if not (ROOT / rel).is_file():
@@ -115,10 +116,18 @@ def run_audit() -> list[str]:
             if bad_word in blob:
                 errors.append(f"public_paper 题目 {item['id']} 含内部教研备注: {bad_word}")
 
-    # 7. Teacher dashboard must NEVER contain "未完成必做站人数"
+    # 7. v1.41 + v1.42 checks: no uncompleted-count / no exam toggle on teacher; no manual login; all 4 storyboards present
     t_html = (ROOT / "teacher" / "index.html").read_text(encoding="utf-8")
     if "未完成必做站" in t_html or "未完成人数" in t_html:
         errors.append("teacher/index.html 不得显示未完成人数")
+    if "examToggleBtn" in t_html or "点击关闭" in t_html:
+        errors.append("teacher/index.html v1.41 不再设置「开启/关闭考核」按钮")
+    s_html = (ROOT / "static" / "student.html").read_text(encoding="utf-8")
+    if "manualName" in s_html or "manualUseBtn" in s_html:
+        errors.append("static/student.html v1.41 不再提供名单外手动加名入口")
+    for sb in ("story_hub_crisis.jpg", "story_s1_battery.jpg", "story_s2_warehouse.jpg", "story_s3_monitor.jpg"):
+        if not (ROOT / "static" / "assets" / sb).is_file():
+            errors.append(f"缺少沉浸式剧情分镜图 static/assets/{sb}")
 
     return errors
 

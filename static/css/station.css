@@ -364,13 +364,94 @@ input[type="range"].mech-slider {
 }
 .overlay.show { display: flex; }
 .modal-card {
-  width: 640px; max-width: 95%; max-height: 88vh; overflow-y: auto;
+  width: 640px; max-width: 95%; max-height: 90vh; overflow-y: auto;
   background: var(--surface); border: 2px solid var(--border); border-radius: 20px;
   padding: 18px 20px; box-shadow: 0 22px 58px rgba(15, 23, 42, 0.34); position: relative;
+}
+.modal-card.theater {
+  width: 780px; max-width: 96vw; padding: 14px 18px 16px;
+  background: linear-gradient(180deg, #FFFDF8, #FAF2E3);
+  border: 2.5px solid #DFB888;
 }
 .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .modal-x {
   height: 34px; padding: 0 13px; border-radius: 999px; background: #1E2B3A; color: #FFF; font-size: 13px; font-weight: 800;
+}
+
+/* Immersive Storyboard Theater (16:9 Scene Art + Optional Video + Character Dialogue + Dilemma Card) */
+.story-stage {
+  position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 310px;
+  border-radius: 15px; overflow: hidden; background: #1E2B3A;
+  border: 2px solid #E4CEB0; box-shadow: 0 8px 24px rgba(30, 43, 58, 0.16);
+}
+.story-stage img.story-img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  animation: storyKenBurns 9s ease-out forwards;
+}
+.story-stage video.story-vid {
+  width: 100%; height: 100%; object-fit: cover; display: block; background: #111827;
+}
+@keyframes storyKenBurns {
+  from { transform: scale(1.0); }
+  to { transform: scale(1.045); }
+}
+.story-scene-pill {
+  position: absolute; top: 10px; left: 10px; z-index: 4;
+  padding: 4px 12px; border-radius: 999px;
+  background: rgba(26, 38, 54, 0.86); color: #FFE4B8;
+  font-size: 12.5px; font-weight: 800; border: 1px solid rgba(255, 214, 153, 0.45);
+}
+.story-vid-btn {
+  position: absolute; top: 10px; right: 10px; z-index: 4;
+  padding: 5px 12px; border-radius: 999px;
+  background: rgba(217, 98, 28, 0.94); color: #FFF;
+  font-size: 12px; font-weight: 800; border: 1.5px solid #FFE2B3;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+}
+.story-vid-btn:hover { background: #B84D10; }
+.story-dots {
+  position: absolute; left: 50%; bottom: 10px; transform: translateX(-50%); z-index: 4;
+  display: flex; gap: 6px; padding: 4px 10px; border-radius: 999px;
+  background: rgba(20, 30, 44, 0.62);
+}
+.story-dot {
+  width: 24px; height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.36);
+}
+.story-dot.on { background: #F5A345; }
+.story-dialog {
+  margin-top: 10px; display: flex; gap: 13px; align-items: flex-start;
+  background: #FFF; border: 1.5px solid #E5D4B8; border-radius: 14px; padding: 11px 14px;
+}
+.story-portrait {
+  width: 68px; height: 68px; border-radius: 50%; object-fit: cover; object-position: top;
+  border: 2.5px solid var(--orange); background: #FFF7EB; flex-shrink: 0;
+}
+.story-portrait.blue { border-color: var(--blue); background: #EFF5FB; }
+.story-speaker { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; }
+.story-speaker strong { font-size: 15px; color: var(--orange); }
+.story-speaker strong.blue { color: var(--blue); }
+.story-role {
+  font-size: 11.5px; font-weight: 800; padding: 1px 8px; border-radius: 999px;
+  background: #F6ECD9; color: #6E5233;
+}
+.story-text {
+  margin: 0; font-size: 15px; font-weight: 700; color: var(--ink); line-height: 1.55;
+}
+.story-question {
+  margin-top: 9px; padding: 10px 14px; border-radius: 13px;
+  background: linear-gradient(95deg, #FFF3DD, #FFF9EE);
+  border: 2px solid #E89643; color: #743207;
+  font-size: 14.5px; font-weight: 800; line-height: 1.5;
+}
+.story-foot {
+  margin-top: 11px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+@media (max-width: 1080px), (max-height: 730px) {
+  .modal-card.theater { padding: 11px 14px 12px; }
+  .story-stage { max-height: 270px; }
+  .story-portrait { width: 56px; height: 56px; }
+  .story-text { font-size: 14px; line-height: 1.48; }
+  .story-question { font-size: 13.5px; padding: 8px 11px; }
 }
 
 /* Celebration FX (lightweight <= 18 confetti pieces for Win7 Chrome 109 smooth 60fps) */

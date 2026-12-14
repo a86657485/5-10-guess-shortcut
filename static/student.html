@@ -39,16 +39,12 @@
       </div>
       <div>
         <h1 style="font-size:24px;margin:0 0 4px;color:#1E2B3A">欢迎来到第 10 号智能驿站</h1>
-        <p style="font-size:13.5px;color:#52657A;margin:0 0 10px">先选班级和姓名，进度与通关星星都会自动保存。</p>
+        <p style="font-size:13.5px;color:#52657A;margin:0 0 10px">请先选班级，再从本班花名册搜索或点选你的姓名进入，进度与通关星星都会自动保存。</p>
         <label class="field-label" for="classTabs">第一步：选择班级</label>
         <div class="class-tabs" id="classTabs" role="tablist" aria-label="选择班级"></div>
-        <label class="field-label" for="nameSearch">第二步：点选姓名（支持搜索）</label>
+        <label class="field-label" for="nameSearch">第二步：从本班花名册搜索或点选姓名</label>
         <input class="field-ctrl" id="nameSearch" type="search" placeholder="输入姓名关键字筛选..." autocomplete="off">
         <div class="name-grid" id="nameGrid" style="margin-top:6px"></div>
-        <div style="margin-top:8px;display:flex;align-items:center;gap:8px">
-          <input class="field-ctrl" id="manualName" type="text" placeholder="名单里找不到？在此输入姓名登记" style="height:34px;font-size:13px;flex:1" autocomplete="name">
-          <button type="button" class="btn ghost" id="manualUseBtn" style="min-height:34px;padding:0 12px;font-size:12.5px">用手动姓名</button>
-        </div>
         <div style="display:flex;gap:10px;margin-top:12px">
           <a href="/intro/" class="btn ghost" style="text-decoration:none;flex:0.46">先看课堂导入</a>
           <button type="button" class="btn primary focus-ring" id="loginGoBtn" style="flex:1">进入驿站开始追查 →</button>
@@ -105,7 +101,7 @@
           <img src="/static/assets/bust_xiaonan.png" alt="小南">
           <div>
             <div class="ws-dialogue-sub">第一章 · 1–100 智能储物墙（任务：拖游标发射脉冲，开锁取出总库单号卡）</div>
-            <div class="ws-dialogue-text" id="s1Dialog">回执单锁在 1～100 号格！拖游标到亮橙段中间，看看一刀灭掉多少格。</div>
+            <div class="ws-dialogue-text" id="s1Dialog">回执单锁在 1～100 号格，电子锁只剩 7 格电！拖动游标发射脉冲，找出最省电的开锁捷径。</div>
           </div>
         </div>
         <div class="ws-tools">
@@ -301,7 +297,7 @@
 
 <!-- Reusable Accessible Modal Overlay (Learn Card / Story Replay / Diagnostic Talisman / 3rd-Miss Analogy) -->
 <div class="overlay" id="modalOverlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-  <div class="modal-card">
+  <div class="modal-card" id="modalCard">
     <div class="modal-head">
       <h2 id="modalTitle" style="margin:0;font-size:19px;color:#345982"></h2>
       <button type="button" class="modal-x" id="modalCloseBtn">× 关闭（Esc）</button>

@@ -123,18 +123,11 @@ class ClassroomStore:
             self.conn.close()
 
     def is_exam_open(self) -> bool:
-        with self.lock:
-            row = self.conn.execute("SELECT value FROM meta WHERE key='exam_open'").fetchone()
-            return (row["value"] if row else "1") == "1"
+        # v1.41: exams are always open; students auto-unlock once all 3 stations pass
+        return True
 
     def set_exam_open(self, flag: bool) -> bool:
-        with self.lock:
-            self.conn.execute(
-                "INSERT OR REPLACE INTO meta(key, value) VALUES ('exam_open', ?)",
-                ("1" if flag else "0",),
-            )
-            self.conn.commit()
-            return flag
+        return True
 
     def ensure_student(self, student_id: str, class_id: str = "", name: str = "", is_test: bool = False) -> dict:
         sid = str(student_id).strip()
