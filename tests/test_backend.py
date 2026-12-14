@@ -191,6 +191,17 @@ class TestStoreAndSecurity(unittest.TestCase):
                     self.assertEqual(resp.headers.get("Content-Type"), "video/mp4")
                     self.assertTrue(resp.headers.get("Content-Range", "").startswith("bytes 0-1023/"))
                     self.assertEqual(len(resp.read()), 1024)
+
+                # v1.41: out-of-roster manual login must be rejected with 403
+                bad_login = urllib.request.Request(
+                    f"http://127.0.0.1:{port}/api/login",
+                    data=json.dumps({"classId": "501", "name": "名单外同学", "manual": True}).encode("utf-8"),
+                    headers={"Content-Type": "application/json"},
+                    method="POST",
+                )
+                with self.assertRaises(urllib.error.HTTPError) as ctx:
+                    urllib.request.urlopen(bad_login, timeout=5)
+                self.assertEqual(ctx.exception.code, 403)
             finally:
                 httpd.shutdown()
                 httpd.server_close()

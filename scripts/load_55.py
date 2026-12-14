@@ -92,6 +92,15 @@ def main() -> int:
     os.environ["G5L10_QUIET"] = "1"
     with tempfile.TemporaryDirectory(prefix="g5l10_load55_") as tmpdir:
         app = Application(data_dir=tmpdir, test_mode=True, formal=False)
+        # Seed a 55-student fictional roster matching the 55 concurrent threads
+        fake_roster = []
+        for i in range(55):
+            cls = f"50{(i // 14) + 1}"
+            sid = f"{cls}-{(i % 14) + 1:02d}"
+            fake_roster.append({"id": sid, "classId": cls, "name": f"压测生{i:02d}"})
+        app.store.roster = fake_roster
+        app.store.roster_by_id = {r["id"]: r for r in fake_roster}
+        app.store.denominator = len(fake_roster)
         httpd = make_server(app, "127.0.0.1", 0)
         port = httpd.server_address[1]
         base = f"http://127.0.0.1:{port}"

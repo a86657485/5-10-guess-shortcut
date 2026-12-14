@@ -587,9 +587,6 @@ def make_handler(app: Application):
 
             if path == "/api/login":
                 sid = str(data.get("studentId", "")).strip()
-                cid = str(data.get("classId", "")).strip()
-                name = str(data.get("name", "")).strip()
-                manual = bool(data.get("manual", False))
                 if sid == TEACHER_TEST_ACCOUNT["id"]:
                     if not self._is_teacher():
                         self._send_json(403, {"error": "teacher_only"})
@@ -602,17 +599,25 @@ def make_handler(app: Application):
                         "stations": app.sanitize_blob_for_client(sid, blob, is_teacher_test=True),
                     })
                     return
-                if manual or not sid:
-                    if not name or cid not in ALLOWED_CLASSES:
-                        self._send_json(400, {"error": "invalid_name_or_class", "message": "请选择班级并输入真实姓名"})
-                        return
-                    sid = make_manual_student_id(cid, name)
-                profile = app.store.ensure_student(sid, class_id=cid, name=name, is_test=False)
-                blob = app._get_or_init_blob(sid)
+                # v1.41: strictly roster-only student login (no manual/out-of-roster temporary names)
+                roster_entry = app.store.roster_by_id.get(sid)
+                if not roster_entry:
+                    self._send_json(403, {
+                        "error": "not_in_roster",
+                        "message": "请从本班已导入花名册中搜索并点选你的姓名登录（不支持名单外手填姓名）",
+                    })
+                    return
+                profile = app.store.ensure_student(
+                    roster_entry["id"],
+                    class_id=roster_entry["classId"],
+                    name=roster_entry["name"],
+                    is_test=False,
+                )
+                blob = app._get_or_init_blob(roster_entry["id"])
                 self._send_json(200, {
                     "ok": True,
                     "profile": profile,
-                    "stations": app.sanitize_blob_for_client(sid, blob, is_teacher_test=False),
+                    "stations": app.sanitize_blob_for_client(roster_entry["id"], blob, is_teacher_test=False),
                 })
                 return
 
@@ -993,9 +998,8 @@ def make_handler(app: Application):
 
             # ---------- Teacher Control & Test Mode ----------
             if path == "/api/exam_control":
-                flag = bool(data.get("open", False))
-                app.store.set_exam_open(flag)
-                self._send_json(200, {"ok": True, "examOpen": flag})
+                # v1.41: exams remain always open per class (auto-unlocked once required stations pass)
+                self._send_json(200, {"ok": True, "examOpen": True})
                 return
 
             if path == "/api/teacher/test_session":

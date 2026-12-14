@@ -137,13 +137,13 @@ h1,h2,h3,p{margin:0}
     <h1 class="hook">10 号柜里的盲盒不见了，<span class="em">12 小时监控要从头看吗？</span></h1>
     <div class="video-stage">
       <div class="video-wrap" id="videoWrap">
-        <img class="poster" src="/intro/art/poster_locker.jpg" alt="小区智能快递柜开场">
-        <video id="storyVideo" playsinline preload="metadata" poster="/intro/art/poster_locker.jpg"></video>
+        <img class="poster" src="/static/assets/story_hub_crisis.jpg" alt="第10号智能快递柜失窃现场">
+        <video id="storyVideo" playsinline preload="metadata" poster="/static/assets/story_hub_crisis.jpg"></video>
         <div class="fallback" id="fallbackBox">
-          <img id="fb0" class="on" src="/intro/art/poster_locker.jpg" alt="驿站快递柜">
-          <img id="fb1" src="/intro/art/scene_empty_shelf.jpg" alt="10号柜空了">
-          <img id="fb2" src="/intro/art/scene_monitor_scrub.jpg" alt="从头慢慢翻监控">
-          <img id="fb3" src="/intro/art/scene_midpoint.jpg" alt="先看正中间那一刻">
+          <img id="fb0" class="on" src="/static/assets/story_hub_crisis.jpg" alt="10号柜盲盒不见了">
+          <img id="fb1" src="/static/assets/story_s1_battery.jpg" alt="百格储物墙只剩7格电">
+          <img id="fb2" src="/static/assets/story_s2_warehouse.jpg" alt="小慢逐条翻千单冒烟">
+          <img id="fb3" src="/static/assets/story_s3_monitor.jpg" alt="夕阳监控剪辑室">
         </div>
         <div class="scene-tag" id="sceneTag">阿星的紧急求助</div>
         <div class="subtitles" id="subtitle" aria-live="polite"></div>
@@ -208,27 +208,27 @@ h1,h2,h3,p{margin:0}
     <p class="sub">三关三种完全不同的玩法，一起帮阿星破案！</p>
     <div class="cards-3">
       <article class="scard">
-        <img src="/intro/art/preview_guess.jpg" alt="脉冲开锁找单号">
+        <img src="/static/assets/story_s1_battery.jpg" alt="脉冲开锁找单号">
         <div class="scard-body">
           <span class="scard-badge">第一关 · 智能储物墙</span>
-          <h3>脉冲开锁找单号</h3>
-          <p>拖动激光游标切半 1–100 号柜墙，试试把编号打乱会发生什么？</p>
+          <h3>7 格电破解 100 号柜墙</h3>
+          <p>电子锁红灯告急！拖动脉冲游标找出最省电的开锁捷径，再试试打乱柜号会发生什么？</p>
         </div>
       </article>
       <article class="scard">
-        <img src="/intro/art/preview_scale.jpg" alt="百万总库极速飙车">
+        <img src="/static/assets/story_s2_warehouse.jpg" alt="云端总库飙赢小慢">
         <div class="scard-body">
           <span class="scard-badge">第二关 · 云端物流总库</span>
-          <h3>飙赢慢吞吞老机器</h3>
-          <p>把范围从 1 千拉到 1 亿，看老机器冒烟，亲手装芯片通电试跑！</p>
+          <h3>飙赢冒烟的老机器小慢</h3>
+          <p>数据涨到 1 千甚至 1 亿，看小慢逐条翻找冒烟，亲手装三步芯片教机器人提速！</p>
         </div>
       </article>
       <article class="scard">
-        <img src="/intro/art/preview_timeline.jpg" alt="手剪12小时监控带">
+        <img src="/static/assets/story_s3_monitor.jpg" alt="手剪12小时监控带">
         <div class="scard-body">
           <span class="scard-badge">第三关 · 夕阳监控室</span>
-          <h3>手剪 12 小时监控带</h3>
-          <p>看真实监控画面“箱子在不在”，亲手落剪刀揪出错拿包裹的人！</p>
+          <h3>6 格电手剪 12 小时监控带</h3>
+          <p>看清定格画面“箱子还在还是已空”，亲手拿剪刀剪出抱错盲盒的真相！</p>
         </div>
       </article>
     </div>
@@ -258,8 +258,8 @@ h1,h2,h3,p{margin:0}
   <div class="modal-box">
     <button type="button" class="modal-close" id="closeReplayBtn">× 关闭回放（Esc）</button>
     <div class="modal-media" id="replayMedia">
-      <video id="replayVideo" playsinline controls preload="metadata" poster="/intro/art/poster_locker.jpg"></video>
-      <div class="rfb"><img id="replayStill" src="/intro/art/poster_locker.jpg" alt="剧情回放"></div>
+      <video id="replayVideo" playsinline controls preload="metadata" poster="/static/assets/story_hub_crisis.jpg"></video>
+      <div class="rfb"><img id="replayStill" src="/static/assets/story_hub_crisis.jpg" alt="剧情回放"></div>
       <div class="modal-sub" id="replaySub"></div>
     </div>
   </div>
@@ -429,8 +429,8 @@ h1,h2,h3,p{margin:0}
         rTime += 0.2;
         if(rTime >= 52){ clearInterval(rTimer); rTimer = null; return; }
         var c = cueAt(rTime);
-        var map = {fb0:'poster_locker.jpg',fb1:'scene_empty_shelf.jpg',fb2:'scene_monitor_scrub.jpg',fb3:'scene_midpoint.jpg'};
-        $('replayStill').src = '/intro/art/' + map[c.img];
+        var map = {fb0:'story_hub_crisis.jpg',fb1:'story_s1_battery.jpg',fb2:'story_s2_warehouse.jpg',fb3:'story_s3_monitor.jpg'};
+        $('replayStill').src = '/static/assets/' + map[c.img];
         $('replaySub').textContent = c.t;
       }, 200);
     } else {
