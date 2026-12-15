@@ -36,7 +36,7 @@ def run_audit() -> list[str]:
         ROOT / "static" / "student.html",
         ROOT / "static" / "exam.html",
         ROOT / "static" / "reward.html",
-        ROOT / "static" / "js" / "station_app.js",
+        ROOT / "static" / "js" / "rpg_world.js",
         ROOT / "intro" / "intro.html",
     ]
     forbidden_student_patterns = [
@@ -125,9 +125,21 @@ def run_audit() -> list[str]:
     s_html = (ROOT / "static" / "student.html").read_text(encoding="utf-8")
     if "manualName" in s_html or "manualUseBtn" in s_html:
         errors.append("static/student.html v1.41 不再提供名单外手动加名入口")
-    for sb in ("story_hub_crisis.jpg", "story_s1_battery.jpg", "story_s2_warehouse.jpg", "story_s3_monitor.jpg"):
+    for sb in (
+        "story_hub_crisis.jpg",
+        "story_s1_battery.jpg",
+        "story_s2_warehouse.jpg",
+        "story_s3_monitor.jpg",
+        "map_station_rpg.jpg",
+        "bg_warehouse_rpg.jpg",
+        "tb_obj_p59.jpg",
+        "tb_s1_p60.jpg",
+        "tb_s2_p61.jpg",
+        "tb_s3_p61.jpg",
+        "tb_reward_p62.jpg",
+    ):
         if not (ROOT / "static" / "assets" / sb).is_file():
-            errors.append(f"缺少沉浸式剧情分镜图 static/assets/{sb}")
+            errors.append(f"缺少必需视觉/教材资源 static/assets/{sb}")
 
     return errors
 

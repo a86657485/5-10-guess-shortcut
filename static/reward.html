@@ -9,7 +9,7 @@
     .rew-shell {
       position: fixed; top: 52px; left: 0; right: 0; bottom: 0;
       padding: 12px 16px; display: grid;
-      grid-template-columns: minmax(0, 1.3fr) minmax(310px, 0.85fr);
+      grid-template-columns: minmax(0, 1.3fr) minmax(320px, 0.88fr);
       gap: 14px; overflow: hidden; background: var(--bg);
     }
     .radar-panel {
@@ -26,33 +26,49 @@
     .tier-btn.on { background: var(--orange); border-color: var(--orange); color: #FFF; }
     .board-stage {
       flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center;
-      background: #23384F; border-radius: 13px; padding: 10px; position: relative; overflow: hidden;
+      background: radial-gradient(circle at center, #264463 0%, #172A3E 100%);
+      border-radius: 13px; padding: 10px; position: relative; overflow: hidden;
+    }
+    .sonar-sweep {
+      position: absolute; top: 50%; left: 50%; width: 520px; height: 520px;
+      margin-top: -260px; margin-left: -260px; border-radius: 50%;
+      border: 1px dashed rgba(126, 226, 188, 0.18); pointer-events: none;
+    }
+    .sonar-pulse-ring {
+      position: absolute; width: 28px; height: 28px; border-radius: 50%;
+      border: 3px solid #7EE2BC; pointer-events: none; z-index: 6;
+      transform: translate(-50%, -50%) scale(0.4); opacity: 0.95;
+      animation: sonarWave 0.72s ease-out forwards;
+    }
+    @keyframes sonarWave {
+      0% { transform: translate(-50%, -50%) scale(0.4); opacity: 0.95; }
+      100% { transform: translate(-50%, -50%) scale(6.5); opacity: 0; }
     }
     .sonar-grid {
-      display: grid; gap: 3px; width: 100%; max-width: 520px; max-height: 100%;
-      aspect-ratio: 1 / 1;
+      display: grid; gap: 3px; width: 100%; max-width: 516px; max-height: 100%;
+      aspect-ratio: 1 / 1; position: relative; z-index: 2;
     }
     .s-cell {
-      border: 1px solid rgba(255,255,255,0.22); border-radius: 5px;
+      border: 1px solid rgba(255,255,255,0.24); border-radius: 5px;
       background: linear-gradient(180deg, #F5A345, #E07424); color: #FFF;
       font-size: 11px; font-weight: 900; cursor: pointer;
       display: flex; align-items: center; justify-content: center;
       padding: 0; transition: background .25s, opacity .25s, transform .12s;
       user-select: none;
     }
-    .s-cell:hover:not(.off):not(.won) { transform: scale(1.06); box-shadow: 0 0 0 2px #FFF; z-index: 2; }
+    .s-cell:hover:not(.off):not(.won) { transform: scale(1.07); box-shadow: 0 0 0 2px #FFF; z-index: 3; }
     .s-cell.off {
-      background: #2E4B6B; border-color: rgba(160,196,232,0.18);
-      color: #8CA9C7; opacity: 0.62; cursor: default;
+      background: #223B56; border-color: rgba(160,196,232,0.16);
+      color: #7997B5; opacity: 0.56; cursor: default;
     }
     .s-cell.pinged {
-      background: #1C6B9E; border-color: #9ED5FA; color: #FFF; opacity: 1;
-      font-size: 14px;
+      background: #1B759F; border-color: #9EE8FF; color: #FFF; opacity: 1;
+      font-size: 14px; box-shadow: 0 0 8px rgba(126, 226, 188, 0.45);
     }
     .s-cell.hit {
       background: linear-gradient(135deg, #21966B, #167250);
       border: 2px solid #FFE27A; color: #FFF; font-size: 18px;
-      box-shadow: 0 0 14px rgba(255,226,122,0.8); opacity: 1;
+      box-shadow: 0 0 16px rgba(255,226,122,0.85); opacity: 1;
     }
     .s-cell.missed-reveal {
       background: #B83227; border: 2px solid #FFE27A; color: #FFF; font-size: 15px; opacity: 1;
@@ -60,29 +76,51 @@
     .s-cell.dense { font-size: 9px; border-radius: 3px; }
     .side-panel {
       background: var(--card); border: 1.5px solid var(--line); border-radius: 16px;
-      padding: 14px; display: flex; flex-direction: column; gap: 10px;
+      padding: 13px 14px; display: flex; flex-direction: column; gap: 9px;
       min-height: 0; overflow-y: auto;
     }
     .stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
     .stat-box {
       background: #FAF5EB; border: 1px solid #E5DAC4; border-radius: 10px;
-      padding: 8px; text-align: center;
+      padding: 7px 6px; text-align: center;
     }
-    .stat-num { font-size: 20px; font-weight: 900; color: var(--orange); line-height: 1.1; }
+    .stat-num { font-size: 19px; font-weight: 900; color: var(--orange); line-height: 1.1; }
     .stat-lbl { font-size: 11px; color: var(--muted); font-weight: 700; margin-top: 2px; }
-    .ping-log { display: flex; flex-direction: column; gap: 5px; max-height: 150px; overflow-y: auto; }
+    .eff-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 9px;
+      background: #E7F6F0; border: 1px solid #8CD5BA; color: #165D44; font-size: 12.5px; font-weight: 800;
+    }
+    .ping-log { display: flex; flex-direction: column; gap: 5px; max-height: 145px; overflow-y: auto; }
     .ping-row {
       padding: 6px 9px; border-radius: 8px; background: #FAF5EB;
-      font-size: 12.5px; display: flex; justify-content: space-between; align-items: center;
+      font-size: 12px; display: flex; justify-content: space-between; align-items: center;
     }
     .lock-wrap {
       grid-column: 1 / -1; margin: auto; max-width: 500px; background: var(--card);
       border: 2px solid var(--line); border-radius: 16px; padding: 24px; text-align: center;
       display: flex; flex-direction: column; gap: 12px;
     }
+    .tb-modal-overlay {
+      position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 95;
+      background: rgba(15, 23, 35, 0.72); display: none; align-items: center; justify-content: center; padding: 14px;
+    }
+    .tb-modal-overlay.show { display: flex; }
+    .tb-modal-card {
+      width: 820px; max-width: 96vw; max-height: 92vh; overflow-y: auto;
+      background: #FFF; border: 2.5px solid #2F557F; border-radius: 18px;
+      padding: 16px 18px; box-shadow: 0 20px 55px rgba(0,0,0,0.42);
+    }
+    .tb-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 14px; align-items: start; margin-top: 10px; }
+    .tb-img-box { border: 1.5px solid #C8D7E8; border-radius: 10px; padding: 8px; background: #FFF; }
+    .tb-img-box img { width: 100%; height: auto; display: block; border-radius: 6px; }
+    .tb-sci { background: #F5F9FD; border: 1.5px solid #C8D7E8; border-left: 4px solid #2F557F; border-radius: 10px; padding: 10px 12px; margin-bottom: 9px; }
+    .tb-sci h3 { margin: 0 0 5px; font-size: 13.5px; color: #1E3A5F; }
+    .tb-sci p, .tb-sci li { margin: 0; font-size: 13px; color: #243342; line-height: 1.55; }
+    .tb-sci ul { margin: 4px 0 0 18px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
     @media (max-width: 1080px) {
       .rew-shell { grid-template-columns: minmax(0, 1.15fr) minmax(270px, 0.85fr); gap: 10px; padding: 10px; }
       .sonar-grid { max-width: 440px; }
+      .tb-grid { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -93,12 +131,13 @@
         <span class="brand-badge">🎯</span>
         <span>考后奖励 · 迷雾校园声呐寻箱</span>
       </div>
-      <span class="hud-chip" style="background:#E6F5EE;color:#19684C">二维折半拓展 · 探宝星与测评成绩独立</span>
+      <span class="hud-chip" style="background:#E6F5EE;color:#19684C">逻辑解谜 · 二维折半拓展（探宝星独立）</span>
     </div>
     <div class="hud-right">
+      <button type="button" class="btn blue" id="p62CardBtn" style="padding:5px 11px;font-size:12px">📖 教材 p.62 二维拓展卡</button>
       <span class="hud-chip" id="whoChip">读取中…</span>
       <span class="hud-chip star" id="rewStarChip">探宝星：0 ★</span>
-      <button type="button" class="btn ghost" id="backHubBtn" style="padding:6px 12px;font-size:12.5px">← 返回驿站大厅</button>
+      <button type="button" class="btn ghost" id="backHubBtn" style="padding:6px 12px;font-size:12.5px">← 返回 2D 驿站</button>
     </div>
   </header>
 
@@ -108,6 +147,40 @@
       <h2 style="margin:0;font-size:19px">正在启动迷雾校园声呐雷达…</h2>
     </div>
   </main>
+
+  <!-- Rigorous Textbook p.62 Learn Card Modal -->
+  <div class="tb-modal-overlay" id="p62Modal" role="dialog" aria-modal="true" aria-labelledby="p62Title">
+    <div class="tb-modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+        <h2 id="p62Title" style="margin:0;font-size:17.5px;color:#1E3A5F">📖 教材拓展先学卡 · 二维区域中的二分查找（第 62 页）</h2>
+        <button type="button" id="p62CloseBtn" style="height:30px;padding:0 12px;border-radius:999px;background:#1E2B3A;color:#FFF;font-size:12px;font-weight:800;border:0;cursor:pointer">× 关闭（Esc）</button>
+      </div>
+      <div class="tb-grid">
+        <div class="tb-img-box">
+          <img src="/static/assets/tb_reward_p62.jpg" alt="教材第62页拓展与提升2猜位置游戏图示">
+          <div style="font-size:11.5px;font-weight:800;color:#345982;margin-top:6px;text-align:center">浙教版《信息科技》五年级上册 · 第 62 页 拓展与提升 2（纯学生图示）</div>
+        </div>
+        <div>
+          <div class="tb-sci">
+            <h3>一、从一维数轴到二维坐标网格的迁移</h3>
+            <p>一维猜数问题仅需沿单一数轴方向进行折半排除；在 <b>10×10</b> 或 <b>16×16</b> 的二维有序坐标网格中，行编号（自上而下）与列编号（自左向右）均满足有序性，可将二分法同时应用于行、列两个维度。</p>
+          </div>
+          <div class="tb-sci">
+            <h3>二、单次中点探测的排除效率</h3>
+            <ul>
+              <li>选取当前有效矩形区域的<b>中心点（中行、中列）</b>探测；</li>
+              <li>声呐同时返回目标相对探测点的行方向（上/下）与列方向（左/右）反馈；</li>
+              <li>据此可一次性排除当前矩形中高达 <b>3/4（约 75%）</b> 的无效区域，仅需极少探测次数即可收敛至唯一坐标。</li>
+            </ul>
+          </div>
+          <div class="tb-sci">
+            <h3>三、拓展思维结论</h3>
+            <p>二分法的本质不局限于一维数字比较；凡是在多维空间中各维度具备有序性且可获得方向性判定反馈的问题，均可通过「逐维折半」显著降低查找规模。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script>
   (function () {
@@ -128,7 +201,9 @@
       game: null,
       wrapQ: null,
       wrapDone: false,
-      lastMsg: '点击亮橙色操场的正中央投放第 1 发声呐，看回波一次性熄灭大片无效网格！',
+      lastElimCount: 0,
+      lastElimPct: 0,
+      lastMsg: '点击亮橙色操场的正中央投放第 1 发声呐，观察雷达波如何一次排除高达 75% 的网格！',
       lastMsgTone: ''
     };
 
@@ -166,12 +241,12 @@
         var osc = ctx.createOscillator();
         var gain = ctx.createGain();
         osc.type = ok ? 'sine' : 'sawtooth';
-        osc.frequency.setValueAtTime(ok ? 620 : 210, ctx.currentTime);
-        osc.frequency.exponentialRampToValueAtTime(ok ? 940 : 140, ctx.currentTime + 0.16);
+        osc.frequency.setValueAtTime(ok ? 660 : 210, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(ok ? 1040 : 140, ctx.currentTime + 0.16);
         gain.gain.setValueAtTime(0.08, ctx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.24);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
         osc.connect(gain); gain.connect(ctx.destination);
-        osc.start(); osc.stop(ctx.currentTime + 0.25);
+        osc.start(); osc.stop(ctx.currentTime + 0.26);
       } catch (e) {}
     }
     function fireConfetti() {
@@ -197,6 +272,11 @@
     $('backHubBtn').onclick = function () {
       location.href = preserveUrl('/static/student.html', { jump: 'HUB' });
     };
+    $('p62CardBtn').onclick = function () { $('p62Modal').classList.add('show'); $('p62CloseBtn').focus(); };
+    $('p62CloseBtn').onclick = function () { $('p62Modal').classList.remove('show'); };
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && $('p62Modal').classList.contains('show')) $('p62Modal').classList.remove('show');
+    });
 
     function showLocked(msg) {
       $('rewMain').innerHTML = '<div class="lock-wrap">'
@@ -229,11 +309,26 @@
         state.profile = r.data.profile;
         state.game = r.data.stations.REWARD;
         state.wrapQ = r.data.stations.prompts.REWARD;
+        state.lastElimCount = 0;
+        state.lastElimPct = 0;
         state.lastMsg = '新局开始！点击亮橙色操场的正中央投放声呐，按上下左右回波迅速排除大片网格！';
         state.lastMsgTone = '';
         syncHud();
         renderBoard();
       });
+    }
+
+    function spawnSonarRing(btnEl) {
+      var stage = $('boardStage');
+      if (!stage || !btnEl) return;
+      var sRect = stage.getBoundingClientRect();
+      var bRect = btnEl.getBoundingClientRect();
+      var ring = document.createElement('div');
+      ring.className = 'sonar-pulse-ring';
+      ring.style.left = (bRect.left - sRect.left + bRect.width / 2) + 'px';
+      ring.style.top = (bRect.top - sRect.top + bRect.height / 2) + 'px';
+      stage.appendChild(ring);
+      setTimeout(function () { if (ring.parentNode) ring.parentNode.removeChild(ring); }, 760);
     }
 
     function renderBoard() {
@@ -276,6 +371,14 @@
           + '<b style="color:' + (pg.dir === '命中' ? '#1F7A5A' : '#D9621C') + '">' + (ARROWS[pg.dir] || '') + ' ' + esc(pg.dir) + '</b></div>';
       }).join('') || '<div class="fb-banner">还没有发射声呐。提示：先点亮橙色矩形的<b>正中间</b>，一发就能同时切掉上下和左右！</div>';
 
+      var effHtml = '';
+      if (state.lastElimCount > 0 && !g.won) {
+        var superCut = state.lastElimPct >= 65;
+        effHtml = '<div class="eff-pill">'
+          + (superCut ? '🏆 完美二维象限腰斩！' : '📡 本发声呐回波：')
+          + '一口气排除了 <b>' + state.lastElimCount + '</b> 格（缩减约 <b>' + state.lastElimPct + '%</b>）</div>';
+      }
+
       var wrapHtml = '';
       if (g.won && state.wrapQ) {
         if (state.wrapDone) {
@@ -301,7 +404,8 @@
         + '    </div>'
         + '    <button type="button" class="btn ghost" id="newRoundBtn" style="padding:5px 12px;font-size:12.5px">↻ 再来一局</button>'
         + '  </div>'
-        + '  <div class="board-stage">'
+        + '  <div class="board-stage" id="boardStage">'
+        + '    <div class="sonar-sweep"></div>'
         + '    <div class="sonar-grid" id="sonarGrid" style="grid-template-columns:repeat(' + n + ',1fr)">' + cellsHtml + '</div>'
         + '  </div>'
         + '  <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--muted);font-weight:700">'
@@ -319,6 +423,7 @@
         + '    <div class="stat-box"><div class="stat-num">' + used + ' / ' + maxP + '</div><div class="stat-lbl">已投声呐</div></div>'
         + '    <div class="stat-box"><div class="stat-num">' + Math.round(100 * (n * n - remain) / (n * n)) + '%</div><div class="stat-lbl">已排除面积</div></div>'
         + '  </div>'
+        +    effHtml
         + '  <div class="fb-banner ' + state.lastMsgTone + '">' + esc(state.lastMsg) + '</div>'
         +    wrapHtml
         + '  <div style="font-size:13px;font-weight:900;color:var(--blue)">声呐回波记录</div>'
@@ -333,6 +438,9 @@
       Array.prototype.forEach.call($('sonarGrid').querySelectorAll('.s-cell'), function (btn) {
         btn.onclick = function () {
           if (g.won || g.outOfPings) return;
+          var clickedBtn = this;
+          var prevRemain = (g.rHi - g.rLo + 1) * (g.cHi - g.cLo + 1);
+          spawnSonarRing(clickedBtn);
           var r = Number(this.getAttribute('data-r'));
           var c = Number(this.getAttribute('data-c'));
           api('/api/reward/ping', {
@@ -342,6 +450,10 @@
             if (res.status !== 200 || !res.data.ok) return;
             state.profile = res.data.profile;
             state.game = res.data.stations.REWARD;
+            var ng = state.game;
+            var newRemain = (ng.rHi - ng.rLo + 1) * (ng.cHi - ng.cLo + 1);
+            state.lastElimCount = Math.max(0, prevRemain - newRemain);
+            state.lastElimPct = prevRemain > 0 ? Math.round(100 * state.lastElimCount / prevRemain) : 0;
             state.lastMsg = res.data.message;
             state.lastMsgTone = res.data.won ? 'ok' : (res.data.outOfPings ? 'err' : 'warn');
             syncHud();
