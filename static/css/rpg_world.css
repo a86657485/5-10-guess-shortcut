@@ -1,0 +1,396 @@
+/* 五年级第10课《第10号智能驿站大追查》全屏 2D RPG 游戏样式（严格兼容 Win7 Chrome 109：禁用 inset 简写与 8 位 Hex） */
+:root {
+  --bg: #1B2432;
+  --paper: #FFFBF1;
+  --parchment: #F6ECD9;
+  --ink: #1E293B;
+  --muted: #52657A;
+  --orange: #D9621C;
+  --orange-bright: #F59A38;
+  --blue: #2F557F;
+  --green: #1F7A5A;
+  --red: #C43D33;
+  --wood-dark: #2C2119;
+  --wood-mid: #473426;
+  --gold-line: #E0B26C;
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; width: 100%; height: 100%; overflow: hidden;
+  background: var(--bg); color: var(--ink);
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  user-select: none;
+}
+button, input, select { font: inherit; }
+button { cursor: pointer; border: 0; }
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid var(--orange-bright); outline-offset: 2px;
+}
+.hidden { display: none !important; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+
+/* ==================== Slim RPG Top Bar (48px) ==================== */
+.rpg-hud {
+  height: 48px; padding: 0 12px;
+  background: linear-gradient(180deg, #32251C, #241A13);
+  border-bottom: 2px solid #7A5838;
+  color: #FFF6E5;
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  position: relative; z-index: 40;
+}
+.rpg-brand {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 14.5px; font-weight: 900; color: #FFE3B3; white-space: nowrap;
+}
+.rpg-badge {
+  width: 26px; height: 26px; border-radius: 8px;
+  background: linear-gradient(135deg, #F59A38, #D9621C); color: #FFF;
+  font-size: 13px; font-weight: 900; display: inline-flex; align-items: center; justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35); flex-shrink: 0;
+}
+.rpg-nav { display: flex; align-items: center; gap: 4px; }
+.rpg-pill {
+  padding: 4px 9px; border-radius: 999px; font-size: 12px; font-weight: 800;
+  background: rgba(255, 245, 224, 0.12); color: #E7D6BC;
+  border: 1.5px solid rgba(224, 178, 108, 0.28); white-space: nowrap;
+  transition: background .15s, border-color .15s;
+}
+.rpg-pill:hover { background: rgba(255, 245, 224, 0.22); color: #FFF; }
+.rpg-pill.active { background: var(--orange); border-color: #FFD294; color: #FFF; }
+.rpg-pill.done { background: rgba(31, 122, 90, 0.85); border-color: #7EE2BC; color: #FFF; }
+.rpg-pill.locked { opacity: 0.48; }
+.rpg-spacer { flex: 1; min-width: 0; }
+.rpg-chip {
+  padding: 3px 9px; border-radius: 999px; font-size: 12px; font-weight: 800;
+  background: rgba(255, 245, 224, 0.14); color: #FFE9C7;
+  border: 1px solid rgba(224, 178, 108, 0.35); white-space: nowrap;
+}
+.rpg-chip.star { background: rgba(217, 98, 28, 0.35); color: #FFD89B; border-color: #F59A38; }
+.rpg-tool {
+  height: 30px; padding: 0 10px; border-radius: 999px; font-size: 12px; font-weight: 800;
+  display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+}
+.rpg-tool.book { background: #2D537B; color: #FFF; border: 1px solid #7EB0E0; }
+.rpg-tool.book:hover { background: #3B6896; }
+.rpg-tool.undo { background: rgba(255, 245, 224, 0.16); color: #FFF; border: 1px solid rgba(255, 245, 224, 0.3); }
+.rpg-tool.talisman {
+  background: linear-gradient(135deg, #F5A623, #D9621C); color: #FFF;
+  border: 1px solid #FFE2A8; box-shadow: 0 2px 8px rgba(217, 98, 28, 0.45);
+}
+.rpg-tool.talisman:disabled { opacity: 0.42; cursor: not-allowed; }
+.rpg-tool.switch { background: transparent; color: #D8C5A8; border: 1px solid rgba(216, 197, 168, 0.35); font-size: 11.5px; }
+
+/* ==================== Fullscreen Game Stage ==================== */
+.rpg-viewport {
+  position: relative; width: 100%; height: calc(100vh - 48px);
+  overflow: hidden; background: #141A24;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Login Overlay (Clean Roster Selection over Sunlit Game Title Backdrop) */
+.login-layer {
+  position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 35;
+  background: radial-gradient(circle at 30% 20%, rgba(245, 154, 56, 0.25), rgba(20, 26, 36, 0.92)),
+              url('/static/assets/story_hub_crisis.jpg') center/cover no-repeat;
+  display: none; align-items: center; justify-content: center; padding: 16px;
+}
+.login-layer.on { display: flex; }
+.login-panel {
+  width: 900px; max-width: 96vw; max-height: 90vh;
+  background: rgba(255, 251, 241, 0.96);
+  border: 3px solid var(--gold-line); border-radius: 22px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  display: grid; grid-template-columns: 1.05fr 1fr; gap: 18px; padding: 18px;
+}
+.login-hero {
+  position: relative; border-radius: 16px; overflow: hidden; min-height: 360px;
+  border: 2px solid #D9B786; background: #2C2119;
+}
+.login-hero img.bg { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+.login-hero-caption {
+  position: absolute; left: 12px; right: 12px; bottom: 12px; padding: 10px 12px;
+  border-radius: 12px; background: rgba(28, 20, 14, 0.86); color: #FFF4E0;
+  border: 1px solid rgba(224, 178, 108, 0.55);
+}
+.class-tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+.class-tab {
+  height: 36px; border-radius: 9px; font-weight: 800; font-size: 13.5px;
+  background: #EFE4CE; color: #544332; border: 1.5px solid transparent;
+}
+.class-tab.on { background: var(--orange); color: #FFF; border-color: #9E420E; }
+.field-ctrl {
+  width: 100%; height: 36px; padding: 0 11px; border-radius: 9px;
+  border: 1.5px solid #D9C8AE; background: #FFF; font-size: 13.5px; color: var(--ink);
+}
+.name-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;
+  max-height: 170px; overflow-y: auto; padding: 6px; margin-top: 6px;
+  border-radius: 10px; background: #F7EFE0; border: 1.5px solid #E2D2B8;
+}
+.name-btn {
+  height: 36px; border-radius: 8px; font-size: 13.5px; font-weight: 800;
+  background: #FFF; color: var(--ink); border: 1.5px solid #DFD0B8;
+}
+.name-btn:hover { border-color: var(--orange); background: #FFF5E5; }
+.name-btn.on { background: var(--orange); color: #FFF; border-color: var(--orange); }
+
+/* ==================== 16:9 Canvas Stage + Diegetic RPG Overlays ==================== */
+.game-frame {
+  position: relative; width: 100%; height: 100%;
+  max-width: calc((100vh - 48px) * 16 / 9);
+  max-height: calc(100vw * 9 / 16);
+  aspect-ratio: 16 / 9;
+  background: #1B2330; overflow: hidden;
+  box-shadow: 0 0 42px rgba(0, 0, 0, 0.65);
+}
+#rpgCanvas {
+  width: 100%; height: 100%; display: block; cursor: pointer;
+}
+
+/* Floating RPG Top-Left Quest Objective Banner (Diegetic, Transparent Parchment) */
+.quest-banner {
+  position: absolute; top: 10px; left: 12px; z-index: 15; max-width: 56%;
+  background: rgba(34, 24, 17, 0.86); color: #FFF5E4;
+  border: 1.5px solid rgba(224, 178, 108, 0.72); border-radius: 12px;
+  padding: 7px 12px; display: flex; align-items: center; gap: 9px;
+  pointer-events: auto;
+}
+.quest-banner img {
+  width: 38px; height: 38px; border-radius: 50%; object-fit: cover; object-position: top;
+  border: 2px solid var(--orange-bright); background: #FFF; flex-shrink: 0;
+}
+.quest-banner-title { font-size: 11.5px; font-weight: 900; color: #F7B764; letter-spacing: .02em; }
+.quest-banner-text { font-size: 13px; font-weight: 700; color: #FFF8EC; line-height: 1.35; }
+
+/* Floating RPG Top-Right Room Quick Buttons */
+.room-tools {
+  position: absolute; top: 10px; right: 12px; z-index: 15;
+  display: flex; align-items: center; gap: 6px;
+}
+.room-mini-btn {
+  height: 32px; padding: 0 11px; border-radius: 999px;
+  background: rgba(34, 24, 17, 0.85); color: #FFE8C4;
+  border: 1.5px solid rgba(224, 178, 108, 0.65); font-size: 12px; font-weight: 800;
+}
+.room-mini-btn:hover { background: var(--orange); color: #FFF; border-color: #FFE0B0; }
+
+/* Diegetic Action Dock (Bottom-Center over Canvas — contextual action buttons, NEVER white form wall!) */
+.action-dock {
+  position: absolute; left: 14px; right: 14px; bottom: 10px; z-index: 18;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 10px;
+  pointer-events: none;
+}
+.action-dock > * { pointer-events: auto; }
+
+/* JRPG Bottom Dialogue & Single-Beat Interaction Box (translucent dark-wood / gold RPG frame) */
+.jrpg-bar {
+  position: absolute; left: 16px; right: 16px; bottom: 12px; z-index: 24;
+  background: linear-gradient(180deg, rgba(38, 27, 19, 0.96), rgba(24, 17, 12, 0.98));
+  border: 2.5px solid var(--gold-line); border-radius: 16px;
+  padding: 12px 16px; color: #FFF6E6;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  display: none; flex-direction: column; gap: 9px;
+}
+.jrpg-bar.show { display: flex; }
+.jrpg-top { display: flex; gap: 13px; align-items: flex-start; }
+.jrpg-face {
+  width: 66px; height: 66px; border-radius: 14px; object-fit: cover; object-position: top;
+  border: 2.5px solid var(--orange-bright); background: #FFF5E4; flex-shrink: 0;
+}
+.jrpg-face.blue { border-color: #7BB4E3; }
+.jrpg-name {
+  display: inline-block; padding: 2px 10px; border-radius: 999px;
+  background: var(--orange); color: #FFF; font-size: 12px; font-weight: 900; margin-bottom: 4px;
+}
+.jrpg-name.blue { background: #345982; }
+.jrpg-line { font-size: 15px; font-weight: 700; line-height: 1.5; color: #FFF8EC; margin: 0; }
+.jrpg-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.jrpg-opt {
+  flex: 1 1 240px; text-align: left; padding: 9px 13px; border-radius: 11px;
+  background: rgba(255, 248, 232, 0.11); color: #FFF7E8;
+  border: 1.5px solid rgba(224, 178, 108, 0.52); font-size: 13.5px; font-weight: 800;
+  transition: background .14s, border-color .14s, transform .1s;
+}
+.jrpg-opt:hover { background: rgba(245, 154, 56, 0.28); border-color: #FFD294; transform: translateY(-1px); }
+.jrpg-opt.picked { background: rgba(217, 98, 28, 0.72); border-color: #FFE1AD; color: #FFF; }
+.jrpg-opt.err { border-color: #FF7B73; background: rgba(196, 61, 51, 0.45); }
+.jrpg-opt.ok { border-color: #6CE0B3; background: rgba(31, 122, 90, 0.65); }
+.jrpg-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.jrpg-fb { font-size: 13px; font-weight: 800; color: #FFD28A; }
+.jrpg-fb.err { color: #FFA29B; }
+.jrpg-fb.ok { color: #87F0C5; }
+
+/* S2 Chip Bench Diegetic Dock (over bottom half of Canvas test runway) */
+.chip-dock {
+  position: absolute; left: 22px; right: 22px; bottom: 12px; z-index: 22;
+  background: rgba(28, 21, 16, 0.94); border: 2px solid var(--gold-line); border-radius: 16px;
+  padding: 11px 14px; color: #FFF6E5; display: none; flex-direction: column; gap: 8px;
+}
+.chip-dock.show { display: flex; }
+.chip-slots-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+.chip-socket {
+  min-height: 76px; border-radius: 11px; padding: 8px 10px;
+  background: rgba(255, 248, 232, 0.08); border: 2px dashed rgba(224, 178, 108, 0.55);
+  font-size: 12.5px; color: #E2D0B4; display: flex; flex-direction: column; gap: 4px;
+}
+.chip-socket.filled {
+  border-style: solid; border-color: #77B7EE; background: rgba(47, 85, 127, 0.48); color: #FFF;
+}
+.chip-socket.fault { border-color: #FF7B73; background: rgba(196, 61, 51, 0.42); }
+.chip-pool-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.chip-cartridge {
+  text-align: left; padding: 7px 10px; border-radius: 10px;
+  background: linear-gradient(180deg, #4A3728, #36271C); color: #FFF6E6;
+  border: 1.5px solid #D9A760; font-size: 12.5px; font-weight: 800;
+}
+.chip-cartridge:hover:not(:disabled) { border-color: #FFE0A8; background: #5B4330; }
+.chip-cartridge:disabled { opacity: 0.36; cursor: not-allowed; }
+.chip-select {
+  padding: 2px 6px; border-radius: 6px; border: 1px solid #E0B26C;
+  background: #FFFBF1; color: #1E293B; font-size: 12px; font-weight: 800;
+}
+
+/* Buttons */
+.btn {
+  min-height: 38px; padding: 0 16px; border-radius: 11px; font-size: 14px; font-weight: 800;
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  transition: transform .1s, background .15s;
+}
+.btn:active { transform: scale(0.97); }
+.btn.primary { background: linear-gradient(180deg, #EA7524, #CC5614); color: #FFF; box-shadow: 0 4px 14px rgba(217, 98, 28, 0.4); }
+.btn.primary:hover { background: #C24E10; }
+.btn.green { background: linear-gradient(180deg, #27926C, #1B6E50); color: #FFF; }
+.btn.blue { background: linear-gradient(180deg, #3D6B99, #2B4E73); color: #FFF; }
+.btn.ghost { background: #FFF; color: var(--ink); border: 1.5px solid #D6C3A5; }
+.btn.dark { background: rgba(255, 245, 224, 0.14); color: #FFF5E2; border: 1.5px solid rgba(224, 178, 108, 0.55); }
+.btn:disabled { opacity: 0.44; cursor: not-allowed; }
+.focus-ring { box-shadow: 0 0 0 0 rgba(245, 154, 56, 0.72); animation: focusPulse 1.5s infinite; }
+@keyframes focusPulse {
+  0% { box-shadow: 0 0 0 0 rgba(245, 154, 56, 0.72); }
+  70% { box-shadow: 0 0 0 10px rgba(245, 154, 56, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(245, 154, 56, 0); }
+}
+.shake { animation: shakeAnim .36s ease; }
+@keyframes shakeAnim {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  45% { transform: translateX(8px); }
+  70% { transform: translateX(-5px); }
+  88% { transform: translateX(4px); }
+}
+
+/* ==================== Accessible Modals: Storyboard Theater + Rigorous Textbook Learn Card ==================== */
+.overlay {
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 90;
+  background: rgba(14, 20, 30, 0.76); display: none; align-items: center; justify-content: center; padding: 14px;
+}
+.overlay.show { display: flex; }
+.modal-card {
+  width: 720px; max-width: 96vw; max-height: 92vh; overflow-y: auto;
+  background: var(--paper); border: 2.5px solid var(--gold-line); border-radius: 20px;
+  padding: 15px 18px; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5); position: relative;
+}
+.modal-card.theater { width: 780px; background: linear-gradient(180deg, #FFFDF8, #FAF2E3); }
+.modal-card.textbook { width: 840px; background: #FFF; border-color: #345982; }
+.modal-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.modal-x {
+  height: 32px; padding: 0 12px; border-radius: 999px; background: #1E2B3A; color: #FFF; font-size: 12.5px; font-weight: 800;
+}
+
+/* Storyboard Theater inside Modal */
+.story-stage {
+  position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 305px;
+  border-radius: 14px; overflow: hidden; background: #1E2B3A; border: 2px solid #E4CEB0;
+}
+.story-stage img.story-img { width: 100%; height: 100%; object-fit: cover; display: block; animation: storyKenBurns 9s ease-out forwards; }
+.story-stage video.story-vid { width: 100%; height: 100%; object-fit: cover; display: block; background: #111827; }
+@keyframes storyKenBurns { from { transform: scale(1.0); } to { transform: scale(1.045); } }
+.story-scene-pill {
+  position: absolute; top: 9px; left: 9px; z-index: 4; padding: 4px 11px; border-radius: 999px;
+  background: rgba(26, 38, 54, 0.88); color: #FFE4B8; font-size: 12px; font-weight: 800;
+}
+.story-vid-btn {
+  position: absolute; top: 9px; right: 9px; z-index: 4; padding: 4px 11px; border-radius: 999px;
+  background: rgba(217, 98, 28, 0.94); color: #FFF; font-size: 12px; font-weight: 800; border: 1.5px solid #FFE2B3;
+}
+.story-dots {
+  position: absolute; left: 50%; bottom: 9px; transform: translateX(-50%); z-index: 4;
+  display: flex; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(20, 30, 44, 0.65);
+}
+.story-dot { width: 22px; height: 5px; border-radius: 999px; background: rgba(255, 255, 255, 0.36); }
+.story-dot.on { background: #F5A345; }
+.story-dialog {
+  margin-top: 9px; display: flex; gap: 12px; align-items: flex-start;
+  background: #FFF; border: 1.5px solid #E5D4B8; border-radius: 13px; padding: 10px 13px;
+}
+.story-portrait {
+  width: 62px; height: 62px; border-radius: 50%; object-fit: cover; object-position: top;
+  border: 2.5px solid var(--orange); background: #FFF7EB; flex-shrink: 0;
+}
+.story-portrait.blue { border-color: var(--blue); }
+.story-text { margin: 3px 0 0; font-size: 14.5px; font-weight: 700; color: var(--ink); line-height: 1.5; }
+.story-question {
+  margin-top: 8px; padding: 9px 13px; border-radius: 12px;
+  background: linear-gradient(95deg, #FFF3DD, #FFF9EE); border: 2px solid #E89643;
+  color: #743207; font-size: 14px; font-weight: 800; line-height: 1.48;
+}
+.story-foot { margin-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+/* Rigorous Scientific Textbook Learn Card */
+.tb-layout { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 14px; align-items: start; }
+.tb-page-frame {
+  background: #FFF; border: 2px solid #C8D7E8; border-radius: 12px; padding: 8px;
+  box-shadow: 0 4px 14px rgba(30, 43, 58, 0.08);
+}
+.tb-page-frame img { width: 100%; height: auto; display: block; border-radius: 6px; }
+.tb-caption { font-size: 11.5px; font-weight: 800; color: #345982; margin-top: 6px; text-align: center; }
+.tb-sci-box {
+  background: #F6F9FC; border: 1.5px solid #C8D7E8; border-left: 4px solid #2F557F;
+  border-radius: 11px; padding: 10px 12px; margin-bottom: 9px;
+}
+.tb-sci-box h3 { margin: 0 0 5px; font-size: 13.5px; color: #1E3A5F; font-weight: 900; }
+.tb-sci-box p, .tb-sci-box li { margin: 0; font-size: 13px; color: #243342; line-height: 1.55; }
+.tb-sci-box ol, .tb-sci-box ul { margin: 4px 0 0 18px; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+
+.fb-banner {
+  padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; line-height: 1.48;
+  background: #F4EFE6; border-left: 4px solid var(--blue); color: var(--ink);
+}
+.fb-banner.warn { background: #FFF4E0; border-left-color: var(--orange); color: #8C3B0B; }
+.fb-banner.ok { background: #E5F5EE; border-left-color: var(--green); color: #155940; }
+
+/* Celebration FX */
+.fx-celebrate {
+  position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 120;
+  background: rgba(14, 20, 30, 0.66); display: none; align-items: center; justify-content: center; padding: 16px;
+}
+.fx-celebrate.show { display: flex; }
+.fx-box {
+  background: var(--paper); border: 3px solid var(--orange-bright); border-radius: 22px;
+  padding: 22px 28px; text-align: center; max-width: 520px; box-shadow: 0 24px 64px rgba(0,0,0,0.45);
+}
+.confetti-piece {
+  position: fixed; top: -12px; width: 10px; height: 14px; border-radius: 3px; z-index: 125;
+  pointer-events: none; animation: fallDown 1.6s ease-out forwards;
+}
+@keyframes fallDown {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(82vh) rotate(520deg); opacity: 0; }
+}
+
+@media (max-width: 1140px) {
+  .rpg-hud { padding: 0 7px; gap: 4px; }
+  .rpg-brand { font-size: 12.5px; }
+  .rpg-brand-ext { display: none; }
+  .rpg-pill { padding: 3px 6px; font-size: 11px; }
+  .rpg-chip { padding: 2px 6px; font-size: 11px; }
+  .rpg-tool { height: 27px; padding: 0 7px; font-size: 11px; }
+  .tb-layout { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .focus-ring, .shake, .confetti-piece, .story-stage img.story-img { animation: none !important; }
+}

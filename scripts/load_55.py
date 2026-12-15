@@ -42,7 +42,7 @@ def _worker(base: str, idx: int, base_answers: dict) -> tuple[int, list[float], 
     name = f"压测生{idx:02d}"
     try:
         # 1. Static assets (gzip)
-        for p in ("/static/student.html", "/static/css/station.css", "/static/js/station_app.js", "/static/exam.html"):
+        for p in ("/static/student.html", "/static/css/rpg_world.css", "/static/js/rpg_world.js", "/static/css/station.css", "/static/exam.html"):
             code, ms, _ = _req(base, p, gzip_ok=True)
             latencies.append(ms)
             if code != 200:

@@ -470,8 +470,7 @@ def make_handler(app: Application):
             want_tt = (qs.get("teacher_test") == ["1"]) and self._is_teacher()
 
             if path in ("/", "/student", "/student/", "/index.html"):
-                target = "/static/student.html" + (f"?{parsed.query}" if parsed.query else "")
-                self._redirect(target)
+                self._serve_static("/static/student.html", inject_teacher_script=want_tt)
                 return
             if path == "/intro":
                 target = "/intro/" + (f"?{parsed.query}" if parsed.query else "")
@@ -512,6 +511,8 @@ def make_handler(app: Application):
                     return
                 is_tt = self._is_valid_teacher_test(sid)
                 profile = app.store.get_student_profile(sid)
+                if not profile and is_tt:
+                    profile = app.store.ensure_student(sid, is_test=True)
                 if not profile:
                     self._send_json(404, {"error": "student_not_found"})
                     return
@@ -532,6 +533,8 @@ def make_handler(app: Application):
                     return
                 is_tt = self._is_valid_teacher_test(sid)
                 profile = app.store.get_student_profile(sid)
+                if not profile and is_tt:
+                    profile = app.store.ensure_student(sid, is_test=True)
                 if not profile:
                     self._send_json(404, {"error": "student_not_found"})
                     return
@@ -918,6 +921,8 @@ def make_handler(app: Application):
                     tier = "base"
                 is_tt = self._is_valid_teacher_test(sid)
                 profile = app.store.get_student_profile(sid)
+                if not profile and is_tt:
+                    profile = app.store.ensure_student(sid, is_test=True)
                 if not profile:
                     self._send_json(404, {"error": "student_not_found"})
                     return
@@ -952,6 +957,8 @@ def make_handler(app: Application):
                 tier = str(data.get("tier", "tier1")).strip()
                 is_tt = self._is_valid_teacher_test(sid)
                 profile = app.store.get_student_profile(sid)
+                if not profile and is_tt:
+                    profile = app.store.ensure_student(sid, is_test=True)
                 if not profile:
                     self._send_json(404, {"error": "student_not_found"})
                     return
