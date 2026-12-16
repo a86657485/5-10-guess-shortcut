@@ -13,6 +13,81 @@ from bank import QuestionBank
 from roster_loader import TEACHER_TEST_ACCOUNT, resolve_roster
 from stations import EVIDENCE_KEYS, STATION_EVIDENCE, STATION_POINTS
 
+# 通关金币发放表（同学生同轮同里程碑只发放一次，与测评成绩和达标线完全隔离）
+COIN_MILESTONES = {
+    "S1": 60,
+    "S2": 80,
+    "S3": 100,
+    "EXAM_BASE": 100,
+    "REWARD_WIN": 60,
+}
+
+# 驿站装备与装扮商店目录（纯外观、工具视觉特效与荣誉展示，不代做答题、不破坏学习证据）
+SHOP_CATALOG = [
+    {
+        "id": "visor_neon",
+        "slot": "head",
+        "slotLabel": "头部装扮",
+        "price": 50,
+        "icon": "🥽",
+        "name": "折半霓虹护目镜",
+        "desc": "为小南戴上青金折半目镜，激光瞄准科技感拉满！",
+        "accent": "#38BDF8",
+    },
+    {
+        "id": "hat_detective",
+        "slot": "head",
+        "slotLabel": "头部装扮",
+        "price": 80,
+        "icon": "🎩",
+        "name": "金牌侦探徽章帽",
+        "desc": "第 10 号驿站首席小侦探礼帽，配有金色星徽！",
+        "accent": "#F59E0B",
+    },
+    {
+        "id": "cape_starlight",
+        "slot": "aura",
+        "slotLabel": "星光披风/光环",
+        "price": 60,
+        "icon": "🧣",
+        "name": "科技节星光披风",
+        "desc": "行走与冲刺时身后扬起温暖星尘披风与流光尾迹！",
+        "accent": "#F97316",
+    },
+    {
+        "id": "halo_gold",
+        "slot": "aura",
+        "slotLabel": "星光披风/光环",
+        "price": 100,
+        "icon": "✨",
+        "name": "算法大师双环光阵",
+        "desc": "小南脚下展开翡翠与琥珀双层旋转光环，排面十足！",
+        "accent": "#10B981",
+    },
+    {
+        "id": "tool_aurora",
+        "slot": "tool",
+        "slotLabel": "工具皮肤",
+        "price": 60,
+        "icon": "⚡",
+        "name": "极光脉冲装备组",
+        "desc": "升级青紫极光激光束、磁浮极光滑板尾焰与蓝银特效剪刀！",
+        "accent": "#818CF8",
+    },
+    {
+        "id": "tool_golden",
+        "slot": "tool",
+        "slotLabel": "工具皮肤",
+        "price": 110,
+        "icon": "👑",
+        "name": "黄金传奇工具组",
+        "desc": "璀璨黄金激光脉冲、烈焰金滑板与黄金导演剪辑剪！",
+        "accent": "#FBBF24",
+    },
+]
+SHOP_BY_ID = {item["id"]: item for item in SHOP_CATALOG}
+VALID_SHOP_SLOTS = ("head", "aura", "tool")
+
 
 def _now_iso() -> str:
     return dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -60,6 +135,9 @@ class ClassroomStore:
                     last_hint_key TEXT NOT NULL DEFAULT '',
                     points INTEGER NOT NULL DEFAULT 0,
                     stars INTEGER NOT NULL DEFAULT 0,
+                    coins INTEGER NOT NULL DEFAULT 0,
+                    owned_items_json TEXT NOT NULL DEFAULT '[]',
+                    equipped_json TEXT NOT NULL DEFAULT '{}',
                     exam_unlocked INTEGER NOT NULL DEFAULT 0,
                     first_base_score INTEGER,
                     best_base_score INTEGER,
@@ -92,6 +170,14 @@ class ClassroomStore:
                     awarded_at TEXT NOT NULL,
                     PRIMARY KEY (student_id, round_id, station_id)
                 );
+                CREATE TABLE IF NOT EXISTS coin_awards (
+                    student_id TEXT NOT NULL,
+                    round_id TEXT NOT NULL,
+                    milestone_id TEXT NOT NULL,
+                    coins INTEGER NOT NULL,
+                    awarded_at TEXT NOT NULL,
+                    PRIMARY KEY (student_id, round_id, milestone_id)
+                );
                 CREATE TABLE IF NOT EXISTS misconceptions (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     student_id TEXT NOT NULL,
@@ -116,6 +202,14 @@ class ClassroomStore:
             cur.execute("INSERT OR IGNORE INTO meta(key, value) VALUES ('exam_open', '1')")
             cur.execute("INSERT OR IGNORE INTO meta(key, value) VALUES ('round_id', ?)", (self.round_id,))
             cur.execute("INSERT OR IGNORE INTO meta(key, value) VALUES ('classroom_ready', '0')")
+            # Safe schema upgrade for existing DBs created before coin/shop columns
+            existing_cols = {r["name"] for r in cur.execute("PRAGMA table_info(students)").fetchall()}
+            if "coins" not in existing_cols:
+                cur.execute("ALTER TABLE students ADD COLUMN coins INTEGER NOT NULL DEFAULT 0")
+            if "owned_items_json" not in existing_cols:
+                cur.execute("ALTER TABLE students ADD COLUMN owned_items_json TEXT NOT NULL DEFAULT '[]'")
+            if "equipped_json" not in existing_cols:
+                cur.execute("ALTER TABLE students ADD COLUMN equipped_json TEXT NOT NULL DEFAULT '{}'")
             self.conn.commit()
 
     def close(self) -> None:
@@ -277,6 +371,23 @@ class ClassroomStore:
             self.conn.commit()
         return self.get_student_profile(student_id)
 
+    def _grant_coins_locked(self, student_id: str, milestone_id: str, now: str) -> int:
+        amount = int(COIN_MILESTONES.get(milestone_id, 0))
+        if amount <= 0:
+            return 0
+        cur = self.conn.execute(
+            """INSERT OR IGNORE INTO coin_awards(student_id, round_id, milestone_id, coins, awarded_at)
+               VALUES (?, ?, ?, ?, ?)""",
+            (student_id, self.round_id, milestone_id, amount, now),
+        )
+        if cur.rowcount > 0:
+            self.conn.execute(
+                "UPDATE students SET coins = coins + ?, updated_at=? WHERE student_id=?",
+                (amount, now, student_id),
+            )
+            return amount
+        return 0
+
     def _recompute_stations_locked(self, student_id: str) -> dict[str, bool]:
         rows = self.conn.execute("SELECT ev_key, passed FROM evidence WHERE student_id=?", (student_id,)).fetchall()
         ev_map = {r["ev_key"]: bool(r["passed"]) for r in rows}
@@ -286,7 +397,7 @@ class ClassroomStore:
             ok = all(ev_map.get(k, False) for k in reqs)
             st_pass[st_id] = ok
             if ok:
-                # Deduplicated station points award per (student, round, station)
+                # Deduplicated station points & coin award per (student, round, station)
                 cur = self.conn.execute(
                     """INSERT OR IGNORE INTO station_awards(student_id, round_id, station_id, points, awarded_at)
                        VALUES (?, ?, ?, ?, ?)""",
@@ -297,6 +408,7 @@ class ClassroomStore:
                         "UPDATE students SET points = points + ?, stars = stars + 1, updated_at=? WHERE student_id=?",
                         (STATION_POINTS[st_id], now, student_id),
                     )
+                self._grant_coins_locked(student_id, st_id, now)
         # Once exam_unlocked is earned, modifying a station later does NOT revoke exam access.
         if all(st_pass.values()):
             self.conn.execute(
@@ -344,6 +456,8 @@ class ClassroomStore:
                        WHERE student_id=?""",
                     (first_s, best_s, correct, 1 if new_passed else 0, 1 if new_passed else 0, now, student_id),
                 )
+                if new_passed:
+                    self._grant_coins_locked(student_id, "EXAM_BASE", now)
             else:
                 # Challenge ONLY adds bonus score; NEVER touches base_score or base_passed!
                 prev_ch = int(row["best_challenge_score"]) if (row and row["best_challenge_score"] is not None) else -1
@@ -372,13 +486,114 @@ class ClassroomStore:
                    WHERE student_id=?""",
                 (int(game_stars), now, student_id),
             )
+            self._grant_coins_locked(student_id, "REWARD_WIN", now)
             self.conn.commit()
         return self.get_student_profile(student_id)
+
+    def buy_shop_item(self, student_id: str, item_id: str) -> dict:
+        item = SHOP_BY_ID.get(str(item_id or "").strip())
+        if not item:
+            return {"ok": False, "error": "item_not_found", "message": "未找到该装备或装扮商品。"}
+        now = _now_iso()
+        with self.lock:
+            row = self.conn.execute(
+                "SELECT coins, owned_items_json, equipped_json FROM students WHERE student_id=?",
+                (student_id,),
+            ).fetchone()
+            if not row:
+                return {"ok": False, "error": "student_not_found", "message": "请先选择班级与姓名登录。"}
+            coins = int(row["coins"] or 0)
+            try:
+                owned = json.loads(row["owned_items_json"] or "[]")
+            except json.JSONDecodeError:
+                owned = []
+            try:
+                equipped = json.loads(row["equipped_json"] or "{}")
+            except json.JSONDecodeError:
+                equipped = {}
+            if item["id"] in owned:
+                # Already owned -> simply equip it without re-charging!
+                equipped[item["slot"]] = item["id"]
+                self.conn.execute(
+                    "UPDATE students SET equipped_json=?, updated_at=? WHERE student_id=?",
+                    (json.dumps(equipped, ensure_ascii=False), now, student_id),
+                )
+                self.conn.commit()
+                return {
+                    "ok": True,
+                    "alreadyOwned": True,
+                    "item": item,
+                    "message": f"你已经拥有「{item['name']}」，已直接为你穿戴上身！",
+                    "profile": self.get_student_profile(student_id),
+                }
+            price = int(item["price"])
+            if coins < price:
+                short = price - coins
+                return {
+                    "ok": False,
+                    "error": "insufficient_coins",
+                    "needMore": short,
+                    "message": f"金币还差 {short} 枚！继续通关下一章或考核达标即可赚取更多金币。",
+                    "profile": self.get_student_profile(student_id),
+                }
+            coins -= price
+            owned.append(item["id"])
+            equipped[item["slot"]] = item["id"]
+            self.conn.execute(
+                "UPDATE students SET coins=?, owned_items_json=?, equipped_json=?, updated_at=? WHERE student_id=?",
+                (coins, json.dumps(owned, ensure_ascii=False), json.dumps(equipped, ensure_ascii=False), now, student_id),
+            )
+            self.conn.commit()
+        return {
+            "ok": True,
+            "alreadyOwned": False,
+            "item": item,
+            "message": f"兑换成功！花费 {price} 🪙 获得「{item['name']}」，已自动为小南装备！",
+            "profile": self.get_student_profile(student_id),
+        }
+
+    def equip_shop_item(self, student_id: str, slot: str, item_id: str) -> dict:
+        slot = str(slot or "").strip()
+        item_id = str(item_id or "").strip()
+        if slot not in VALID_SHOP_SLOTS:
+            return {"ok": False, "error": "invalid_slot", "message": "无效的装备槽位。"}
+        now = _now_iso()
+        with self.lock:
+            row = self.conn.execute(
+                "SELECT owned_items_json, equipped_json FROM students WHERE student_id=?",
+                (student_id,),
+            ).fetchone()
+            if not row:
+                return {"ok": False, "error": "student_not_found", "message": "未找到学生记录。"}
+            try:
+                owned = json.loads(row["owned_items_json"] or "[]")
+            except json.JSONDecodeError:
+                owned = []
+            try:
+                equipped = json.loads(row["equipped_json"] or "{}")
+            except json.JSONDecodeError:
+                equipped = {}
+            if not item_id:
+                equipped.pop(slot, None)
+                msg = "已卸下该部位装扮，随时可重新穿戴。"
+            else:
+                item = SHOP_BY_ID.get(item_id)
+                if not item or item["slot"] != slot or item_id not in owned:
+                    return {"ok": False, "error": "not_owned", "message": "请先用通关金币兑换该装备后再穿戴！"}
+                equipped[slot] = item_id
+                msg = f"已穿戴「{item['name']}」！回到画面即可看到炫酷效果！"
+            self.conn.execute(
+                "UPDATE students SET equipped_json=?, updated_at=? WHERE student_id=?",
+                (json.dumps(equipped, ensure_ascii=False), now, student_id),
+            )
+            self.conn.commit()
+        return {"ok": True, "message": msg, "profile": self.get_student_profile(student_id)}
 
     def reset_teacher_test_account(self, student_id: str = TEACHER_TEST_ACCOUNT["id"]) -> dict:
         with self.lock:
             self.conn.execute("DELETE FROM evidence WHERE student_id=?", (student_id,))
             self.conn.execute("DELETE FROM station_awards WHERE student_id=?", (student_id,))
+            self.conn.execute("DELETE FROM coin_awards WHERE student_id=?", (student_id,))
             self.conn.execute("DELETE FROM misconceptions WHERE student_id=?", (student_id,))
             self.conn.execute("DELETE FROM exam_attempts WHERE student_id=?", (student_id,))
             self.conn.execute("DELETE FROM students WHERE student_id=?", (student_id,))
@@ -428,6 +643,19 @@ class ClassroomStore:
             st_pass = {st_id: all(ev_bool.get(k, False) for k in reqs) for st_id, reqs in STATION_EVIDENCE.items()}
             quota = int(row["hint_quota"])
             used = int(row["hint_used"])
+            try:
+                owned_items = json.loads(row["owned_items_json"] or "[]")
+            except (json.JSONDecodeError, KeyError):
+                owned_items = []
+            try:
+                equipped = json.loads(row["equipped_json"] or "{}")
+            except (json.JSONDecodeError, KeyError):
+                equipped = {}
+            award_rows = self.conn.execute(
+                "SELECT milestone_id, coins FROM coin_awards WHERE student_id=? AND round_id=?",
+                (student_id, self.round_id),
+            ).fetchall()
+            claimed_milestones = {r["milestone_id"]: int(r["coins"]) for r in award_rows}
             return {
                 "studentId": row["student_id"],
                 "classId": row["class_id"],
@@ -439,6 +667,12 @@ class ClassroomStore:
                 "hintRemaining": max(0, quota - used),
                 "points": int(row["points"]),
                 "stars": int(row["stars"]),
+                "coins": int(row["coins"] or 0),
+                "ownedItems": owned_items,
+                "equipped": equipped,
+                "claimedCoins": claimed_milestones,
+                "shopCatalog": SHOP_CATALOG,
+                "coinMilestones": COIN_MILESTONES,
                 "evidence": ev_bool,
                 "evidenceMeta": ev_meta,
                 "stationPass": st_pass,

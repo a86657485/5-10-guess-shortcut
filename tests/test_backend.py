@@ -207,6 +207,60 @@ class TestStoreAndSecurity(unittest.TestCase):
                 httpd.server_close()
                 app.store.close()
 
+    def test_coins_dedup_shop_buy_equip_and_score_isolation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            store = ClassroomStore(data_dir=tmp, test_mode=True, formal=False)
+            try:
+                p0 = store.ensure_student("501-01", "501", "试教生甲")
+                self.assertEqual(p0["coins"], 0)
+                self.assertEqual(p0["ownedItems"], [])
+
+                # Cannot buy without coins
+                fail_buy = store.buy_shop_item("501-01", "visor_neon")
+                self.assertFalse(fail_buy["ok"])
+                self.assertEqual(fail_buy["error"], "insufficient_coins")
+
+                # Pass S1 -> +60 coins (deduplicated on repeat evidence!)
+                for k in ("guess100_half_ok", "order_prereq_ok", "triad_ok", "half_observe_ok", "half_rule_ok"):
+                    store.record_evidence("501-01", k, True)
+                p1 = store.get_student_profile("501-01")
+                self.assertEqual(p1["coins"], 60)
+                store.record_evidence("501-01", "triad_ok", True)
+                self.assertEqual(store.get_student_profile("501-01")["coins"], 60)
+
+                # Buy visor_neon (50 coins) -> 10 coins left, owned & auto-equipped
+                ok_buy = store.buy_shop_item("501-01", "visor_neon")
+                self.assertTrue(ok_buy["ok"])
+                self.assertEqual(ok_buy["profile"]["coins"], 10)
+                self.assertIn("visor_neon", ok_buy["profile"]["ownedItems"])
+                self.assertEqual(ok_buy["profile"]["equipped"].get("head"), "visor_neon")
+
+                # Re-buying owned item does not re-deduct coins
+                rebuy = store.buy_shop_item("501-01", "visor_neon")
+                self.assertTrue(rebuy["ok"])
+                self.assertTrue(rebuy["alreadyOwned"])
+                self.assertEqual(rebuy["profile"]["coins"], 10)
+
+                # Unequip and reject equipping unowned item
+                un_eq = store.equip_shop_item("501-01", "head", "")
+                self.assertTrue(un_eq["ok"])
+                self.assertNotIn("head", un_eq["profile"]["equipped"])
+                bad_eq = store.equip_shop_item("501-01", "tool", "tool_golden")
+                self.assertFalse(bad_eq["ok"])
+
+                # Base exam pass (+100) + reward win (+60), spending coins never affects bestBaseScore
+                store.record_exam_attempt("501-01", {"tier": "base", "correct": 15, "total": 16, "score": 94, "passed": True, "byGoal": {}, "misconceptions": []}, {})
+                store.record_reward_finish("501-01", 3, "tier1")
+                p2 = store.get_student_profile("501-01")
+                self.assertEqual(p2["coins"], 170)
+                buy_gold = store.buy_shop_item("501-01", "tool_golden")
+                self.assertTrue(buy_gold["ok"])
+                self.assertEqual(buy_gold["profile"]["coins"], 60)
+                self.assertEqual(buy_gold["profile"]["bestBaseScore"], 94)
+                self.assertTrue(buy_gold["profile"]["basePassed"])
+            finally:
+                store.close()
+
 
 if __name__ == "__main__":
     unittest.main()

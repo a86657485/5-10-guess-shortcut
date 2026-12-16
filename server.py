@@ -50,7 +50,7 @@ from stations import (
     s3_public_prompts,
     simulate_s2_chip,
 )
-from store import ClassroomStore
+from store import ClassroomStore, SHOP_CATALOG
 
 ROOT = Path(__file__).resolve().parent
 FORBIDDEN_PORTS = {8797, 8809, 8766}
@@ -502,6 +502,10 @@ def make_handler(app: Application):
 
             if path == "/api/config":
                 self._send_json(200, app.config)
+                return
+
+            if path == "/api/shop/catalog":
+                self._send_json(200, {"items": SHOP_CATALOG})
                 return
 
             if path == "/api/student/state":
@@ -1001,6 +1005,30 @@ def make_handler(app: Application):
             if path == "/api/reward/wrap":
                 choice = str(data.get("choice", ""))
                 self._send_json(200, eval_reward_wrap(choice))
+                return
+
+            # ---------- Coins & Equipment/Cosmetic Shop ----------
+            if path == "/api/shop/buy":
+                sid = str(data.get("studentId", "")).strip()
+                item_id = str(data.get("itemId", "")).strip()
+                if not sid:
+                    self._send_json(400, {"ok": False, "error": "sid_required", "message": "请先登录"})
+                    return
+                if self._is_valid_teacher_test(sid):
+                    app.store.ensure_student(sid, is_test=True)
+                res = app.store.buy_shop_item(sid, item_id)
+                self._send_json(200, res)
+                return
+
+            if path == "/api/shop/equip":
+                sid = str(data.get("studentId", "")).strip()
+                slot = str(data.get("slot", "")).strip()
+                item_id = str(data.get("itemId", "")).strip()
+                if not sid:
+                    self._send_json(400, {"ok": False, "error": "sid_required", "message": "请先登录"})
+                    return
+                res = app.store.equip_shop_item(sid, slot, item_id)
+                self._send_json(200, res)
                 return
 
             # ---------- Teacher Control & Test Mode ----------
