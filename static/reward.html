@@ -294,7 +294,7 @@
     function syncHud() {
       if (!state.profile) return;
       $('whoChip').textContent = state.profile.classId + ' 班 · ' + state.profile.name;
-      $('rewStarChip').textContent = '探宝星：' + (state.profile.rewardStars || 0) + ' ★（已通关 ' + (state.profile.rewardRuns || 0) + ' 局）';
+      $('rewStarChip').textContent = '探宝星：' + (state.profile.rewardStars || 0) + ' ★ ｜ 🪙 ' + (state.profile.coins || 0);
     }
 
     function startTier(tier) {

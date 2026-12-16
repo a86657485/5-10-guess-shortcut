@@ -339,9 +339,11 @@
     $('modalTitle').textContent = title;
     $('modalBody').innerHTML = htmlContent;
     var card = $('modalCard');
-    card.classList.remove('theater', 'textbook');
+    card.classList.remove('theater', 'textbook', 'coach-err', 'shop');
     if (kind === 'theater') card.classList.add('theater');
     if (kind === 'textbook') card.classList.add('textbook');
+    if (kind === 'coach-err') card.classList.add('coach-err');
+    if (kind === 'shop') card.classList.add('shop');
     $('modalCloseBtn').style.display = lockFirst ? 'none' : 'inline-flex';
     $('modalOverlay').classList.add('show');
     if (!lockFirst) $('modalCloseBtn').focus();
@@ -350,35 +352,231 @@
     if (state.modalLockFirstTime) return;
     stopAnyModalVideo();
     $('modalOverlay').classList.remove('show');
-    $('modalCard').classList.remove('theater', 'textbook');
+    $('modalCard').classList.remove('theater', 'textbook', 'coach-err', 'shop');
     state.modalKind = '';
   }
   $('modalCloseBtn').onclick = closeModal;
 
-  function showCelebrate(icon, title, desc, btnLabel, onContinue) {
+  /* Prominent Center-Top Progress Spotlight (High-Visibility Next-Step Prompt) */
+  var spotlightTimer = null;
+  function hideProgressSpotlight() {
+    if (spotlightTimer) { clearTimeout(spotlightTimer); spotlightTimer = null; }
+    var el = $('progressSpotlight');
+    if (el) { el.classList.remove('show', 'warn', 'ok'); el.innerHTML = ''; }
+  }
+  function showProgressSpotlight(opts) {
+    var el = $('progressSpotlight');
+    if (!el || !opts) return;
+    if (spotlightTimer) { clearTimeout(spotlightTimer); spotlightTimer = null; }
+    el.classList.remove('warn', 'ok');
+    if (opts.tone === 'warn') el.classList.add('warn');
+    if (opts.tone === 'ok') el.classList.add('ok');
+    var face = opts.face || '/static/assets/bust_xiaonan.png';
+    var ctaHtml = opts.ctaLabel
+      ? '<button type="button" class="btn primary focus-ring" id="psCtaBtn" style="min-height:32px;padding:0 12px;font-size:12.5px">' + esc(opts.ctaLabel) + '</button>'
+      : '';
+    el.innerHTML = ''
+      + '<img src="' + face + '" alt="提示角色">'
+      + '<div class="ps-body">'
+      + '  <div class="ps-tag">' + esc(opts.tag || '📣 重要进度提示') + '</div>'
+      + '  <div class="ps-title">' + esc(opts.title || '') + '</div>'
+      + '  <div class="ps-text">' + esc(opts.text || '') + '</div>'
+      + '</div>'
+      + '<div class="ps-actions">'
+      +    ctaHtml
+      + '  <button type="button" class="btn dark" id="psCloseBtn" style="min-height:28px;padding:0 10px;font-size:11.5px">知道了</button>'
+      + '</div>';
+    el.classList.add('show');
+    $('psCloseBtn').onclick = hideProgressSpotlight;
+    if ($('psCtaBtn') && opts.onCta) {
+      $('psCtaBtn').onclick = function () { hideProgressSpotlight(); opts.onCta(); };
+    }
+    if (opts.autoMs && opts.autoMs > 0) {
+      spotlightTimer = setTimeout(hideProgressSpotlight, opts.autoMs);
+    }
+  }
+
+  /* 3-Part Scientific Error Coaching Modal (Scene Consequence + Knowledge Explanation + Correction Guide) */
+  function showErrorCoachModal(cfg) {
+    playSfx('err');
+    var face = (cfg && cfg.face) || '/static/assets/bust_xiaonan.png';
+    var speaker = (cfg && cfg.speaker) || '小南 · 错因原理讲堂';
+    var html = ''
+      + '<div class="story-dialog" style="margin-top:0;margin-bottom:10px;border-color:#FECACA">'
+      + '  <img class="story-portrait" src="' + face + '" alt="' + esc(speaker) + '">'
+      + '  <div>'
+      + '    <div style="font-size:12.5px;font-weight:900;color:#B91C1C">' + esc(speaker) + '</div>'
+      + '    <p class="story-text" style="font-size:14px">' + esc(cfg.summary || '刚才这步操作触发了异常，我们先一起看懂背后原理再修正！') + '</p>'
+      + '  </div>'
+      + '</div>'
+      + '<div class="coach-sec what"><h3>📍 刚才发生了什么</h3><p>' + esc(cfg.what || '') + '</p></div>'
+      + '<div class="coach-sec why"><h3>📖 背后学科原理（教材知识点）</h3><p>' + esc(cfg.why || '') + '</p></div>'
+      + '<div class="coach-sec fix"><h3>👉 下一步修正指引</h3><p>' + esc(cfg.fix || '') + '</p></div>'
+      + '<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px">'
+      + '  <button type="button" class="btn ghost" id="coachLearnBtn">📖 查阅教材先学卡</button>'
+      + '  <button type="button" class="btn primary focus-ring" id="coachFixBtn">' + esc(cfg.btnLabel || '明白原理，去修正 →') + '</button>'
+      + '</div>';
+    openModal(cfg.title || '⚠️ 操作诊断与知识讲解', html, { lockFirst: false, kind: 'coach-err' });
+    $('coachLearnBtn').onclick = function () { showLearnCard(state.view); };
+    $('coachFixBtn').onclick = function () {
+      closeModal();
+      if (typeof cfg.onFix === 'function') cfg.onFix();
+    };
+  }
+
+  function showCelebrate(icon, title, desc, btnLabel, onContinue, coinAward) {
     playSfx('ok');
     $('fxIcon').textContent = icon || '🎉';
     $('fxTitle').textContent = title;
     $('fxDesc').textContent = desc;
+    var pill = $('fxCoinPill');
+    var curCoins = (state.profile && state.profile.coins) || 0;
+    if (pill) {
+      if (coinAward && coinAward > 0) {
+        pill.textContent = '🪙 通关奖励 +' + coinAward + ' 金币！当前共 ' + curCoins + ' 🪙（可兑换装备/装扮）';
+        pill.classList.remove('hidden');
+      } else {
+        pill.textContent = '🪙 当前背包金币：' + curCoins + ' 🪙（可前往装扮屋换装）';
+        pill.classList.remove('hidden');
+      }
+    }
     var btn = $('fxContinueBtn');
     btn.textContent = btnLabel || '继续冒险 →';
     btn.onclick = function () {
       $('fxOverlay').classList.remove('show');
       if (onContinue) onContinue();
     };
+    var shopBtn = $('fxShopBtn');
+    if (shopBtn) {
+      shopBtn.onclick = function () {
+        $('fxOverlay').classList.remove('show');
+        showShopModal();
+      };
+    }
     $('fxOverlay').classList.add('show');
-    var colors = ['#D9621C', '#F28C28', '#345982', '#1F7A5A', '#F5B82E'];
-    for (var i = 0; i < 16; i++) {
+    var colors = ['#D9621C', '#F28C28', '#FACC15', '#345982', '#1F7A5A', '#EC4899'];
+    for (var i = 0; i < 24; i++) {
       var p = document.createElement('div');
       p.className = 'confetti-piece';
-      p.style.left = (8 + Math.random() * 84) + '%';
+      p.style.left = (4 + Math.random() * 92) + '%';
       p.style.background = colors[i % colors.length];
-      p.style.animationDelay = (Math.random() * 0.28) + 's';
+      p.style.animationDelay = (Math.random() * 0.36) + 's';
       document.body.appendChild(p);
       (function (node) {
-        setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 1850);
+        setTimeout(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 2050);
       })(p);
     }
+  }
+
+  /* ==================== Coin Equipment & Cosmetic Shop Modal ==================== */
+  function getEquipped() {
+    return (state.profile && state.profile.equipped) || {};
+  }
+
+  function showShopModal(feedbackMsg, feedbackTone) {
+    if (!state.profile) return;
+    var coins = state.profile.coins || 0;
+    var owned = state.profile.ownedItems || [];
+    var eq = getEquipped();
+    var catalog = state.profile.shopCatalog || [];
+
+    var cardsHtml = catalog.map(function (it) {
+      var isOwned = owned.indexOf(it.id) >= 0;
+      var isEq = eq[it.slot] === it.id;
+      var canAfford = coins >= it.price;
+      var actionHtml = '';
+      if (isEq) {
+        actionHtml = '<button type="button" class="btn ghost" data-unequip="' + esc(it.slot) + '" style="min-height:30px;padding:0 10px;font-size:12px">卸下</button>';
+      } else if (isOwned) {
+        actionHtml = '<button type="button" class="btn green" data-equip-slot="' + esc(it.slot) + '" data-equip-id="' + esc(it.id) + '" style="min-height:30px;padding:0 11px;font-size:12px">✨ 立即穿戴</button>';
+      } else if (canAfford) {
+        actionHtml = '<button type="button" class="btn primary focus-ring" data-buy="' + esc(it.id) + '" style="min-height:30px;padding:0 11px;font-size:12px">🪙 ' + it.price + ' 兑换</button>';
+      } else {
+        actionHtml = '<button type="button" class="btn ghost" disabled style="min-height:30px;padding:0 10px;font-size:11.5px">差 ' + (it.price - coins) + ' 🪙</button>';
+      }
+      return '<div class="shop-item' + (isEq ? ' equipped' : '') + '">'
+        + '  <div class="shop-item-top">'
+        + '    <span class="shop-icon" style="border-color:' + esc(it.accent || '#F3C77C') + '">' + esc(it.icon) + '</span>'
+        + '    <span class="shop-slot">' + esc(it.slotLabel) + (isEq ? ' · ✅穿戴中' : '') + '</span>'
+        + '  </div>'
+        + '  <div class="shop-name">' + esc(it.name) + '</div>'
+        + '  <div class="shop-desc">' + esc(it.desc) + '</div>'
+        + '  <div class="shop-foot">'
+        + '    <span style="font-size:12.5px;font-weight:900;color:#B45309">' + (isOwned ? '已拥有' : ('🪙 ' + it.price + ' 金币')) + '</span>'
+        +      actionHtml
+        + '  </div>'
+        + '</div>';
+    }).join('');
+
+    var fbHtml = feedbackMsg
+      ? '<div class="fb-banner ' + (feedbackTone || 'ok') + '" style="margin-bottom:10px">' + esc(feedbackMsg) + '</div>'
+      : '';
+
+    var html = ''
+      + '<div class="shop-head-bar">'
+      + '  <div>'
+      + '    <div style="font-size:16px;font-weight:900;color:#FDE047">🪙 当前可用金币：' + coins + ' 枚</div>'
+      + '    <div style="font-size:11.5px;color:#E7D5B8;margin-top:2px">赚币途径：过①章+60 · 过②章+80 · 过③章+100 · 考核达标+100 · 声呐首胜+60（与测评成绩独立）</div>'
+      + '  </div>'
+      + '  <span style="font-size:12px;font-weight:800;color:#87F0C5">兑换后实时穿戴在 2D 小南与工具上！</span>'
+      + '</div>'
+      + fbHtml
+      + '<div class="shop-grid">' + cardsHtml + '</div>';
+
+    openModal('🛍 驿站装备与装扮屋', html, { lockFirst: false, kind: 'shop' });
+
+    Array.prototype.forEach.call($('modalBody').querySelectorAll('[data-buy]'), function (btn) {
+      btn.onclick = function () {
+        var itemId = this.getAttribute('data-buy');
+        api('/api/shop/buy', {
+          method: 'POST',
+          body: JSON.stringify({ studentId: state.profile.studentId, itemId: itemId })
+        }).then(function (r) {
+          if (r.status !== 200) return;
+          if (r.data.profile) state.profile = r.data.profile;
+          syncHud();
+          if (r.data.ok) {
+            playSfx('ok');
+            spawnBurst(state.hub.px, state.hub.py - 60, '#FACC15', 26);
+            showShopModal(r.data.message, 'ok');
+          } else {
+            playSfx('err');
+            showShopModal(r.data.message, 'warn');
+          }
+        });
+      };
+    });
+    Array.prototype.forEach.call($('modalBody').querySelectorAll('[data-equip-id]'), function (btn) {
+      btn.onclick = function () {
+        var sl = this.getAttribute('data-equip-slot');
+        var id = this.getAttribute('data-equip-id');
+        api('/api/shop/equip', {
+          method: 'POST',
+          body: JSON.stringify({ studentId: state.profile.studentId, slot: sl, itemId: id })
+        }).then(function (r) {
+          if (r.status !== 200) return;
+          if (r.data.profile) state.profile = r.data.profile;
+          syncHud();
+          playSfx('ok');
+          showShopModal(r.data.message, 'ok');
+        });
+      };
+    });
+    Array.prototype.forEach.call($('modalBody').querySelectorAll('[data-unequip]'), function (btn) {
+      btn.onclick = function () {
+        var sl = this.getAttribute('data-unequip');
+        api('/api/shop/equip', {
+          method: 'POST',
+          body: JSON.stringify({ studentId: state.profile.studentId, slot: sl, itemId: '' })
+        }).then(function (r) {
+          if (r.status !== 200) return;
+          if (r.data.profile) state.profile = r.data.profile;
+          syncHud();
+          playSfx('click');
+          showShopModal(r.data.message, 'warn');
+        });
+      };
+    });
   }
 
   /* ==================== Immersive Storyboard Theater ==================== */
@@ -745,6 +943,8 @@
     $('navPills').classList.toggle('hidden', !logged);
     $('whoChip').classList.toggle('hidden', !logged);
     $('starChip').classList.toggle('hidden', !logged);
+    if ($('coinChip')) $('coinChip').classList.toggle('hidden', !logged);
+    if ($('shopBtn')) $('shopBtn').classList.toggle('hidden', !logged);
     $('learnBtn').classList.toggle('hidden', !logged);
     $('undoBtn').classList.toggle('hidden', !logged || state.view === 'HUB' || state.view === 'LOGIN');
     $('hintBtn').classList.toggle('hidden', !logged);
@@ -757,6 +957,14 @@
     if (!logged) return;
     $('whoChip').textContent = state.profile.classId + '班 · ' + state.profile.name;
     $('starChip').textContent = '★ ' + (state.profile.stars || 0);
+    var coins = state.profile.coins || 0;
+    if ($('coinChip')) $('coinChip').textContent = '🪙 ' + coins;
+    if ($('shopBtn')) {
+      var owned = state.profile.ownedItems || [];
+      var catalog = state.profile.shopCatalog || [];
+      var canBuyAny = catalog.some(function (it) { return owned.indexOf(it.id) < 0 && coins >= it.price; });
+      $('shopBtn').classList.toggle('can-buy', canBuyAny);
+    }
     var rem = state.profile.hintRemaining;
     $('hintBtn').textContent = '✨ 法宝 ' + rem;
     $('hintBtn').disabled = rem <= 0;
@@ -779,6 +987,7 @@
   }
 
   function hideOverlays() {
+    hideProgressSpotlight();
     $('jrpgBar').classList.remove('show');
     $('jrpgBar').innerHTML = '';
     $('chipDock').classList.remove('show');
@@ -790,7 +999,17 @@
   function switchView(nextView, opts) {
     if (nextView === 'EXAM') {
       if (!isStationUnlocked('EXAM')) {
-        showHubToast('先通关三章追查任务，分层考核就会自动开启！');
+        var rec = nextRecommendedSpotId();
+        showProgressSpotlight({
+          tone: 'warn',
+          face: '/static/assets/bust_axing.png',
+          tag: '🔒 重要进度提示 · 考核尚未解锁',
+          title: '先完成三章追查任务，分层考核将自动开启！',
+          text: '你还需要先完成前面未通关的追查章节，完成后系统自动解锁考核并奖励通关金币。',
+          ctaLabel: rec === 'S1' ? '前往 ① 储物长廊 →' : (rec === 'S2' ? '前往 ② 云端总库 →' : '前往 ③ 监控剪辑室 →'),
+          onCta: function () { switchView(rec); }
+        });
+        playSfx('err');
         return;
       }
       location.href = preserveQuery('/static/exam.html', { jump: null });
@@ -798,14 +1017,36 @@
     }
     if (nextView === 'REWARD') {
       if (!isStationUnlocked('REWARD')) {
-        showHubToast('基础层考核达到 80%（≥13/16 题）后自动解锁《迷雾校园声呐寻箱》！');
+        var canExam = isStationUnlocked('EXAM');
+        showProgressSpotlight({
+          tone: 'warn',
+          face: '/static/assets/bust_xiaoman.png',
+          tag: '🔒 重要进度提示 · 声呐寻箱待解锁',
+          title: '基础层考核达到 80%（≥13/16 题）后自动解锁！',
+          text: '抓到迷糊小慢后，通过分层考核基础层即可带上二维声呐进入操场寻箱，首胜还能再赚 +60 🪙！',
+          ctaLabel: canExam ? '立即前往 📋 分层考核 →' : '先推进主线任务 →',
+          onCta: function () { switchView(canExam ? 'EXAM' : nextRecommendedSpotId()); }
+        });
+        playSfx('err');
         return;
       }
       location.href = preserveQuery('/static/reward.html', { jump: null });
       return;
     }
     if ((nextView === 'S2' || nextView === 'S3') && !isStationUnlocked(nextView)) {
-      showHubToast(nextView === 'S2' ? '先去 ① 储物长廊拿到云端单号卡，再推开总库大门！' : '先去 ② 云端总库修好算法芯片，才能锁定监控时段！');
+      var prev = nextView === 'S2' ? 'S1' : 'S2';
+      showProgressSpotlight({
+        tone: 'warn',
+        face: '/static/assets/bust_axing.png',
+        tag: '🔒 重要进度提示 · 大门暂未解锁',
+        title: nextView === 'S2' ? '先拿到「① 储物长廊」的云端单号卡！' : '先在「② 云端总库」装好三步算法芯片！',
+        text: nextView === 'S2'
+          ? '目前还没拿到盲盒单号存根，请先完成第一章激光百格墙追查，通关还能领取 +60 🪙 金币！'
+          : '还没查到异常开柜时间段，请先完成第二章飙车与三步芯片测试，通关领取 +80 🪙 金币！',
+        ctaLabel: prev === 'S1' ? '前往 ① 储物长廊 →' : '前往 ② 云端总库 →',
+        onCta: function () { switchView(prev); }
+      });
+      playSfx('err');
       return;
     }
 
@@ -953,6 +1194,7 @@
   Array.prototype.forEach.call($('navPills').querySelectorAll('.rpg-pill'), function (b) {
     b.onclick = function () { switchView(this.getAttribute('data-go')); };
   });
+  if ($('shopBtn')) $('shopBtn').onclick = function () { showShopModal(); };
   $('learnBtn').onclick = function () { showLearnCard(state.view); };
   $('switchUserBtn').onclick = function () {
     state.profile = null;
@@ -1352,7 +1594,9 @@
     var tx = rect.x + rect.w / 2;
     var ty = rect.y + rect.h / 2;
     state.s1.xiaonanX = clamp(tx, 190, 1020);
-    state.s1.beam = { x1: state.s1.xiaonanX, y1: 540, x2: tx, y2: ty, t: 0.45, color: '#FFD166' };
+    var toolSkin = getEquipped().tool || '';
+    var beamCol = toolSkin === 'tool_aurora' ? '#38BDF8' : (toolSkin === 'tool_golden' ? '#FDE047' : '#FFD166');
+    state.s1.beam = { x1: state.s1.xiaonanX, y1: 540, x2: tx, y2: ty, t: 0.45, color: beamCol, skin: toolSkin };
     playSfx('laser');
 
     api('/api/s1/guess', {
@@ -1367,10 +1611,17 @@
       syncHud();
       if (!d.ok) {
         state.s1.beam = { x1: state.s1.xiaonanX, y1: 540, x2: tx, y2: ty, t: 0.4, color: '#FF6B6B' };
-        playSfx('err');
         spawnBurst(tx, ty, '#FF6B6B', 14);
         spawnFloat(tx, ty - 16, '蓝区已排除！', '#FFA29B');
-        setQuestBanner('/static/assets/bust_axing.png', '脉冲反弹！', d.message);
+        showErrorCoachModal({
+          face: '/static/assets/bust_axing.png',
+          speaker: '阿星 · 蓝橙区间原理提醒',
+          title: '⚠️ 激光反弹：目标不可能在蓝色排除区！',
+          summary: '你刚才点击了已经熄灯变蓝的 ' + num + ' 号柜，脉冲被直接反弹回来了！',
+          what: d.message,
+          why: '在二分法（教材第 60 页）中，蓝色区域表示根据先前比较结果已经彻底排除的范围，目标数绝不可能落入蓝区；橙色区域才是当前仍待继续查找的有效范围。',
+          fix: '请回到发光的亮橙色区间 ' + state.stations.S1.lo + '～' + state.stations.S1.hi + ' 号内，尽量瞄准这一段的正中间柜门发射脉冲！'
+        });
         return;
       }
       if (d.result === 'hit') {
@@ -1379,14 +1630,45 @@
         spawnFloat(tx, ty - 22, '🎯 命中 ' + num + ' 号柜！', '#87F0C5');
         state.s1.contrast = null;
         if (d.guessEvidenceEarned) {
-          spawnFloat(CW / 2, 240, '拿到单号卡！小心右边小慢！', '#FFE082');
+          showProgressSpotlight({
+            tone: 'warn',
+            face: '/static/assets/bust_xiaoman.png',
+            tag: '⚡ 突发事件 · 影响下一步进度',
+            title: '拿到单号卡！但小慢撞翻了右墙「乱序总闸」！',
+            text: '100 个柜号瞬间被打乱了！现在先朝乱序墙试射 1 枪，亲眼检验“无序数据还能不能用二分法”！',
+            ctaLabel: '⚡ 朝乱序墙试射 1 枪',
+            onCta: function () { triggerS1UnsortedShot(50); }
+          });
+        } else {
+          showProgressSpotlight({
+            tone: 'warn',
+            face: '/static/assets/bust_xiaonan.png',
+            tag: '📣 进度提醒 · 连续折半次数不足',
+            title: '运气猜中 ' + num + ' 号！还差连续折半体验',
+            text: '本轮合法折半次数还不足 2 次。点击下方「再练一轮折半」，亲身体验每次切正中稳稳缩半的威力！',
+            ctaLabel: '↻ 再练一轮折半',
+            onCta: function () { resetStation('S1', true); }
+          });
         }
       } else {
         var dirLabel = d.result === 'small' ? ('小了 → 往右！灭掉 ' + d.step.eliminated + ' 格') : ('大了 → 往左！灭掉 ' + d.step.eliminated + ' 格');
-        spawnBurst(tx, ty, d.isLegalHalf ? '#FFD166' : '#FF9E64', d.isLegalHalf ? 22 : 12);
+        var sparkCol = toolSkin === 'tool_aurora' ? '#C084FC' : (toolSkin === 'tool_golden' ? '#FDE047' : (d.isLegalHalf ? '#FFD166' : '#FF9E64'));
+        spawnBurst(tx, ty, sparkCol, d.isLegalHalf ? 24 : 12);
         spawnFloat(tx, ty - 18, (d.isLegalHalf ? '⚡ 折半！' : '') + dirLabel, d.isLegalHalf ? '#FFE082' : '#FFB88C');
         state.s1.contrast = d.contrast || null;
         state.s1.aimNum = clamp(state.s1.aimNum, state.stations.S1.lo, state.stations.S1.hi);
+        if (d.contrast) {
+          showErrorCoachModal({
+            face: '/static/assets/bust_axing.png',
+            speaker: '阿星 · 为什么偏边猜太慢了？',
+            title: '💡 策略诊断：这一枪偏离中点，排除效率太低！',
+            summary: '备用电池总共只有 7 格电，按刚才这种靠边猜法，电量很快就会耗尽！',
+            what: d.contrast.tip,
+            why: '二分法的核心原理是“每次取当前有序范围的中间位置与目标比较”——无论结果提示大了还是小了，都能稳定将待查范围缩小约一半；若挑选靠近边缘的数，一旦方向不利，单次只能排除极少数元素。',
+            fix: '当前亮橙色范围已更新为 ' + state.stations.S1.lo + '～' + state.stations.S1.hi + ' 号，下一枪请试着估算这段的正中间位置再发射！',
+            btnLabel: '明白了，去瞄准正中间 →'
+          });
+        }
       }
       refreshS1UI();
       notifyHostView();
@@ -1482,13 +1764,28 @@
               state.s1.unsortedMode = false;
               state.s1.jrpgFb = '';
               spawnBurst(1150, 260, '#72E0B5', 22);
-              spawnFloat(CW / 2, 220, '⚡ 总闸恢复有序排列！', '#87F0C5');
+              showProgressSpotlight({
+                tone: 'ok',
+                face: '/static/assets/bust_xiaonan.png',
+                tag: '✅ 进度解锁 · 有序总闸已恢复',
+                title: '答对了！有序排列是二分法的必要前提！',
+                text: '现在完成下方 3 拍「二分三要素」侦探笔录，马上就能拿到第一章通关金币！',
+                autoMs: 4200
+              });
               refreshS1UI();
             } else {
-              playSfx('err');
               state.s1.jrpgFb = r.data.message;
               state.s1.jrpgFbTone = 'err';
               renderS1Jrpg();
+              showErrorCoachModal({
+                face: '/static/assets/bust_axing.png',
+                speaker: '阿星 · 有序前提原理解析',
+                title: '⚠️ 再想想：乱序墙为什么不能直接排掉左半排？',
+                summary: '刚才选的原因还不够准确，我们结合墙上被打乱的数字来看一看！',
+                what: r.data.message,
+                why: '二分法适用的必要前提是「待查找数据必须按一定顺序排列（有序性）」。只有数据有序，当“50 小了”时，才能确定所有小于 50 的数都在同一侧并整半排除；若数据无序，大于 50 的目标号可能藏在左侧任意位置。',
+                fix: '请关闭弹窗，回到下方对话框重新选出体现「数据无序导致无法排除半边」的那一项！'
+              });
             }
             notifyHostView();
           });
@@ -1539,18 +1836,33 @@
               syncHud();
               if (r.data.ok) {
                 playSfx('ok');
-                spawnFloat(CW / 2, 240, '✓ 二分三要素全部锁定！', '#87F0C5');
+                showProgressSpotlight({
+                  tone: 'ok',
+                  face: '/static/assets/bust_axing.png',
+                  tag: '✅ 进度推进 · 三要素已锁定',
+                  title: '二分查找三要素全部锁定！',
+                  text: '还差最后 3 拍「蓝橙墙规律总结」，完成后立即获得 +60 🪙 通关金币并开启第二章大门！',
+                  autoMs: 4200
+                });
                 state.s1.obsStep = 0;
                 state.s1.jrpgFb = '';
                 refreshS1UI();
               } else {
-                playSfx('err');
                 var wk = (r.data.wrongKeys && r.data.wrongKeys[0]) || 'object';
                 var wIdx = slots.findIndex(function (s) { return s.key === wk; });
                 state.s1.triadStep = wIdx >= 0 ? wIdx : 0;
                 state.s1.jrpgFb = r.data.message;
                 state.s1.jrpgFbTone = 'err';
                 refreshS1UI();
+                showErrorCoachModal({
+                  face: '/static/assets/bust_xiaonan.png',
+                  speaker: '小南 · 二分三要素概念精讲',
+                  title: '⚠️ 三要素匹配有偏差，已自动跳回需修正的一拍！',
+                  summary: '不用担心，我们已经帮定位到出错的那一项，看清概念就能秒修正！',
+                  what: r.data.message,
+                  why: '用二分法解决查找问题必须先明确三要素：①查找对象（我们要定位的具体目标）；②有序范围（按一定顺序排列的数据区间）；③判断条件（每次比较后用于决定往哪一半继续查找的依据）。',
+                  fix: '已自动回到下方需要调整的那一拍，请重新对照储物墙选出正确表述！'
+                });
               }
               notifyHostView();
             });
@@ -1603,21 +1915,31 @@
               if (r.data.ok) {
                 state.s1.jrpgMode = '';
                 $('jrpgBar').classList.remove('show');
+                hideProgressSpotlight();
                 showCelebrate(
                   '🔓',
                   '第一章突破！拿到云端单号卡！',
-                  '你成功用 7 格电内的激光折半打开了百格墙，并证伪了乱序陷阱、归纳了蓝橙规律！第二章「云端总库」大门已开启！',
+                  '你成功在 7 格电内用二分激光打开了百格墙，证伪了乱序陷阱并归纳了蓝橙缩半规律！第二章「云端总库」大门已正式开启！',
                   '前往 ② 云端总库 →',
-                  function () { switchView('S2'); }
+                  function () { switchView('S2'); },
+                  60
                 );
               } else {
-                playSfx('err');
                 var wk = (r.data.wrongKeys && r.data.wrongKeys[0]) || 'blue';
                 var wIdx = oqs.findIndex(function (s) { return s.key === wk; });
                 state.s1.obsStep = wIdx >= 0 ? wIdx : 0;
                 state.s1.jrpgFb = r.data.message;
                 state.s1.jrpgFbTone = 'err';
                 refreshS1UI();
+                showErrorCoachModal({
+                  face: '/static/assets/bust_axing.png',
+                  speaker: '阿星 · 教材蓝橙图示语义解析',
+                  title: '⚠️ 蓝橙墙规律判断有误，对照墙面再看一眼！',
+                  summary: '上方储物墙已经帮你把对应的蓝色/橙色格子闪烁高亮出来了！',
+                  what: r.data.message,
+                  why: '在浙教版教材第 60 页猜数过程示意图中：蓝色代表已被排除、不可能藏目标的区间；橙色代表剩余仍待继续查找的有效区间；每次取橙色区间的中点探测后，有效查找范围大约缩小到原来的一半。',
+                  fix: '关闭弹窗后抬头看一眼上方高亮的蓝/橙储物柜，重新选出对应含义！'
+                });
               }
               notifyHostView();
             });
@@ -1721,18 +2043,39 @@
       if (d.stations) state.stations = d.stations;
       syncHud();
       if (!d.ok) {
-        playSfx('err');
         spawnFloat(gx, tr.y - 18, d.message, '#FFA29B');
+        showErrorCoachModal({
+          face: '/static/assets/bust_xiaonan.png',
+          speaker: '小南 · 赛道区间越界提醒',
+          title: '⚠️ 滑板冲出亮橙有效区间！',
+          summary: '你点击的位置落在已经排除的深蓝区啦！',
+          what: d.message,
+          why: '每次比较后，不符合条件的一半区间已经可以彻底舍弃；继续在蓝色排除区里查找只会白白浪费步数。',
+          fix: '请把瞄准游标移动到当前亮橙色区间 ' + state.stations.S2.lo + '～' + state.stations.S2.hi + ' 的正中间附近再冲刺！'
+        });
         return;
       }
       if (d.result === 'hit') {
         playSfx('ok');
         spawnBurst(gx, tr.y + 30, '#72E0B5', 34);
         spawnFloat(CW / 2, 250, '🏁 冲线！小慢才刚翻到第 ' + d.slowPos + ' 条！', '#87F0C5');
-        setTimeout(function () { refreshS2UI(); }, 550);
+        setTimeout(function () {
+          refreshS2UI();
+          showProgressSpotlight({
+            tone: 'ok',
+            face: '/static/assets/bust_xiaonan.png',
+            tag: '🏁 重要进度推进 · 进入规模暴走实验',
+            title: '极速飙赢小慢！现在把推杆一路拉到「1 亿条」！',
+            text: '你只用 ' + (state.stations.S2.steps || []).length + ' 步就在 1000 条中冲线！点击画面中央的「1 亿条」档位，见证顺序查找与二分法的惊人差距！',
+            ctaLabel: '🔥 立刻拉满 1 亿条',
+            onCta: function () { selectS2Scale(100000000); }
+          });
+        }, 550);
       } else {
         if (d.isLegalHalf) state.s2.combo += 1; else state.s2.combo = 0;
-        spawnBurst(gx, tr.y + 30, d.isLegalHalf ? '#FFD166' : '#FF9E64', d.isLegalHalf ? 22 : 12);
+        var sk2 = getEquipped().tool || '';
+        var spCol2 = sk2 === 'tool_aurora' ? '#C084FC' : (sk2 === 'tool_golden' ? '#FDE047' : (d.isLegalHalf ? '#FFD166' : '#FF9E64'));
+        spawnBurst(gx, tr.y + 30, spCol2, d.isLegalHalf ? 24 : 12);
         var txt = (d.result === 'small' ? '小了 → 往右！' : '大了 → 往左！') + (d.isLegalHalf ? (' ÷2 腰斩 ×' + state.s2.combo) : (' 排掉 ' + d.step.eliminated));
         spawnFloat(gx, tr.y - 20, txt, d.isLegalHalf ? '#FFE082' : '#FFB88C');
         state.s2.aimNum = clamp(state.s2.aimNum, state.stations.S2.lo, state.stations.S2.hi);
@@ -1803,12 +2146,27 @@
           syncHud();
           if (r.data.ok) {
             playSfx('ok');
-            spawnFloat(CW / 2, 220, '⚡ 解锁三步算法芯片装配台！', '#87F0C5');
+            showProgressSpotlight({
+              tone: 'ok',
+              face: '/static/assets/bust_xiaonan.png',
+              tag: '🔧 重要进度解锁 · 三步算法芯片装配台开启',
+              title: '数据规模规律掌握！现在装配小折的「三步二分芯片」！',
+              text: '请按规范算法顺序点击装入 3 块芯片，并设定“中点 > 目标”与“否则”的分支方向，再点「⚡ 合闸通电试跑」！',
+              autoMs: 5200
+            });
             refreshS2UI();
           } else {
-            playSfx('err');
             state.s2.scaleFb = r.data.message;
             renderS2ScaleJrpg();
+            showErrorCoachModal({
+              face: '/static/assets/bust_xiaonan.png',
+              speaker: '小南 · 数据规模与算法效率原理解析',
+              title: '⚠️ 结论选偏了，对照 1 亿条实测数据再看一眼！',
+              summary: '观察上方两个仪表盘：当数据扩大到 1 亿时，两种算法所需次数的增长速度截然不同！',
+              what: r.data.message,
+              why: '按教材第 61 页对比：顺序查找的最坏次数随数据规模 N 线性增长（1 亿条需 1 亿次，约 3.2 年）；二分法每次将范围折半，最坏次数仅按对数缓慢增长（1 亿条最多只需 27 次）。数据规模越大，二分法的效率优势越惊人！',
+              fix: '关闭弹窗后，回到下方选出体现“数据规模越大，折半算法节省时间越惊人”的正确结论！'
+            });
           }
           notifyHostView();
         });
@@ -1934,13 +2292,21 @@
       notifyHostView();
 
       if (d.faultType === 'order') {
-        playSfx('err');
         state.s2.faultSlot = d.faultSlot != null ? d.faultSlot : 0;
         state.s2.chipFb = '⚡ 通电故障：' + d.message;
         state.s2.chipFbTone = 'err';
         state.s2.botAnim = { orderCrash: true, timer: 1.1, msg: d.message };
         spawnBurst(CW / 2, 195, '#FF5C58', 24);
         renderS2ChipDock();
+        showErrorCoachModal({
+          face: '/static/assets/bust_xiaonan.png',
+          speaker: '小南 · 三步算法执行顺序诊断',
+          title: '💥 芯片顺序装反，机器人通电卡死！',
+          summary: '算法必须按严格的先后顺序执行，标红的槽位顺序不对导致小折无法正常运行！',
+          what: d.message,
+          why: '按教材第 61 页规范描述，二分法猜数算法由三个有序步骤组成：①先取中间位置的数与目标数比较（相等则成功）；②不相等则以中点为界分成两半并按大小选定新范围；③重复以上两步直至找到满足条件的数。',
+          fix: '请点标红槽位右上角的「取出」或「清空重装」，按“先比较 → 再分半 → 最后重复”的逻辑重新装入三块芯片！'
+        });
         return;
       }
 
@@ -2080,16 +2446,31 @@
             syncHud();
             if (r.data.ok) {
               playSfx('ok');
-              spawnFloat(CW / 2, 260, '🎬 迁移成功！剪辑台通电启动！', '#87F0C5');
+              showProgressSpotlight({
+                tone: 'ok',
+                face: '/static/assets/bust_axing.png',
+                tag: '🎬 重要进度解锁 · 监控剪辑台通电启动',
+                title: '迁移三要素正确！现在拨动胶片正中间定格查看！',
+                text: '监控机只剩 6 格电，把下方 35mm 胶片播放头移到当前橙段正中间，按下「📺 定格快门」！',
+                autoMs: 5000
+              });
               state.s3.scrubMin = Math.round(((state.stations.S3.loMin + state.stations.S3.hiMin) / 2) / 15) * 15;
               refreshS3UI();
             } else {
-              playSfx('err');
               var wk = (r.data.wrongKeys && r.data.wrongKeys[0]) || 'object';
               var wIdx = slots.findIndex(function (s) { return s.key === wk; });
               state.s3.triadStep = wIdx >= 0 ? wIdx : 0;
               state.s3.triadFb = r.data.message;
               refreshS3UI();
+              showErrorCoachModal({
+                face: '/static/assets/bust_axing.png',
+                speaker: '阿星 · 二分法生活迁移原理解析',
+                title: '⚠️ 监控迁移三要素有偏差，已跳回需修正的一拍！',
+                summary: '把二分法迁移到 12 小时录像时，范围和判断依据都要跟着生活问题变哦！',
+                what: r.data.message,
+                why: '按教材第 61 页学习活动 3：只要问题满足“有序区间 + 单调判断依据”，就可以迁移二分法。查监控的查找对象是“错拿发生时刻”，有序范围是按时间先后排列的“08:00–20:00 时间轴”，判断条件是画面里箱子“还在”还是“已不在”。',
+                fix: '请关闭弹窗，回到下方对应一拍，选出符合监控录像真实情境的那一项！'
+              });
             }
             notifyHostView();
           });
@@ -2145,9 +2526,18 @@
       if (d.stations) state.stations = d.stations;
       syncHud();
       if (!d.ok) {
-        playSfx('err');
         spawnFloat(s3MinToX(state.s3.scrubMin), 445, '⚠️ 太靠边啦！拨到橙段正中间！', '#FFA29B');
         setQuestBanner('/static/assets/bust_axing.png', '电池告急提醒！', d.message);
+        showErrorCoachModal({
+          face: '/static/assets/bust_axing.png',
+          speaker: '阿星 · 6 格电电池折半策略',
+          title: '🔋 播放头太靠边，电池不够从头挨个查！',
+          summary: '你刚才把播放头拨到了 ' + minToStr(state.s3.scrubMin) + '，偏离了当前橙色胶片的正中间！',
+          what: d.message,
+          why: '12 小时监控录像如果从头每隔半小时顺着翻需要 24 次，而备用电池只剩 6 格电。只有每次都定格当前剩余时间区间的中点，才能确保每一次查看都直接排除整整一半时间！',
+          fix: '请拖动下方胶片播放头（或点 -15分/+15分 按钮），对准当前亮橙区间 ' + minToStr(state.stations.S3.loMin) + '–' + minToStr(state.stations.S3.hiMin) + ' 的正中间再按定格快门！',
+          btnLabel: '我去拨回正中间 →'
+        });
         return;
       }
       state.s3.shutterFlash = 1.0;
@@ -2160,7 +2550,14 @@
         rightRange: d.rightRange
       };
       playSfx('ok');
-      spawnFloat(CW / 2, 200, d.stillThere ? ('📦 ' + d.timeStr + ' 盲盒还在！') : ('⚠️ ' + d.timeStr + ' 柜子已空！'), d.stillThere ? '#87F0C5' : '#FFA29B');
+      showProgressSpotlight({
+        tone: d.stillThere ? 'ok' : 'warn',
+        face: '/static/assets/bust_xiaonan.png',
+        tag: '📸 定格画面已出 · 下一步请落剪！',
+        title: d.stillThere ? ('📦 ' + d.timeStr + ' 画面：盲盒还稳稳在 10 号柜！') : ('⚠️ ' + d.timeStr + ' 画面：10 号柜已经空了！'),
+        text: '请看清当前画面状态，点击胶片上方悬停的左/右剪刀，把不可能发生错拿的那半卷录像剪掉！',
+        autoMs: 4200
+      });
       refreshS3UI();
       notifyHostView();
     });
@@ -2186,7 +2583,6 @@
       notifyHostView();
 
       if (!d.ok && d.wrongCut) {
-        playSfx('err');
         state.s3.replayAnim = {
           frames: d.replayFrames || [],
           idx: 0,
@@ -2195,6 +2591,19 @@
         };
         spawnFloat(CW / 2, 230, '⏪ 剪错半段！证据倒带打脸回放！', '#FFA29B');
         setQuestBanner('/static/assets/bust_axing.png', '⏪ 证据倒带提醒！', d.message);
+        var stillNow = !!(state.s3.pending && state.s3.pending.stillThere);
+        showErrorCoachModal({
+          face: '/static/assets/bust_axing.png',
+          speaker: '阿星 · 监控时间轴单调性原理解析',
+          title: '✂️ 剪错半卷录像啦！快看 CRT 证据倒带！',
+          summary: '如果按刚才那一剪留下这半段录像，案发瞬间会被你直接剪丢！',
+          what: d.message,
+          why: stillNow
+            ? '时间轴具有单调先后性：既然中点时刻盲盒仍稳稳躺在柜里，说明在该时刻之前箱子一直没有丢失，错拿事件必然发生在该时刻之后，因此前半段可以放心排除。'
+            : '时间轴具有单调先后性：既然中点时刻柜子已经空了，说明箱子早在这一时刻之前就被拿走了，之后的时间里柜子都会一直保持空着，因此后半段可以放心排除。',
+          fix: '请关闭弹窗，先看一眼监视器里的红字倒带证据，再点击另一侧的银色剪刀重新落剪！',
+          btnLabel: '看懂原理，重新落剪 →'
+        });
         return;
       }
       if (!d.ok) return;
@@ -2258,17 +2667,27 @@
           notifyHostView();
           if (r.data.ok) {
             $('jrpgBar').classList.remove('show');
+            hideProgressSpotlight();
             showCelebrate(
               '🏆',
               '全站破案大捷！分层考核已开启！',
-              '你从百格激光墙、云端 1 亿飙车到 12 小时监控剪辑，完整驾驭了二分查找！基础考核达 80% 还能解锁操场声呐寻箱！',
+              '你从百格激光墙、云端 1 亿飙车到 12 小时监控剪辑，完整驾驭了二分查找！基础考核达 80% 还能再领 +100 🪙 并解锁操场声呐寻箱！',
               '前往 📋 分层考核 →',
-              function () { switchView('EXAM'); }
+              function () { switchView('EXAM'); },
+              100
             );
           } else {
-            playSfx('err');
             state.s3.wrapFb = r.data.message;
             renderS3WrapJrpg();
+            showErrorCoachModal({
+              face: '/static/assets/bust_xiaonan.png',
+              speaker: '小南 · 二分迁移核心原理',
+              title: '⚠️ 结案总结再核对一下！',
+              summary: '回想一下刚才我们只用 4～5 刀就查完 12 小时监控的真正秘密！',
+              what: r.data.message,
+              why: '先查看 14:00（08:00–20:00 的正中点），依据“箱子还在/已不在”立刻就能判断案发发生在前半段还是后半段，从而一次剪除整整一半（6 小时）的无关录像，这正是二分法折半提速的本质。',
+              fix: '关闭弹窗，回到下方对话框选出准确说明“看正中间一次剪掉一半时间”的结案结论！'
+            });
           }
         });
       };
@@ -2521,12 +2940,31 @@
   }
 
   function drawCharacter(imgKey, cx, footY, targetH, facing, bobY, lean) {
+    var eq = imgKey === 'xiaonan' ? getEquipped() : {};
+    var nowSec = performance.now() / 1000;
+
     // Ground oval shadow
     ctx.save();
     ctx.fillStyle = 'rgba(18, 12, 8, 0.36)';
     ctx.beginPath();
     ctx.ellipse(cx, footY, targetH * 0.28, targetH * 0.08, 0, 0, Math.PI * 2);
     ctx.fill();
+
+    // Equipped Aura: Algorithm Master Dual Rotating Ring (halo_gold)
+    if (eq.aura === 'halo_gold') {
+      ctx.strokeStyle = 'rgba(16, 185, 129, 0.88)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.ellipse(cx, footY, targetH * 0.36, targetH * 0.11, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = 'rgba(250, 204, 21, 0.92)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([8, 6]);
+      ctx.beginPath();
+      ctx.ellipse(cx, footY, targetH * 0.44, targetH * 0.14, 0, nowSec * 1.5, nowSec * 1.5 + Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
     ctx.restore();
 
     if (!imgReady(imgKey)) return;
@@ -2538,7 +2976,66 @@
     ctx.translate(cx, footY - (bobY || 0));
     if (facing < 0) ctx.scale(-1, 1);
     if (lean) ctx.rotate(lean);
+
+    // Equipped Back Cosmetic: Science Festival Starlight Cape (cape_starlight)
+    if (eq.aura === 'cape_starlight') {
+      var flutter = Math.sin(nowSec * 7) * 5;
+      ctx.save();
+      var cgr = ctx.createLinearGradient(-w * 0.3, -h * 0.62, -w * 0.5, -h * 0.14);
+      cgr.addColorStop(0, '#EA580C');
+      cgr.addColorStop(1, '#FACC15');
+      ctx.fillStyle = cgr;
+      ctx.beginPath();
+      ctx.moveTo(-w * 0.18, -h * 0.62);
+      ctx.quadraticCurveTo(-w * 0.62 - flutter, -h * 0.36, -w * 0.52 - flutter, -h * 0.14);
+      ctx.lineTo(w * 0.24, -h * 0.22);
+      ctx.lineTo(w * 0.16, -h * 0.62);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = '#FEF08A';
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+      ctx.restore();
+    }
+
     ctx.drawImage(im, -w / 2, -h, w, h);
+
+    // Equipped Head Cosmetic: Neon Binary Visor (visor_neon)
+    if (eq.head === 'visor_neon') {
+      ctx.save();
+      roundRect(-w * 0.24, -h * 0.84, w * 0.48, h * 0.085, 6);
+      ctx.fillStyle = 'rgba(56, 189, 248, 0.78)';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#FEF08A';
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
+      ctx.fillRect(-w * 0.16, -h * 0.82, w * 0.14, h * 0.025);
+      ctx.restore();
+    }
+
+    // Equipped Head Cosmetic: Golden Detective Hat (hat_detective)
+    if (eq.head === 'hat_detective') {
+      ctx.save();
+      ctx.fillStyle = '#1E293B';
+      ctx.beginPath();
+      ctx.ellipse(0, -h * 0.94, w * 0.42, h * 0.045, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = '#FACC15';
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      roundRect(-w * 0.27, -h * 1.07, w * 0.54, h * 0.14, 7);
+      ctx.fillStyle = '#29374C';
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#FACC15';
+      ctx.fillRect(-w * 0.27, -h * 0.985, w * 0.54, h * 0.032);
+      ctx.beginPath();
+      ctx.arc(0, -h * 1.01, h * 0.028, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
     ctx.restore();
   }
 
@@ -3111,19 +3608,30 @@
                 playSfx('ok');
                 spawnBurst(CW / 2, 190, '#72E0B5', 36);
                 setTimeout(function () {
+                  hideProgressSpotlight();
                   showCelebrate(
                     '🤖',
                     '第二章突破！三步芯片实跑全通！',
                     '小折成功学会了二分法三步算法，云端查出异常取件发生在 08:00–20:00！第三章「监控剪辑室」大门已开启！',
                     '前往 ③ 监控剪辑室 →',
-                    function () { switchView('S3'); }
+                    function () { switchView('S3'); },
+                    80
                   );
                 }, 420);
               } else {
-                playSfx('err');
                 state.s2.chipFb = '💥 小折撞进蓝区：' + ba.finalMsg;
                 state.s2.chipFbTone = 'err';
                 renderS2ChipDock();
+                showErrorCoachModal({
+                  face: '/static/assets/bust_xiaonan.png',
+                  speaker: '小南 · 二分芯片分支方向诊断',
+                  title: '💥 小折撞进蓝色死区！分支方向接反啦！',
+                  summary: '刚才上方 1–100 跑道上，小折完全按你设定的分支条件跑了一次，结果直接冲进了不可能藏目标的蓝区！',
+                  what: ba.finalMsg,
+                  why: '依据浙教版教材第 61 页算法第 ② 步：因为数据按从小到大有序排列，当「中间位置的数 > 目标数」时，说明猜大了，目标数必定比中点更小，所以应该去「数值较小的一半」中继续查找；反之当「中点 < 目标数」时，应去「数值较大的一半」查找！',
+                  fix: '请关闭弹窗，检查下方 ② 号芯片里的两个下拉选择框，把分支方向调正后再点「⚡ 合闸通电试跑」验证！',
+                  btnLabel: '明白了，去调整芯片分支 →'
+                });
               }
             }
           }
@@ -3355,11 +3863,15 @@
         ctx.setLineDash([]);
       }
 
-      // Left & Right Hovering Scissors Badges directly over filmstrip!
+      // Left & Right Hovering Scissors Badges directly over filmstrip (supports Tool Skin)!
       var lx = (xLo + midX) / 2;
       var rx = (midX + xHi) / 2;
-      drawRpgBadge(lx, fr.y - 26, '✂️ 剪掉前半段', state.s3.hoverCut === 'left' ? 'rgba(206, 52, 42, 0.96)' : 'rgba(42, 30, 22, 0.92)', '#FFE299', nowSec);
-      drawRpgBadge(rx, fr.y - 26, '✂️ 剪掉后半段', state.s3.hoverCut === 'right' ? 'rgba(206, 52, 42, 0.96)' : 'rgba(42, 30, 22, 0.92)', '#9DD2FF', nowSec + 1.5);
+      var tSkin3 = getEquipped().tool || '';
+      var scIcon = tSkin3 === 'tool_golden' ? '👑✂️ ' : (tSkin3 === 'tool_aurora' ? '⚡✂️ ' : '✂️ ');
+      var scBorderL = tSkin3 === 'tool_golden' ? '#FDE047' : (tSkin3 === 'tool_aurora' ? '#C084FC' : '#FFE299');
+      var scBorderR = tSkin3 === 'tool_golden' ? '#FDE047' : (tSkin3 === 'tool_aurora' ? '#38BDF8' : '#9DD2FF');
+      drawRpgBadge(lx, fr.y - 26, scIcon + '剪掉前半段', state.s3.hoverCut === 'left' ? 'rgba(206, 52, 42, 0.96)' : 'rgba(42, 30, 22, 0.92)', scBorderL, nowSec);
+      drawRpgBadge(rx, fr.y - 26, scIcon + '剪掉后半段', state.s3.hoverCut === 'right' ? 'rgba(206, 52, 42, 0.96)' : 'rgba(42, 30, 22, 0.92)', scBorderR, nowSec + 1.5);
     } else if (!s3.found) {
       var px = s3MinToX(state.s3.scrubMin);
       ctx.strokeStyle = '#FFE885';

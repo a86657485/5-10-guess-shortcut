@@ -611,7 +611,7 @@
           playTone(true);
           $('fxIcon').textContent = '🏆';
           $('fxTitle').textContent = '基础层达标！' + res.data.correct + ' / ' + res.data.total + '（' + res.data.score + '%）';
-          $('fxDesc').textContent = '你已扎实掌握二分查找的核心思路！考后奖励《迷雾校园 10×10 声呐寻箱》与挑战层加分题都已解锁！';
+          $('fxDesc').textContent = '你已扎实掌握二分查找核心知识！获得 +100 🪙 通关金币（当前共 ' + ((state.profile && state.profile.coins) || 0) + ' 🪙，可回 2D 驿站装扮屋兑换装备），考后《迷雾校园声呐寻箱》与挑战层加分题都已解锁！';
           $('fxContinueBtn').onclick = function () { $('fxOverlay').classList.remove('show'); };
           $('fxOverlay').classList.add('show');
         } else if (state.tier === 'challenge') {

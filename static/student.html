@@ -10,21 +10,23 @@
   <header class="rpg-hud" id="hud">
     <div class="rpg-brand">
       <span class="rpg-badge">10</span>
-      <span>第 10 号智能驿站<span class="rpg-brand-ext"> · 2D RPG</span></span>
+      <span>第10号<span class="rpg-brand-mid">智能</span>驿站<span class="rpg-brand-ext"> · 2D RPG</span></span>
     </div>
     <nav class="rpg-nav hidden" id="navPills" aria-label="驿站快速传送">
-      <button type="button" class="rpg-pill active" data-go="HUB">🗺 驿站大厅</button>
-      <button type="button" class="rpg-pill" data-go="S1">① 储物长廊</button>
-      <button type="button" class="rpg-pill" data-go="S2">② 云端总库</button>
-      <button type="button" class="rpg-pill" data-go="S3">③ 监控剪辑</button>
-      <button type="button" class="rpg-pill locked" data-go="EXAM">📋 分层考核</button>
-      <button type="button" class="rpg-pill locked" data-go="REWARD">🎯 声呐寻箱</button>
+      <button type="button" class="rpg-pill active" data-go="HUB">🗺<span class="pill-ext"> 驿站</span>大厅</button>
+      <button type="button" class="rpg-pill" data-go="S1">① 储物<span class="pill-ext">长廊</span></button>
+      <button type="button" class="rpg-pill" data-go="S2">② <span class="pill-ext">云端</span>总库</button>
+      <button type="button" class="rpg-pill" data-go="S3">③ 监控<span class="pill-ext">剪辑</span></button>
+      <button type="button" class="rpg-pill locked" data-go="EXAM">📋 <span class="pill-ext">分层</span>考核</button>
+      <button type="button" class="rpg-pill locked" data-go="REWARD">🎯 <span class="pill-ext">声呐</span>寻箱</button>
     </nav>
     <span class="rpg-spacer"></span>
     <span class="rpg-chip hidden" id="whoChip">未登录</span>
     <span class="rpg-chip star hidden" id="starChip">★ 0</span>
-    <button type="button" class="rpg-tool book hidden" id="learnBtn" title="查看本课教材与严谨知识点">📖 教材先学卡</button>
-    <button type="button" class="rpg-tool undo hidden" id="undoBtn" title="撤回上一步（Backspace）">⌫ 撤回</button>
+    <span class="rpg-chip coin hidden" id="coinChip" title="通关获得金币，可到装扮屋兑换装备与装扮">🪙 0</span>
+    <button type="button" class="rpg-tool shop hidden" id="shopBtn" title="用通关金币兑换角色装扮与装备皮肤">🛍 装扮<span class="tool-ext">屋</span></button>
+    <button type="button" class="rpg-tool book hidden" id="learnBtn" title="查看本课教材与严谨知识点">📖 教材<span class="tool-ext">卡</span></button>
+    <button type="button" class="rpg-tool undo hidden" id="undoBtn" title="撤回上一步（Backspace）">⌫<span class="tool-ext"> 撤回</span></button>
     <button type="button" class="rpg-tool talisman hidden" id="hintBtn">✨ 法宝 3</button>
     <button type="button" class="rpg-tool switch hidden" id="switchUserBtn">换人</button>
   </header>
@@ -78,6 +80,9 @@
         <button type="button" class="room-mini-btn hidden" id="roomBackHubBtn">🗺 回大厅</button>
       </div>
 
+      <!-- Prominent Milestone / Next-Step Progress Spotlight Banner (Center-Top High-Visibility) -->
+      <div class="progress-spotlight" id="progressSpotlight" role="status" aria-live="assertive"></div>
+
       <!-- Contextual Bottom Diegetic Action Bar (Fire Laser / Boost / Shutter / Back) -->
       <div class="action-dock hidden" id="actionDock"></div>
 
@@ -100,13 +105,24 @@
     </div>
   </div>
 
-  <!-- Celebration FX Overlay -->
-  <div class="fx-celebrate" id="fxOverlay" role="status" aria-live="polite">
+  <!-- Upgraded Epic Celebration FX Overlay (Win7 Chrome 109 Friendly) -->
+  <div class="fx-celebrate" id="fxOverlay" role="dialog" aria-modal="true" aria-labelledby="fxTitle">
     <div class="fx-box">
-      <div style="font-size:44px;margin-bottom:6px" id="fxIcon">🎉</div>
-      <h2 style="margin:0 0 8px;font-size:24px;color:#D9621C" id="fxTitle">关卡突破！</h2>
-      <p style="margin:0 0 16px;font-size:14.5px;color:#34495E;line-height:1.55" id="fxDesc"></p>
-      <button type="button" class="btn primary focus-ring" id="fxContinueBtn">继续冒险 →</button>
+      <div class="fx-rays" aria-hidden="true"></div>
+      <div class="fx-inner">
+        <div class="fx-emblem" id="fxIcon">🎉</div>
+        <div class="fx-portraits">
+          <img src="/static/assets/bust_xiaonan.png" alt="小南欢呼">
+          <img src="/static/assets/bust_axing.png" alt="阿星点赞">
+        </div>
+        <h2 class="fx-title" id="fxTitle">关卡突破！</h2>
+        <div class="fx-coin-pill hidden" id="fxCoinPill">🪙 获得 +60 通关金币！</div>
+        <p class="fx-desc" id="fxDesc"></p>
+        <div class="fx-actions">
+          <button type="button" class="btn blue" id="fxShopBtn">🛍 去装扮屋换装</button>
+          <button type="button" class="btn primary focus-ring" id="fxContinueBtn">继续冒险 →</button>
+        </div>
+      </div>
     </div>
   </div>
 
